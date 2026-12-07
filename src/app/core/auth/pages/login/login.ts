@@ -14,6 +14,7 @@ type ApiError = { status?: number; error?: { message?: string | string[] } };
   selector: 'app-login',
   imports: [ReactiveFormsModule],
   templateUrl: './login.html',
+  styleUrl: './login.css',
 })
 export class Login {
   private auth = inject(Auth);
@@ -33,6 +34,7 @@ export class Login {
   loading = signal(false);
   googleLoading = signal(false);
   showPassword = signal(false);
+  passwordLoginExpanded = signal(false);
   error = signal<string | null>(null);
   info = signal<string | null>(null);
 
@@ -48,6 +50,10 @@ export class Login {
 
   togglePassword() {
     this.showPassword.update((v) => !v);
+  }
+
+  togglePasswordLogin() {
+    this.passwordLoginExpanded.update((expanded) => !expanded);
   }
 
   emailInvalid(): boolean {

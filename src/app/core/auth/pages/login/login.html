@@ -1,168 +1,89 @@
-<div class="page-wrapper relative min-h-screen overflow-hidden bg-[#F4F7F9] flex items-center justify-center px-6 py-10 gap-10 max-[900px]:flex-col max-[900px]:gap-8 max-[900px]:pt-10 max-[900px]:px-4">
-
-    <!-- ===== VAGUES DÉCORATIVES AUX COINS ===== -->
-    <svg class="wave-corner wave-corner--top-left pointer-events-none absolute -top-1 -left-1 z-0 w-[130px] h-[130px]" viewBox="0 0 130 130" fill="none" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 0 H130 C95 12, 82 28, 70 48 C55 72, 40 95, 0 130 Z" fill="#8CB8D9" opacity="0.85"/>
-    <path d="M0 0 H95 C70 10, 58 24, 48 42 C36 62, 22 80, 0 100 Z" fill="#A3CBE8" opacity="0.55"/>
+<div class="login-page page-wrapper relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FFF8E1] px-8 py-10 max-[900px]:px-4 max-[900px]:py-6">
+  <svg class="wave-corner wave-corner--top-left pointer-events-none absolute -top-1 -left-1 z-0 h-[190px] w-[190px]" viewBox="0 0 190 190" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0h190C142 16 111 42 91 78 68 120 46 157 0 190Z" fill="#6A0D1A" />
+    <path d="M0 0h132c-34 15-61 41-78 72C36 105 22 130 0 148Z" fill="#F57C00" opacity=".82" />
   </svg>
-    <svg class="wave-corner wave-corner--top-right pointer-events-none absolute -top-1 -right-1 z-0 w-[110px] h-[110px]" viewBox="0 0 110 110" fill="none" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M110 0 H0 C35 14, 48 30, 60 50 C72 72, 88 92, 110 110 Z" fill="#A8D0C4" opacity="0.85"/>
-    <path d="M110 0 H28 C52 12, 64 26, 74 44 C84 62, 96 78, 110 92 Z" fill="#9BD5CB" opacity="0.5"/>
+  <svg class="wave-corner wave-corner--top-right pointer-events-none absolute -top-1 -right-1 z-0 h-[170px] w-[170px]" viewBox="0 0 170 170" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M170 0H0c44 18 70 43 90 76 21 35 42 69 80 94Z" fill="#F57C00" />
+    <path d="M170 0H54c34 17 58 41 76 72 15 26 26 48 40 66Z" fill="#6A0D1A" opacity=".88" />
   </svg>
-    <svg class="wave-corner wave-corner--bottom-left pointer-events-none absolute -bottom-1 -left-1 z-0 w-[110px] h-[110px]" viewBox="0 0 110 110" fill="none" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 110 V0 C18 26, 32 44, 46 62 C60 80, 78 96, 110 110 Z" fill="#DBCBB3" opacity="0.85"/>
-    <path d="M0 110 V32 C14 52, 26 66, 40 80 C54 94, 72 104, 110 110 Z" fill="#E8DCC8" opacity="0.5"/>
+  <svg class="wave-corner wave-corner--bottom-left pointer-events-none absolute -bottom-1 -left-1 z-0 h-[150px] w-[150px]" viewBox="0 0 150 150" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 150V0c20 37 40 63 68 88 25 22 49 43 82 62Z" fill="#F57C00" opacity=".9" />
+    <path d="M0 150V52c19 29 39 48 63 67 21 16 42 25 68 31Z" fill="#6A0D1A" />
   </svg>
-    <svg class="wave-corner wave-corner--bottom-right pointer-events-none absolute -bottom-1 -right-1 z-0 w-[130px] h-[130px]" viewBox="0 0 130 130" fill="none" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M130 110 V0 C110 28, 96 46, 82 64 C68 82, 50 100, 0 110 Z" fill="#A3CBE8" opacity="0.85"/>
-    <path d="M130 110 V42 C114 62, 102 76, 88 90 C74 102, 56 108, 0 110 Z" fill="#B8D9F0" opacity="0.5"/>
+  <svg class="wave-corner wave-corner--bottom-right pointer-events-none absolute -bottom-1 -right-1 z-0 h-[190px] w-[190px]" viewBox="0 0 190 190" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M190 190V0c-25 46-49 77-82 104-31 25-63 54-108 86Z" fill="#6A0D1A" />
+    <path d="M190 190V55c-24 34-48 59-77 80-28 20-58 39-99 55Z" fill="#F57C00" opacity=".84" />
   </svg>
+  <span class="login-orb login-orb--peach pointer-events-none absolute z-0" aria-hidden="true"></span>
+  <span class="login-orb login-orb--sun pointer-events-none absolute z-0" aria-hidden="true"></span>
 
-    <!-- ===== BLOC GAUCHE : CARTE GLASSMORPHISM (desktop uniquement) ===== -->
-    <div class="left-panel relative z-10 w-full max-w-[400px] flex flex-col items-center text-center rounded-[28px] bg-white/45 backdrop-blur-xl border border-white/70 p-9 shadow-[0_10px_40px_rgba(0,0,0,0.06)] max-[900px]:hidden">
+  <main class="auth-card relative z-10 grid w-full max-w-[920px] overflow-hidden rounded-[28px] border border-[#F3E2C4] bg-[#FFFDF8] shadow-[0_20px_64px_rgba(106,13,26,0.16)] max-[900px]:max-w-[560px] max-[900px]:rounded-[26px]">
+    <section class="left-panel relative flex flex-col items-center justify-center px-8 py-9 text-center max-[900px]:min-h-[220px] max-[900px]:px-6 max-[900px]:py-6" aria-label="Close IA">
+      <div class="glass-halo" aria-hidden="true"></div>
+      <div class="brand-orbit relative z-10 grid place-items-center">
+        <img src="/logo.png" alt="" class="h-[116px] w-[116px] object-contain max-[900px]:h-[76px] max-[900px]:w-[76px]" />
+      </div>
+      <h1 class="relative z-10 mt-4 text-[36px] font-bold leading-none tracking-[-1.2px] max-[900px]:mt-3 max-[900px]:text-[30px]">
+        <span class="text-[#6A0D1A]">Close</span><span class="text-[#F57C00]"> IA</span>
+      </h1>
+      <p class="slogan relative z-10 mt-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
+        Votre savoir, à portée de main
+      </p>
+      <div class="brand-divider relative z-10 my-5 flex w-full max-w-[190px] items-center gap-3 max-[900px]:my-3" aria-hidden="true">
+        <span class="h-px flex-1"></span>
+        <span class="h-2 w-2 rounded-full bg-[#F57C00]"></span>
+        <span class="h-px flex-1"></span>
+      </div>
+      <p class="relative z-10 max-w-[270px] text-[13px] leading-[1.65] text-[#6D4C41] max-[900px]:hidden">
+        Les connaissances de votre établissement, réunies dans un espace simple et accessible.
+      </p>
+      <div class="brand-pill relative z-10 mt-6 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/50 px-4 py-2 text-[11px] font-medium text-[#6D4C41] backdrop-blur-md max-[900px]:hidden">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A0D1A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        Accès réservé à votre établissement
+      </div>
+    </section>
 
-        <div class="glass-halo" aria-hidden="true"></div>
-
-        <div class="logo-wrap relative z-10">
-            <img src="logo.png" alt="CloseIA" class="w-[88px] h-[88px] object-contain drop-shadow-[0_8px_20px_rgba(108,180,224,0.35)]" />
-        </div>
-
-        <h1 class="relative z-10 mt-4 text-[30px] font-extrabold tracking-[-0.6px] leading-none">
-            <span class="text-[#2C3E50]">Close</span><span class="text-[#6CB4E0]">IA</span>
-        </h1>
-
-        <p class="slogan relative z-10 mt-2 text-[12.5px] font-medium tracking-[0.18em] uppercase text-[#6B7C8F]/85">
-            Votre savoir, à portée de main
+    <section class="right-panel flex flex-col justify-center px-10 py-9 max-[900px]:px-8 max-[900px]:py-7 max-[520px]:px-5 max-[520px]:py-6">
+      <div class="mb-5">
+        <span class="section-eyebrow inline-flex items-center gap-2 rounded-full bg-[#FFE0B2] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6A0D1A]">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#F57C00]"></span>
+          Portail d’administration
+        </span>
+        <h2 class="mt-4 text-[30px] font-bold leading-tight tracking-[-0.7px] text-[#2B1115] max-[520px]:text-[26px]">Bienvenue&nbsp;!</h2>
+        <p class="mt-2 max-w-[480px] text-[14px] leading-[1.65] text-[#6D4C41]">
+          Connectez-vous avec votre compte Google d’établissement pour accéder au portail d’administration.
         </p>
+      </div>
 
-        <div class="relative z-10 mt-5 mb-6 flex items-center gap-3 w-full max-w-[180px]">
-            <span class="flex-1 h-px bg-linear-to-r from-transparent to-[#6CB4E0]/60"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[#6CB4E0]"></span>
-            <span class="flex-1 h-px bg-linear-to-l from-transparent to-[#6CB4E0]/60"></span>
-        </div>
-
-        <div class="relative z-10">
-            <h2 class="text-[26px] font-extrabold tracking-[-0.5px] text-[#2C3E50] mb-3">Bienvenue&nbsp;!</h2>
-            <p class="text-[14.5px] leading-relaxed text-[#6B7C8F]">
-                Connectez-vous pour accéder à votre espace et profiter de toutes les fonctionnalités de votre plateforme scolaire.
-            </p>
-        </div>
-    </div>
-
-
-    <div class="right-panel relative z-10 w-full max-w-[420px] rounded-[24px] bg-white p-10 shadow-[0_10px_40px_rgba(0,0,0,0.06)] max-[900px]:p-7 max-[900px]:px-5">
-
-
-        <div class="mobile-brand hidden max-[900px]:flex flex-col items-center text-center mb-7">
-            <div class="logo-wrap">
-                <img src="logo.png" alt="CloseIA" class="w-[100px] h-[100px] object-contain drop-shadow-[0_8px_22px_rgba(108,180,224,0.4)]" />
-            </div>
-            <h1 class="mt-3 text-[28px] font-extrabold tracking-[-0.5px] leading-none">
-                <span class="text-[#2C3E50]">Close</span><span class="text-[#6CB4E0]"> IA</span>
-            </h1>
-        </div>
-
-        @if (logoutMessage(); as m) {
+      @if (logoutMessage(); as m) {
         <div role="status" class="alert-in mb-4 flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-[13px] leading-snug" [class]="m.tone === 'danger'
              ? 'border-[#F2C4C4] bg-[#FDF3F3] text-[#B42318]'
-             : 'border-[#C9DFF0] bg-[#F1F8FD] text-[#2C5F85]'">
-            <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <span>{{ m.text }}</span>
+             : 'border-[#F3E2C4] bg-[#FFF8E1] text-[#6D4C41]'">
+          <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>{{ m.text }}</span>
         </div>
-        }
+      }
 
-        <!-- Messages -->
-        @if (error()) {
+      @if (error()) {
         <div role="alert" class="alert-in mb-4 flex items-start gap-2.5 rounded-2xl border border-[#F2C4C4] bg-[#FDF3F3] px-4 py-3 text-[13px] leading-snug text-[#B42318]">
-            <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-            <span>{{ error() }}</span>
+          <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span>{{ error() }}</span>
         </div>
-        } @if (info()) {
-        <div role="status" class="alert-in mb-4 flex items-start gap-2.5 rounded-2xl border border-[#C9DFF0] bg-[#F1F8FD] px-4 py-3 text-[13px] leading-snug text-[#2C5F85]">
-            <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <span>{{ info() }}</span>
+      }
+      @if (info()) {
+        <div role="status" class="alert-in mb-4 flex items-start gap-2.5 rounded-2xl border border-[#F3E2C4] bg-[#FFF8E1] px-4 py-3 text-[13px] leading-snug text-[#6D4C41]">
+          <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>{{ info() }}</span>
         </div>
-        }
+      }
 
-        <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="onLogin()" novalidate>
-
-            <!-- Email -->
-            <div>
-                <div class="field-wrapper relative flex items-center rounded-full border border-[#D8E4EE] bg-[#FAFCFE] transition-all focus-within:border-[#6CB4E0] focus-within:shadow-[0_0_0_3px_rgba(108,180,224,0.15)]" [class.is-invalid]="emailInvalid()">
-                    <span class="flex items-center justify-center w-12 shrink-0 text-[#9AAAB9]" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          </span>
-                    <label for="email" class="sr-only">Adresse e-mail</label>
-                    <input class="flex-1 border-none bg-transparent outline-none text-[14px] text-[#2C3E50] py-3.5 pr-3 font-[Inter,system-ui,sans-serif] placeholder:text-[#9AAAB9]" type="email" id="email" name="email" placeholder="prenom.nom@votre-etablissement.org" formControlName="email"
-                        autocomplete="username" [attr.aria-invalid]="emailInvalid()" required />
-                </div>
-                @if (emailInvalid()) {
-                <p class="mt-1.5 px-4 text-[12.5px] text-[#B42318]">Format attendu : prenom.nom@domaine-de-votre-établissement</p>
-                }
-            </div>
-
-            <!-- Mot de passe -->
-            <div>
-                <div class="field-wrapper relative flex items-center rounded-full border border-[#D8E4EE] bg-[#FAFCFE] transition-all focus-within:border-[#6CB4E0] focus-within:shadow-[0_0_0_3px_rgba(108,180,224,0.15)]" [class.is-invalid]="passwordInvalid()">
-                    <span class="flex items-center justify-center w-12 shrink-0 text-[#9AAAB9]" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          </span>
-                    <label for="password" class="sr-only">Mot de passe</label>
-                    <input class="flex-1 border-none bg-transparent outline-none text-[14px] text-[#2C3E50] py-3.5 pr-3 font-[Inter,system-ui,sans-serif] placeholder:text-[#9AAAB9]" [type]="showPassword() ? 'text' : 'password'" id="password" name="password" placeholder="Mot de passe"
-                        formControlName="password" autocomplete="current-password" [attr.aria-invalid]="passwordInvalid()" required />
-                    <button type="button" class="flex items-center justify-center w-12 h-full bg-transparent border-none cursor-pointer text-[#9AAAB9] rounded-r-full transition-colors hover:text-[#6CB4E0]" (click)="togglePassword()" [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-                        [attr.aria-pressed]="showPassword()">
-            @if (!showPassword()) {
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-            } @else {
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.8 10.8 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            }
-          </button>
-                </div>
-                @if (passwordInvalid()) {
-                <p class="mt-1.5 px-4 text-[12.5px] text-[#B42318]">8 caractères minimum.</p>
-                }
-            </div>
-
-            <!-- Remember + Forgot -->
-            <div class="flex items-center justify-between mt-0.5 mb-2">
-                <label class="checkbox-custom relative flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" class="peer absolute opacity-0 w-0 h-0" name="rememberMe" formControlName="rememberMe" />
-          <span class="w-[18px] h-[18px] rounded flex items-center justify-center shrink-0 transition-colors border-[1.5px] peer-focus-visible:ring-2 peer-focus-visible:ring-[#6CB4E0]/40"
-                [class]="form.controls.rememberMe.value ? 'bg-[#6CB4E0] border-[#6CB4E0]' : 'border-[#D8E4EE]'">
-            @if (form.controls.rememberMe.value) {
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            }
-          </span>
-          <span class="text-[13px] text-[#6B7C8F]">Se souvenir de moi</span>
-        </label>
-                <button type="button" class="link-btn bg-transparent border-none cursor-pointer text-[13px] font-medium text-[#6CB4E0] p-0" (click)="onForgotPassword()">
-          Mot de passe oublié&nbsp;?
-        </button>
-            </div>
-
-            <!-- Submit -->
-            <button type="submit" class="btn-primary flex items-center justify-center gap-2 w-full rounded-full border-none bg-[#6CB4E0] text-white text-[15px] font-semibold py-4 px-6 cursor-pointer active:scale-[0.98] mt-1" [disabled]="loading() || googleLoading()">
-        @if (loading()) {
-          <svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.3"/><path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-          Connexion…
-        } @else {
-          Se connecter
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        }
-      </button>
-
-            <!-- Divider -->
-            <div class="flex items-center gap-3 my-1">
-                <span class="flex-1 h-px bg-[#EAEFF3]"></span>
-                <span class="text-[13px] text-[#9AAAB9] whitespace-nowrap">Ou</span>
-                <span class="flex-1 h-px bg-[#EAEFF3]"></span>
-            </div>
-
-            <!-- Google -->
-            <button type="button" class="btn-google flex items-center justify-center gap-2 w-full rounded-full border border-[#D8E4EE] bg-white text-[#2C3E50] text-[15px] font-medium py-3.5 px-6 cursor-pointer active:scale-[0.98]" (click)="onGoogleLogin()" [disabled]="loading() || googleLoading()">
+      <button type="button" class="btn-google flex h-14 w-full items-center justify-center gap-3 rounded-full border-[1.5px] border-[#6A0D1A] bg-white text-[15px] font-semibold text-[#6A0D1A] cursor-pointer" (click)="onGoogleLogin()" [disabled]="loading() || googleLoading()">
         @if (googleLoading()) {
-          <svg class="animate-spin text-[#6CB4E0]" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <svg class="animate-spin text-[#6A0D1A]" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
           Connexion à Google…
         } @else {
           <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -174,14 +95,91 @@
           Se connecter avec Google
         }
       </button>
-        </form>
+      <p class="mt-3 text-center text-[13px] text-[#6D4C41]">Utilisez votre adresse email d’établissement.</p>
 
-        <p class="text-center text-[13px] text-[#6B7C8F] leading-relaxed mt-6">
-            Vous n'avez pas de compte&nbsp;?<br />
-            <button type="button" class="link-btn bg-transparent border-none cursor-pointer text-[13px] font-medium text-[#6CB4E0] p-0" (click)="onContact()">
-        Contactez votre établissement
+      <button
+        type="button"
+        class="password-toggle mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#F3E2C4] bg-transparent px-4 text-[13px] font-medium text-[#6A0D1A] transition-colors hover:bg-[#FFF8E1] cursor-pointer"
+        [attr.aria-expanded]="passwordLoginExpanded()"
+        aria-controls="password-login"
+        (click)="togglePasswordLogin()"
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        {{ passwordLoginExpanded() ? 'Masquer la connexion par mot de passe' : 'Se connecter avec un mot de passe' }}
+        <svg class="password-chevron" [class.password-chevron--open]="passwordLoginExpanded()" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       </button>
-        </p>
-    </div>
 
+      <div id="password-login">
+      @if (passwordLoginExpanded()) {
+      <form class="password-form flex flex-col gap-4" [formGroup]="form" (ngSubmit)="onLogin()" novalidate>
+        <div>
+          <div class="field-wrapper relative flex items-center rounded-full border border-[#E8D3B0] bg-white transition-all focus-within:border-[#6A0D1A] focus-within:shadow-[0_0_0_3px_rgba(245,124,0,0.16)]" [class.is-invalid]="emailInvalid()">
+            <span class="flex w-12 shrink-0 items-center justify-center text-[#8D6E63]" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </span>
+            <label for="email" class="sr-only">Adresse e-mail</label>
+            <input class="flex-1 border-none bg-transparent py-3.5 pr-3 text-[14px] text-[#2B1115] outline-none placeholder:text-[#8D6E63]/75" type="email" id="email" name="email" placeholder="prenom.nom@votre-etablissement.org" formControlName="email" autocomplete="username" [attr.aria-invalid]="emailInvalid()" required />
+          </div>
+          @if (emailInvalid()) {
+            <p class="mt-1.5 px-4 text-[12.5px] text-[#B3261E]">Format attendu : prenom.nom@domaine-de-votre-établissement</p>
+          }
+        </div>
+
+        <div>
+          <div class="field-wrapper relative flex items-center rounded-full border border-[#E8D3B0] bg-white transition-all focus-within:border-[#6A0D1A] focus-within:shadow-[0_0_0_3px_rgba(245,124,0,0.16)]" [class.is-invalid]="passwordInvalid()">
+            <span class="flex w-12 shrink-0 items-center justify-center text-[#8D6E63]" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            </span>
+            <label for="password" class="sr-only">Mot de passe</label>
+            <input class="flex-1 border-none bg-transparent py-3.5 pr-3 text-[14px] text-[#2B1115] outline-none placeholder:text-[#8D6E63]/75" [type]="showPassword() ? 'text' : 'password'" id="password" name="password" placeholder="Mot de passe" formControlName="password" autocomplete="current-password" [attr.aria-invalid]="passwordInvalid()" required />
+            <button type="button" class="flex h-full w-12 items-center justify-center rounded-r-full border-none bg-transparent text-[#8D6E63] cursor-pointer transition-colors hover:text-[#6A0D1A]" (click)="togglePassword()" [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" [attr.aria-pressed]="showPassword()">
+              @if (!showPassword()) {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              } @else {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.8 10.8 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              }
+            </button>
+          </div>
+          @if (passwordInvalid()) {
+            <p class="mt-1.5 px-4 text-[12.5px] text-[#B3261E]">8 caractères minimum.</p>
+          }
+        </div>
+
+        <div class="mb-1 flex items-center justify-between gap-3">
+          <label class="checkbox-custom relative flex cursor-pointer items-center gap-2">
+            <input type="checkbox" class="peer absolute h-0 w-0 opacity-0" name="rememberMe" formControlName="rememberMe" />
+            <span class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border-[1.5px] transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#F57C00]/40" [class]="form.controls.rememberMe.value ? 'border-[#6A0D1A] bg-[#6A0D1A]' : 'border-[#E8D3B0]'">
+              @if (form.controls.rememberMe.value) {
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              }
+            </span>
+            <span class="text-[13px] text-[#6D4C41]">Se souvenir de moi</span>
+          </label>
+          <button type="button" class="link-btn border-none bg-transparent p-0 text-[13px] font-medium text-[#B85000] cursor-pointer" (click)="onForgotPassword()">Mot de passe oublié&nbsp;?</button>
+        </div>
+
+        <button type="submit" class="btn-primary mt-1 flex w-full items-center justify-center gap-2 rounded-full border-none bg-[#6A0D1A] px-6 py-3.5 text-[15px] font-semibold text-white cursor-pointer" [disabled]="loading() || googleLoading()">
+          @if (loading()) {
+            <svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.3"/><path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            Connexion…
+          } @else {
+            Se connecter
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          }
+        </button>
+      </form>
+      }
+      </div>
+
+      <p class="mt-5 text-center text-[13px] leading-relaxed text-[#6D4C41]">
+        Vous n'avez pas de compte&nbsp;?<br />
+        <button type="button" class="link-btn border-none bg-transparent p-0 text-[13px] font-medium text-[#B85000] cursor-pointer" (click)="onContact()">Contactez votre établissement</button>
+      </p>
+    </section>
+  </main>
 </div>

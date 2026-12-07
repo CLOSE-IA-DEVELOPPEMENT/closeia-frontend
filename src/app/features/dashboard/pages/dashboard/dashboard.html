@@ -5,7 +5,11 @@
       <h1>Tableau de bord</h1>
       <p>
         Vue d’ensemble de
-        {{ summary()?.scope === 'school' ? 'votre établissement' : 'la plateforme CloseIA' }}
+        @if (summary()?.scope === 'school') {
+          votre établissement
+        } @else {
+          la plateforme <span class="font-semibold text-[#6A0D1A]">Close</span><span class="font-semibold text-[#F57C00]"> IA</span>
+        }
         <span class="update-note" *ngIf="summary() as data">
           · Actualisé à {{ data.generatedAt | date: 'HH:mm' }}
         </span>

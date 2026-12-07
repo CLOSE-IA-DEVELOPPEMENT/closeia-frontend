@@ -7,7 +7,7 @@ import { GOOGLE_ERROR_ICONS, GOOGLE_ERRORS, normalizeGoogleErrorCode } from '../
 const TONES = {
   warning: 'bg-[#FFF6E5] text-[#B7791F] ring-[#FBEBCB]',
   danger: 'bg-[#FDF3F3] text-[#B42318] ring-[#F9DCDC]',
-  info: 'bg-[#F1F8FD] text-[#2C5F85] ring-[#DCEBF6]',
+  info: 'bg-[#FFF8E1] text-[#6D4C41] ring-[#F3E2C4]',
 } as const;
 
 @Component({

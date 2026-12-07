@@ -34,10 +34,10 @@ import { ShellState } from '../shell-state';
           routerLink="/dashboard"
           class="flex min-w-0 items-center gap-2.5 rounded-lg"
           [class.lg:hidden]="state.collapsed()"
-          aria-label="CloseIA"
+          aria-label="Close IA"
         >
           <img
-            src="logo.png"
+            src="/logo.png"
             alt=""
             width="40"
             height="40"
@@ -48,7 +48,7 @@ import { ShellState } from '../shell-state';
             class="sidebar-brand truncate text-lg font-bold tracking-tight text-white"
             [class]="state.collapsed() ? 'lg:hidden' : ''"
           >
-            CloseIA
+            <span class="text-white">Close</span><span class="text-[#FBC02D]"> IA</span>
           </span>
         </a>
         <button

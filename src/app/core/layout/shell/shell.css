@@ -45,8 +45,8 @@
   --nav: #e5e7eb;
   --nav-ink: #2c3e50;
   --nav-muted: #6b7c8f;
-  --nav-active: #1d5fe0;
-  --nav-active-ink: #ffffff;
+  --nav-active: #f57c00;
+  --nav-active-ink: #3a0a12;
 }
 
 /* Mode sombre */
@@ -67,8 +67,8 @@
   --nav: #08143f;
   --nav-ink: #c4d2f4;
   --nav-muted: #8ea3d6;
-  --nav-active: #1d5fe0;
-  --nav-active-ink: #ffffff;
+  --nav-active: #f57c00;
+  --nav-active-ink: #3a0a12;
 }
 
 .shell :focus-visible:where(:not(input)) {
@@ -80,8 +80,12 @@
   outline-color: #fff;
 }
 
-.shell:not(.dark) #sidebar .sidebar-brand > span {
-  color: #000;
+.shell:not(.dark) #sidebar .sidebar-brand > span:first-child {
+  color: #6a0d1a;
+}
+
+.shell:not(.dark) #sidebar .sidebar-brand > span:last-child {
+  color: #f57c00;
 }
 
 .shell:not(.dark) #sidebar .sidebar-toggle {
@@ -113,8 +117,13 @@
 }
 
 .shell:not(.dark) #sidebar .nav-link:hover {
-  background-color: rgb(44 62 80 / 0.08);
-  color: var(--ink);
+  background-color: #f57c00;
+  color: #3a0a12;
+}
+
+.shell.dark #sidebar .nav-link:hover {
+  background-color: #f57c00;
+  color: #3a0a12;
 }
 
 .shell:not(.dark) #sidebar .sidebar-wave--blue {
@@ -169,7 +178,7 @@
   .nav-link.is-active:hover {
     background-color: var(--nav-active);
     color: var(--nav-active-ink);
-    box-shadow: 0 8px 20px -8px rgb(29 95 224 / 0.85);
+    box-shadow: 0 8px 20px -8px rgb(245 124 0 / 0.65);
   }
   .nav-link[aria-disabled='true'] {
     cursor: not-allowed;

@@ -1,14 +1,14 @@
 @import "tailwindcss";
 @import "./app/core/layout/shell/shell.css";
 :root {
-  --color-bg:          #F4F7F9;
-  --color-accent:      #6CB4E0;
-  --color-accent-dark: #5AAECF;
-  --color-text-dark:   #2C3E50;
-  --color-text-mid:    #6B7C8F;
-  --color-text-light:  #9AAAB9;
-  --color-border:      #D8E4EE;
-  --font-sans: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --color-bg:          #FFF8E1;
+  --color-accent:      #6A0D1A;
+  --color-accent-dark: #4E0A14;
+  --color-text-dark:   #2B1115;
+  --color-text-mid:    #6D4C41;
+  --color-text-light:  #8D6E63;
+  --color-border:      #F3E2C4;
+  --font-sans: 'Poppins', 'Segoe UI', Arial, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -57,7 +57,7 @@ body {
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
-    0 10px 40px rgba(44, 62, 80, 0.08),
+    0 10px 40px     rgba(106, 13, 26, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     inset 0 -1px 0 rgba(255, 255, 255, 0.4);
   overflow: hidden;
@@ -67,7 +67,7 @@ body {
 
 .left-panel:hover {
   box-shadow:
-    0 18px 55px rgba(44, 62, 80, 0.12),
+    0 18px 55px rgba(106, 13, 26, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(255, 255, 255, 0.5);
   transform: translateY(-3px);
@@ -110,8 +110,8 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(108, 180, 224, 0.35) 0%,
-    rgba(108, 180, 224, 0.10) 45%,
+    rgba(245, 124, 0, 0.35) 0%,
+    rgba(106, 13, 26, 0.10) 45%,
     transparent 70%
   );
   filter: blur(20px);
@@ -135,7 +135,7 @@ body {
    SLOGAN
    ============================================================ */
 .slogan {
-  background: linear-gradient(90deg, #6B7C8F 0%, #6CB4E0 50%, #6B7C8F 100%);
+  background: linear-gradient(90deg, #6A0D1A 0%, #F57C00 50%, #6A0D1A 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -174,7 +174,7 @@ body {
 }
 .field-wrapper:focus-within {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(108, 180, 224, 0.15);
+  box-shadow: 0 0 0 3px rgba(245, 124, 0, 0.16);
 }
 
 /* ============================================================
@@ -185,7 +185,7 @@ body {
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--color-accent-dark);
-  box-shadow: 0 6px 18px rgba(108, 180, 224, 0.35);
+  box-shadow: 0 6px 18px rgba(106, 13, 26, 0.22);
 }
 .btn-primary:disabled {
   opacity: 0.65;
@@ -196,7 +196,7 @@ body {
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
 }
 .btn-google:hover {
-  background: #F4F8FB;
+  background: #FFF8E1;
   border-color: var(--color-accent);
 }
 
@@ -256,10 +256,10 @@ body {
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #D8E4EE;
+  background: #E8D3B0;
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover { background: #B8C9D8; }
+::-webkit-scrollbar-thumb:hover { background: #D6BFA3; }
 /* ============================================================
    ÉTATS D'ERREUR ET MESSAGES
    ============================================================ */

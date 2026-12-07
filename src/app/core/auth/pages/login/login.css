@@ -1,1 +1,187 @@
-@import "tailwindcss";
+.login-page .auth-card {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  min-height: 0;
+}
+
+.login-page .left-panel {
+  isolation: isolate;
+  overflow: hidden;
+  border-right: 1px solid rgba(243, 226, 196, 0.8);
+  background:
+    radial-gradient(circle at 15% 12%, rgba(245, 124, 0, 0.18), transparent 30%),
+    radial-gradient(circle at 90% 90%, rgba(106, 13, 26, 0.12), transparent 32%),
+    linear-gradient(145deg, rgba(255, 248, 225, 0.9), rgba(255, 253, 248, 0.68));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+.login-page .left-panel::before {
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.72) 50%, transparent 70%);
+}
+
+.login-page .left-panel:hover {
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.75);
+  transform: none;
+}
+
+.login-page .glass-halo {
+  top: 8%;
+  width: 280px;
+  height: 280px;
+  margin-left: -140px;
+  background: radial-gradient(circle, rgba(245, 124, 0, 0.22), rgba(106, 13, 26, 0.08) 48%, transparent 72%);
+}
+
+.login-page .slogan {
+  background: linear-gradient(90deg, #6A0D1A 0%, #B85000 50%, #6A0D1A 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.login-page .brand-divider span:first-child,
+.login-page .brand-divider span:last-child {
+  background: linear-gradient(90deg, transparent, rgba(106, 13, 26, 0.42));
+}
+
+.login-page .brand-divider span:last-child {
+  background: linear-gradient(90deg, rgba(106, 13, 26, 0.42), transparent);
+}
+
+.login-page .brand-orbit {
+  animation: brandFloat 5s ease-in-out infinite;
+}
+
+.login-page .brand-pill {
+  box-shadow: 0 8px 26px rgba(106, 13, 26, 0.08), inset 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.login-page .right-panel {
+  animation: slideInRight 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.12s;
+}
+
+.login-page .right-panel:hover {
+  box-shadow: none;
+}
+
+.login-page .btn-google {
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
+
+.login-page .btn-google:hover:not(:disabled) {
+  background: #FFF8E1;
+  border-color: #4E0A14;
+  box-shadow: 0 6px 18px rgba(106, 13, 26, 0.1);
+}
+
+.login-page .password-toggle:hover {
+  border-color: #6A0D1A;
+}
+
+.login-page .password-chevron {
+  transition: transform 0.2s ease;
+}
+
+.login-page .password-chevron--open {
+  transform: rotate(180deg);
+}
+
+.login-page .password-form {
+  animation: passwordFormIn 0.22s ease-out both;
+}
+
+.login-page .btn-primary:hover:not(:disabled) {
+  background: #4E0A14;
+  box-shadow: 0 6px 18px rgba(106, 13, 26, 0.22);
+}
+
+.login-page .link-btn {
+  transition: color 0.2s ease;
+}
+
+.login-page .link-btn:hover {
+  color: #6A0D1A;
+  text-decoration: underline;
+}
+
+.login-page .login-orb {
+  border-radius: 9999px;
+  filter: blur(1px);
+}
+
+.login-page .login-orb--peach {
+  top: 18%;
+  left: 7%;
+  width: 110px;
+  height: 110px;
+  background: rgba(255, 224, 178, 0.64);
+}
+
+.login-page .login-orb--sun {
+  right: 8%;
+  bottom: 12%;
+  width: 150px;
+  height: 150px;
+  background: rgba(251, 192, 45, 0.22);
+}
+
+.login-page .field-wrapper:focus-within {
+  border-color: #6A0D1A;
+  box-shadow: 0 0 0 3px rgba(245, 124, 0, 0.16);
+}
+
+.login-page .checkbox-custom:hover span:first-of-type {
+  border-color: #6A0D1A;
+}
+
+@keyframes brandFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes passwordFormIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .login-page .auth-card {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .login-page .left-panel {
+    display: flex !important;
+    border-right: 0;
+    border-bottom: 1px solid rgba(243, 226, 196, 0.8);
+  }
+
+  .login-page .login-orb--peach {
+    top: 8%;
+    left: 3%;
+    width: 75px;
+    height: 75px;
+  }
+
+  .login-page .login-orb--sun {
+    right: 4%;
+    bottom: 5%;
+    width: 90px;
+    height: 90px;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-page .section-eyebrow {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page .brand-orbit {
+    animation: none;
+  }
+}
