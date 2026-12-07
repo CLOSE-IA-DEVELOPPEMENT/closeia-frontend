@@ -1,4 +1,5 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Auth } from '../../../auth/auth';
 import { Language, type LangCode } from '../../../services/language';
@@ -8,7 +9,7 @@ import { ShellState } from '../../shell-state';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [TranslocoPipe, Avatar, Icon],
+  imports: [RouterLink, TranslocoPipe, Avatar, Icon],
   host: {
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'close()',
@@ -50,6 +51,18 @@ import { ShellState } from '../../shell-state';
                 {{ roleKey() | transloco }}
               </span>
             </div>
+          </div>
+
+          <div class="border-t border-line p-2">
+            <a
+              routerLink="/settings"
+              role="menuitem"
+              class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] text-ink transition-colors hover:bg-raised"
+              (click)="close()"
+            >
+              <app-icon name="settings" class="text-muted" />
+              <span class="flex-1">{{ 'account.menu' | transloco }}</span>
+            </a>
           </div>
 
           <!-- Langue -->

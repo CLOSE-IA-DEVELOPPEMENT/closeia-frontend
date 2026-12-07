@@ -25,7 +25,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'nav.settings',
     icon: 'settings',
     permission: 'dashboard.read',
-    soon: true,
     separatorBefore: true,
   },
 ];

@@ -9,6 +9,8 @@ export interface AuthUser {
   schoolId?: string;
 }
 
+export type SessionUpdate = Partial<Pick<AuthUser, 'fullName' | 'avatarUrl'>>;
+
 export interface Session {
   accessToken: string;
   user: AuthUser;
