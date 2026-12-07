@@ -23,6 +23,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/settings/pages/account-settings/account-settings').then(
+            (m) => m.AccountSettings,
+          ),
+      },
+      {
         path: 'etablissements',
         loadChildren: () =>
           import('./features/etablissements/etablissements.routes').then((m) => m.ETABLISSEMENTS_ROUTES),

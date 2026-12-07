@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { finalize, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Session } from '../../shared/models/session';
+import { Session, SessionUpdate } from '../../shared/models/session';
 import { LogoutReason } from './logout-reason';
 
 const KEY = 'spacehub.session';
@@ -103,6 +103,23 @@ export class Auth {
 
   hasPermission(permission: string): boolean {
     return this.user()?.permissions.includes(permission) ?? false;
+  }
+
+  updateUser(update: SessionUpdate): void {
+    const session = this._session();
+    if (!session) return;
+    const updatedSession = { ...session, user: { ...session.user, ...update } };
+    this._session.set(updatedSession);
+    try {
+      const target = this.remembered ? localStorage : sessionStorage;
+      target.setItem(KEY, JSON.stringify(updatedSession));
+    } catch {
+      // The in-memory session remains updated if browser storage is unavailable.
+    }
+  }
+
+  replaceSession(session: Session): void {
+    this.startSession(session, this.remembered);
   }
 
   // ---------- session ----------

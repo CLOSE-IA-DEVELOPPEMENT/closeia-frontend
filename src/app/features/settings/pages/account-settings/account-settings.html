@@ -1,0 +1,229 @@
+<main class="account-settings">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">{{ 'account.profile' | transloco }}</span>
+      <h1>{{ 'account.title' | transloco }}</h1>
+      <p>{{ 'account.subtitle' | transloco }}</p>
+    </div>
+  </header>
+
+  @if (message(); as currentMessage) {
+    <div class="feedback" [class.feedback-error]="currentMessage.type === 'error'" role="status">
+      {{ currentMessage.text | transloco }}
+    </div>
+  }
+
+  @if (loading()) {
+    <section class="loading-card" role="status">{{ 'account.loading' | transloco }}</section>
+  } @else if (loadError()) {
+    <section class="loading-card load-error" role="alert">
+      <p>{{ loadError() | transloco }}</p>
+      <button class="button button-secondary" type="button" (click)="loadProfile()">
+        {{ 'account.retry' | transloco }}
+      </button>
+    </section>
+  } @else if (profile(); as account) {
+    <section class="profile-banner">
+      <div class="profile-identity">
+        <app-avatar [name]="account.fullName" [src]="account.avatarUrl" [size]="76" />
+        <div class="identity-copy">
+          <div class="identity-title">
+            <h2>{{ account.fullName }}</h2>
+            <span class="status-badge" [class.status-invited]="account.status === 'INVITED'" [class.status-suspended]="account.status === 'SUSPENDED'">
+              <i></i>{{ ('account.' + account.status.toLowerCase()) | transloco }}
+            </span>
+          </div>
+          <p>{{ account.email }}</p>
+          <div class="role-list">
+            @for (role of account.roles; track role.code) {
+              <span class="role-chip">{{ role.name }}</span>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="profile-photo-note">
+        <span class="photo-indicator" aria-hidden="true">G</span>
+        <div>
+          <strong>{{ (account.isGoogleConnected ? 'account.googlePhoto' : 'account.profilePhoto') | transloco }}</strong>
+          <p>{{ (account.isGoogleConnected ? 'account.googlePhotoHint' : 'account.profileHint') | transloco }}</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="settings-grid">
+      <div class="settings-column">
+        <section class="settings-card">
+          <header class="card-heading">
+            <div class="heading-icon icon-blue" aria-hidden="true">01</div>
+            <div>
+              <h2>{{ 'account.personalInfo' | transloco }}</h2>
+              <p>{{ 'account.profileHint' | transloco }}</p>
+            </div>
+          </header>
+
+          <form class="settings-form" (ngSubmit)="saveProfile()">
+            <div class="field-pair">
+              <label class="field">
+                <span>{{ 'account.firstName' | transloco }}</span>
+                <input
+                  type="text"
+                  name="firstName"
+                  [(ngModel)]="profileForm.firstName"
+                  autocomplete="given-name"
+                  maxlength="100"
+                  required
+                />
+              </label>
+              <label class="field">
+                <span>{{ 'account.lastName' | transloco }}</span>
+                <input
+                  type="text"
+                  name="lastName"
+                  [(ngModel)]="profileForm.lastName"
+                  autocomplete="family-name"
+                  maxlength="100"
+                  required
+                />
+              </label>
+            </div>
+            <label class="field">
+              <span>{{ 'account.email' | transloco }}</span>
+              <input type="email" [value]="account.email" readonly />
+              <small>{{ 'account.emailHint' | transloco }}</small>
+            </label>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit" [disabled]="profileSaving()">
+                {{ (profileSaving() ? 'account.saving' : 'account.saveProfile') | transloco }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="settings-card">
+          <header class="card-heading">
+            <div class="heading-icon icon-sage" aria-hidden="true">02</div>
+            <div>
+              <h2>{{ 'account.accountInfo' | transloco }}</h2>
+              <p>{{ 'account.profile' | transloco }}</p>
+            </div>
+          </header>
+          <dl class="details-list">
+            <div>
+              <dt>{{ 'account.accountId' | transloco }}</dt>
+              <dd class="account-id">{{ account.id }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'account.school' | transloco }}</dt>
+              <dd>{{ account.school?.name || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'account.createdAt' | transloco }}</dt>
+              <dd>{{ account.createdAt | date: 'dd MMM yyyy' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'account.lastLogin' | transloco }}</dt>
+              <dd>
+                {{ account.lastLoginAt ? (account.lastLoginAt | date: 'dd MMM yyyy, HH:mm') : ('account.never' | transloco) }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <div class="settings-column">
+        <section class="settings-card">
+          <header class="card-heading">
+            <div class="heading-icon icon-coral" aria-hidden="true">03</div>
+            <div>
+              <h2>{{ 'account.security' | transloco }}</h2>
+              <p>{{ 'account.securityHint' | transloco }}</p>
+            </div>
+          </header>
+
+          @if (account.hasPassword) {
+            <form class="settings-form" (ngSubmit)="changePassword()">
+              <label class="field">
+                <span>{{ 'account.currentPassword' | transloco }}</span>
+                <input
+                  type="password"
+                  name="currentPassword"
+                  [(ngModel)]="passwordForm.currentPassword"
+                  autocomplete="current-password"
+                  required
+                />
+              </label>
+              <label class="field">
+                <span>{{ 'account.newPassword' | transloco }}</span>
+                <input
+                  type="password"
+                  name="newPassword"
+                  [(ngModel)]="passwordForm.newPassword"
+                  autocomplete="new-password"
+                  minlength="12"
+                  maxlength="128"
+                  required
+                />
+                <small>{{ 'account.passwordHint' | transloco }}</small>
+              </label>
+              <label class="field">
+                <span>{{ 'account.confirmPassword' | transloco }}</span>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  [(ngModel)]="passwordForm.confirmPassword"
+                  autocomplete="new-password"
+                  minlength="12"
+                  maxlength="128"
+                  required
+                />
+              </label>
+              <div class="form-actions">
+                <button class="button button-primary" type="submit" [disabled]="passwordSaving()">
+                  {{ (passwordSaving() ? 'account.updatingPassword' : 'account.updatePassword') | transloco }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="google-security">
+              <span class="google-mark" aria-hidden="true">G</span>
+              <div>
+                <strong>{{ 'account.googlePassword' | transloco }}</strong>
+                <p>{{ 'account.googlePasswordHint' | transloco }}</p>
+              </div>
+            </div>
+          }
+        </section>
+
+        <section class="settings-card">
+          <header class="card-heading">
+            <div class="heading-icon icon-sand" aria-hidden="true">04</div>
+            <div>
+              <h2>{{ 'account.appearance' | transloco }}</h2>
+              <p>{{ 'account.appearanceHint' | transloco }}</p>
+            </div>
+          </header>
+          <div class="theme-options" role="group" [attr.aria-label]="'account.appearance' | transloco">
+            @for (option of themeOptions; track option.value) {
+              <button
+                type="button"
+                class="theme-option"
+                [class.theme-option-selected]="theme.preference() === option.value"
+                [attr.aria-pressed]="theme.preference() === option.value"
+                (click)="chooseTheme(option.value)"
+              >
+                <span class="theme-icon" aria-hidden="true">{{ option.icon }}</span>
+                <span class="theme-copy">
+                  <strong>{{ option.titleKey | transloco }}</strong>
+                  <small>{{ option.hintKey | transloco }}</small>
+                </span>
+                <span class="theme-check" aria-hidden="true">
+                  @if (theme.preference() === option.value) { ✓ }
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+</main>
