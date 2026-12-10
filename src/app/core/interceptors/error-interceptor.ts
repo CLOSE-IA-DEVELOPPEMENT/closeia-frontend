@@ -21,6 +21,29 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           notifyServer: false,
         });
       }
+
+      if (err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500)) {
+        const message =
+          err.status === 0
+            ? 'Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.'
+            : 'Le service rencontre un problème temporaire. Réessayez dans quelques instants.';
+        const responseBody =
+          typeof err.error === 'object' && err.error !== null && !Array.isArray(err.error)
+            ? { ...err.error, message }
+            : { message };
+
+        return throwError(
+          () =>
+            new HttpErrorResponse({
+              error: responseBody,
+              headers: err.headers,
+              status: err.status,
+              statusText: err.statusText,
+              url: err.url ?? undefined,
+            }),
+        );
+      }
+
       return throwError(() => err);
     }),
   );

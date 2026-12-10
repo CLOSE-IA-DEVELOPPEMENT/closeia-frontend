@@ -62,6 +62,11 @@ export const routes: Routes = [
           import('./features/documents/pages/document-list/document-list').then((m) => m.DocumentList),
       },
       {
+        path: 'spaces',
+        loadComponent: () =>
+          import('./features/spaces/pages/space-management/space-management').then((m) => m.SpaceManagement),
+      },
+      {
         path: 'documents/upload',
         loadComponent: () =>
           import('./features/documents/pages/document-upload/document-upload').then((m) => m.DocumentUpload),
