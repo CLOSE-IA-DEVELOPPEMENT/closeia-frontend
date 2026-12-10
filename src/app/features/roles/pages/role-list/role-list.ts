@@ -60,6 +60,15 @@ const PERMISSION_GROUPS: { name: string; permissions: PermissionOption[] }[] = [
       { code: 'chat.use', label: 'Utiliser le chat IA', group: 'Documents et assistant' },
     ],
   },
+  {
+    name: 'Espaces et groupes',
+    permissions: [
+      { code: 'spaces.read', label: 'Consulter les espaces documentaires', group: 'Espaces et groupes' },
+      { code: 'spaces.write', label: 'Créer et gérer les espaces et sources', group: 'Espaces et groupes' },
+      { code: 'groups.read', label: 'Consulter les groupes', group: 'Espaces et groupes' },
+      { code: 'groups.write', label: 'Gérer les groupes et leurs membres', group: 'Espaces et groupes' },
+    ],
+  },
 ];
 
 const DOCUMENT_SCOPE_OPTIONS: DocumentScopeOption[] = [

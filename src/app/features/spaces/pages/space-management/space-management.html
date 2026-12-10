@@ -1,0 +1,456 @@
+<section class="space-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ESPACE DE TRAVAIL DOCUMENTAIRE</p>
+      <h1>Espaces et groupes</h1>
+      <p class="subtitle">Retrouvez vos corpus, gérez leurs sources et organisez les accès.</p>
+    </div>
+    <div class="summary-pills" aria-label="Résumé">
+      <span><strong>{{ spaces().length }}</strong> espace{{ spaces().length === 1 ? '' : 's' }}</span>
+      @if (auth.hasPermission('groups.read')) {
+        <span><strong>{{ groups().length }}</strong> groupe{{ groups().length === 1 ? '' : 's' }}</span>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="notice notice-error" role="alert">{{ error() }}</div>
+  }
+  @if (notice()) {
+    <div class="notice notice-success" role="status">{{ notice() }}</div>
+  }
+
+  <nav class="tabs" aria-label="Gestion des espaces et groupes">
+    <button type="button" [class.active]="activeTab() === 'spaces'" (click)="setTab('spaces')">
+      Espaces documentaires
+      <span>{{ spaces().length }}</span>
+    </button>
+    @if (auth.hasPermission('groups.read')) {
+      <button type="button" [class.active]="activeTab() === 'groups'" (click)="setTab('groups')">
+        Groupes
+        <span>{{ groups().length }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (activeTab() === 'spaces') {
+    @if (selectedSpace(); as space) {
+      <div class="detail-view">
+        <div class="detail-toolbar">
+          <button type="button" class="back-button" (click)="backToOverview()">
+            <span aria-hidden="true">←</span> Tous les espaces
+          </button>
+          <div class="toolbar-actions">
+            @if (auth.hasPermission('spaces.write')) {
+              <button
+                type="button"
+                class="secondary-button"
+                [attr.aria-expanded]="spaceSettingsOpen()"
+                (click)="toggleSpaceSettings()"
+              >
+                {{ spaceSettingsOpen() ? 'Fermer les paramètres' : 'Paramètres' }}
+              </button>
+              <button class="danger-button" type="button" [disabled]="busy()" (click)="deleteSpace(space)">
+                Supprimer l’espace
+              </button>
+            }
+          </div>
+        </div>
+
+        <section class="detail-hero space-hero">
+          <div class="hero-icon" aria-hidden="true">▰</div>
+          <div class="hero-copy">
+            <p class="eyebrow">ESPACE DOCUMENTAIRE</p>
+            <h2>{{ space.name }}</h2>
+            <p>{{ space.school?.name ?? 'Établissement' }} <span aria-hidden="true">·</span> {{ space.language.toUpperCase() }}</p>
+          </div>
+          <div class="hero-stats">
+            <span class="privacy-chip">{{ space.privacy === 'PRIVATE' ? 'Privé' : space.privacy === 'GROUPS' ? 'Accès par groupes' : 'Établissement' }}</span>
+            <span>{{ sources().length }} source{{ sources().length === 1 ? '' : 's' }}</span>
+          </div>
+        </section>
+
+        @if (spaceSettingsOpen() && auth.hasPermission('spaces.write')) {
+          <section class="panel settings-panel">
+            <div class="section-heading">
+              <div><p class="eyebrow">CONFIGURATION</p><h3>Paramètres de l’espace</h3></div>
+            </div>
+            <form class="settings-form" (ngSubmit)="updateSpace()">
+              <label>
+                Nom
+                <input required minlength="2" maxlength="160" name="spaceName" [(ngModel)]="space.name" />
+              </label>
+              <label>
+                Description
+                <input name="spaceDescription" [(ngModel)]="space.description" maxlength="4000" />
+              </label>
+              <label>
+                Langue principale
+                <select name="spaceLanguage" [(ngModel)]="space.language">
+                  <option value="fr">Français</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <label>
+                Confidentialité
+                <select name="spacePrivacy" [(ngModel)]="space.privacy">
+                  <option value="PRIVATE">Privé</option>
+                  <option value="SCHOOL">Établissement</option>
+                  <option value="GROUPS">Groupes</option>
+                </select>
+              </label>
+              <div class="form-actions"><button class="primary-button" type="submit" [disabled]="busy()">Enregistrer</button></div>
+            </form>
+          </section>
+        }
+
+        <section class="panel sources-panel">
+          <div class="section-heading source-heading">
+            <div>
+              <p class="eyebrow">CONTENU</p>
+              <h2>Sources documentaires</h2>
+              <p>PDF et images · 25 Mo maximum par fichier</p>
+            </div>
+            @if (auth.hasPermission('spaces.write')) {
+              <button
+                type="button"
+                class="primary-button"
+                [attr.aria-expanded]="uploadOpen()"
+                (click)="toggleUpload()"
+              >
+                {{ uploadOpen() ? 'Fermer' : '+ Importer une source' }}
+              </button>
+            }
+          </div>
+
+          @if (uploadOpen() && auth.hasPermission('spaces.write')) {
+            <form class="upload-form" (ngSubmit)="uploadSource()">
+              <div class="upload-form-heading">
+                <div><h3>Nouvelle source</h3><p>Ajoutez un fichier et renseignez ses informations.</p></div>
+              </div>
+              <div class="upload-grid">
+                <label class="file-picker">
+                  <span>Fichier PDF ou image</span>
+                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/jpeg,image/png,image/heic,image/heif" required (change)="onFileSelected($event)" />
+                  <small>{{ selectedFile?.name ?? 'Choisir un fichier · 25 Mo max.' }}</small>
+                </label>
+                <label>
+                  Titre
+                  <input name="sourceTitle" [(ngModel)]="upload.title" maxlength="200" placeholder="Repris du nom du fichier si vide" />
+                </label>
+                <label>
+                  Auteur
+                  <input name="sourceAuthor" [(ngModel)]="upload.author" maxlength="200" />
+                </label>
+                <label>
+                  Date du document
+                  <input type="date" name="sourceDate" [(ngModel)]="upload.documentDate" />
+                </label>
+                <label class="wide-field">
+                  Tags <span class="field-hint">Séparés par des virgules</span>
+                  <input name="sourceTags" [(ngModel)]="upload.tags" placeholder="cours, mathématiques, 2026" />
+                </label>
+              </div>
+              @if (groups().length && auth.hasPermission('groups.read')) {
+                <fieldset class="group-picker">
+                  <legend>Partager avec des groupes</legend>
+                  <div class="group-options">
+                    @for (group of groups(); track group.id) {
+                      @if (group.schoolId === space.schoolId) {
+                        <label class="check-option">
+                          <input type="checkbox" [checked]="sourceGroupIds().includes(group.id)" (change)="toggleSourceGroup(group.id, $event)" />
+                          <span>{{ group.name }}</span>
+                        </label>
+                      }
+                    }
+                  </div>
+                </fieldset>
+              }
+              <div class="upload-footer">
+                <p>La source sera conservée sans OCR ni indexation dans cette étape.</p>
+                <button class="primary-button" type="submit" [disabled]="busy() || !selectedFile || (space.privacy === 'GROUPS' && !sourceGroupIds().length)">
+                  {{ busy() ? 'Import en cours…' : 'Importer la source' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (sources().length) {
+            <div class="source-list">
+              @for (source of sources(); track source.id) {
+                <article class="source-card">
+                  <div class="source-type" aria-hidden="true">{{ source.mimeType === 'application/pdf' ? 'PDF' : 'IMG' }}</div>
+                  <div class="source-copy">
+                    @if (editingSourceId === source.id) {
+                      <label class="source-edit-field">Titre<input name="editSourceTitle" [(ngModel)]="sourceEdit.title" /></label>
+                    } @else {
+                      <h3>{{ source.title }}</h3>
+                    }
+                    <p>{{ source.originalName }} · {{ formatBytes(source.sizeBytes) }} · Version {{ source.version }}</p>
+                    <div class="source-meta">
+                      <span class="status-chip" [class]="source.status.toLowerCase()">{{ statusLabel(source.status) }}</span>
+                      @if (source.author) { <span>{{ source.author }}</span> }
+                      @if (source.documentDate) { <span>{{ source.documentDate | date: 'mediumDate' }}</span> }
+                    </div>
+                    @if (source.tags.length || source.groups.length) {
+                      <div class="tags">
+                        @for (tag of source.tags; track tag) { <span>{{ tag }}</span> }
+                        @for (group of source.groups; track group.id) { <span class="group-tag">{{ group.name }}</span> }
+                      </div>
+                    }
+                    @if (editingSourceId === source.id) {
+                      <div class="source-edit-grid">
+                        <label>Auteur<input name="editSourceAuthor" [(ngModel)]="sourceEdit.author" /></label>
+                        <label>Date<input type="date" name="editSourceDate" [(ngModel)]="sourceEdit.documentDate" /></label>
+                        <label>Tags<input name="editSourceTags" [(ngModel)]="sourceEdit.tags" /></label>
+                        <div class="edit-group-list">
+                          @for (group of groups(); track group.id) {
+                            @if (group.schoolId === space.schoolId) {
+                              <label class="check-option">
+                                <input type="checkbox" [checked]="sourceGroupIds().includes(group.id)" (change)="toggleSourceGroup(group.id, $event)" />
+                                <span>{{ group.name }}</span>
+                              </label>
+                            }
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                  <div class="source-actions">
+                    <button type="button" class="text-button" (click)="openSource(source)">Ouvrir</button>
+                    @if (source.version > 1) {
+                      <button type="button" class="text-button" (click)="toggleSourceHistory(source)">
+                        {{ expandedHistoryId() === source.id ? 'Masquer versions' : 'Versions (' + source.version + ')' }}
+                      </button>
+                    }
+                    @if (auth.hasPermission('spaces.write')) {
+                      @if (editingSourceId === source.id) {
+                        <button type="button" class="text-button" [disabled]="busy() || (space.privacy === 'GROUPS' && !sourceGroupIds().length)" (click)="saveSource(source)">Enregistrer</button>
+                      } @else {
+                        <button type="button" class="text-button" (click)="beginSourceEdit(source)">Modifier</button>
+                      }
+                      <label class="text-button replace-button">Remplacer<input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/jpeg,image/png,image/heic,image/heif" (change)="replaceSource(source, $event)" /></label>
+                      <button type="button" class="text-button text-danger" [disabled]="busy()" (click)="deleteSource(source)">Supprimer</button>
+                    }
+                  </div>
+                  @if (expandedHistoryId() === source.id) {
+                    <div class="version-history">
+                      @if (sourceHistories()[source.id]; as versions) {
+                        @for (version of versions; track version.id) {
+                          <div class="version-row">
+                            <span>Version {{ version.version }} · {{ version.originalName }} · {{ statusLabel(version.status) }}</span>
+                            <button type="button" class="text-button" (click)="openSourceVersion(source, version.version)">Ouvrir</button>
+                          </div>
+                        }
+                      } @else {
+                        <span class="empty-inline">Chargement de l’historique…</span>
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="empty-state compact-empty">
+              <span class="empty-icon" aria-hidden="true">▤</span>
+              <h3>Votre espace est prêt à accueillir ses premières sources</h3>
+              <p>Importez un PDF ou une image pour commencer à organiser ce corpus.</p>
+              @if (auth.hasPermission('spaces.write')) {
+                <button type="button" class="secondary-button" (click)="toggleUpload()">Importer un document</button>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    } @else if (creatingSpace() && auth.hasPermission('spaces.write')) {
+      <section class="panel create-view">
+        <button type="button" class="back-button" (click)="toggleCreateSpace()"><span aria-hidden="true">←</span> Retour aux espaces</button>
+        <div class="form-intro">
+          <div class="hero-icon" aria-hidden="true">＋</div>
+          <div><p class="eyebrow">NOUVEAU CORPUS</p><h2>Créer un espace documentaire</h2><p>Un espace rassemble les documents et règles de partage d’un même corpus.</p></div>
+        </div>
+        <form class="create-grid" (ngSubmit)="createSpace()">
+          @if (schools().length > 1) {
+            <label class="wide-field">Établissement
+              <select required name="newSpaceSchool" [(ngModel)]="newSpace.schoolId">
+                <option value="" disabled>Choisir un établissement</option>
+                @for (school of schools(); track school.id) { <option [value]="school.id">{{ school.name }}</option> }
+              </select>
+            </label>
+          }
+          <label>Nom de l’espace<input required minlength="2" maxlength="160" name="newSpaceName" [(ngModel)]="newSpace.name" placeholder="Ex. Ressources de cours" /></label>
+          <label>Langue principale<select name="newSpaceLanguage" [(ngModel)]="newSpace.language"><option value="fr">Français</option><option value="en">English</option></select></label>
+          <label class="wide-field">Description<textarea rows="3" maxlength="4000" name="newSpaceDescription" [(ngModel)]="newSpace.description" placeholder="Décrivez le contenu et l’objectif de cet espace"></textarea></label>
+          <label>Confidentialité<select name="newSpacePrivacy" [(ngModel)]="newSpace.privacy"><option value="PRIVATE">Privé</option><option value="SCHOOL">Établissement</option><option value="GROUPS">Groupes</option></select></label>
+          <div class="form-actions"><button type="button" class="secondary-button" (click)="toggleCreateSpace()">Annuler</button><button class="primary-button" type="submit" [disabled]="busy()">{{ busy() ? 'Création…' : 'Créer l’espace' }}</button></div>
+        </form>
+      </section>
+    } @else {
+      <section class="overview-view">
+        <div class="section-heading overview-heading">
+          <div><p class="eyebrow">VOS CORPUS</p><h2>Espaces documentaires</h2><p>Chaque espace rassemble ses sources et définit leur périmètre de partage.</p></div>
+          @if (auth.hasPermission('spaces.write')) {
+            <button type="button" class="primary-button" (click)="toggleCreateSpace()">+ Créer un espace</button>
+          }
+        </div>
+        @if (spaces().length) {
+          <div class="overview-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            @for (space of spaces(); track space.id) {
+              <button type="button" class="overview-card space-card" (click)="selectSpace(space)">
+                <div class="card-topline"><span class="hero-icon" aria-hidden="true">▰</span><span class="privacy-chip">{{ space.privacy === 'PRIVATE' ? 'Privé' : space.privacy === 'GROUPS' ? 'Groupes' : 'Établissement' }}</span></div>
+                <h3>{{ space.name }}</h3>
+                <p>{{ space.description || 'Aucune description pour le moment.' }}</p>
+                <div class="card-footer"><span>{{ space.school?.name ?? 'Établissement' }}</span><span>Ouvrir l’espace <b aria-hidden="true">→</b></span></div>
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="panel empty-state">
+            <span class="empty-icon" aria-hidden="true">▰</span>
+            <h2>Aucun espace documentaire</h2>
+            <p>Créez un premier espace pour regrouper vos documents par cours, projet ou thème.</p>
+            @if (auth.hasPermission('spaces.write')) { <button type="button" class="primary-button" (click)="toggleCreateSpace()">Créer mon premier espace</button> }
+          </div>
+        }
+      </section>
+    }
+  } @else {
+    @if (selectedGroup(); as group) {
+      <div class="detail-view">
+        <div class="detail-toolbar">
+          <button type="button" class="back-button" (click)="backToOverview()"><span aria-hidden="true">←</span> Tous les groupes</button>
+          <div class="toolbar-actions">
+            @if (auth.hasPermission('groups.write')) {
+              <button type="button" class="secondary-button" (click)="toggleGroupSettings()">{{ groupSettingsOpen() ? 'Fermer les paramètres' : 'Modifier le groupe' }}</button>
+              <button class="danger-button" type="button" [disabled]="busy()" (click)="deleteGroup(group)">Désactiver</button>
+            }
+          </div>
+        </div>
+        <section class="detail-hero group-hero">
+          <div class="group-avatar hero-avatar">{{ group.name.charAt(0).toUpperCase() }}</div>
+          <div class="hero-copy"><p class="eyebrow">GROUPE DOCUMENTAIRE</p><h2>{{ group.name }}</h2><p>{{ group.memberCount }} membre{{ group.memberCount === 1 ? '' : 's' }} · {{ group.description || 'Aucune description' }}</p></div>
+          <div class="hero-stats"><span>Accès aux sources associées</span></div>
+        </section>
+
+        @if (groupSettingsOpen() && auth.hasPermission('groups.write')) {
+          <section class="panel settings-panel">
+            <div class="section-heading"><div><p class="eyebrow">CONFIGURATION</p><h3>Informations du groupe</h3></div></div>
+            <form class="settings-form group-edit-form" (ngSubmit)="saveGroup()">
+              <label>Nom du groupe<input required minlength="2" name="groupEditName" [(ngModel)]="groupEdit.name" /></label>
+              <label>Description<input name="groupEditDescription" [(ngModel)]="groupEdit.description" /></label>
+              <div class="form-actions"><button class="primary-button" type="submit" [disabled]="busy()">Enregistrer</button></div>
+            </form>
+          </section>
+        }
+
+        <section class="panel members-panel">
+          <div class="section-heading source-heading">
+            <div><p class="eyebrow">ACCÈS</p><h2>Membres du groupe</h2><p>Seuls les membres du groupe auront accès aux sources qui lui sont partagées.</p></div>
+            @if (auth.hasPermission('groups.write')) {
+              <div class="member-actions flex flex-wrap gap-2">
+                <button type="button" class="secondary-button" (click)="toggleMemberImport()">{{ memberImportOpen() ? 'Fermer l’import' : 'Importer depuis Excel' }}</button>
+                <button type="button" class="primary-button" [disabled]="!candidates().length" (click)="toggleAddMember()">{{ addMemberOpen() ? 'Fermer' : '+ Ajouter un membre' }}</button>
+              </div>
+            }
+          </div>
+          @if (memberImportOpen() && auth.hasPermission('groups.write')) {
+            <section class="bulk-import-card grid gap-4 rounded-xl border border-line bg-surface p-4" aria-label="Import de membres depuis Excel">
+              <div class="bulk-import-intro flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3>Ajouter une liste de membres</h3>
+                  <p>Un utilisateur par ligne. Seuls les comptes actifs déjà rattachés à cet établissement seront ajoutés.</p>
+                </div>
+                <button type="button" class="text-button template-button" (click)="downloadMembersTemplate()">Télécharger le modèle Excel</button>
+              </div>
+              <form class="member-import-form grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto]" (ngSubmit)="importMembers()">
+                <label class="import-file-picker">
+                  Fichier Excel (.xlsx)
+                  <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required (change)="onMemberImportFileSelected($event)" />
+                  <small>{{ memberImportFile()?.name ?? 'Choisir un fichier — 5 Mo maximum' }}</small>
+                </label>
+                <button class="primary-button w-full md:w-auto" type="submit" [disabled]="busy() || !memberImportFile()">{{ busy() ? 'Import en cours…' : 'Ajouter les membres' }}</button>
+              </form>
+              <p class="import-policy">Les e-mails inconnus, inactifs ou associés à un autre établissement ne créent pas de compte : ils seront indiqués dans le bilan.</p>
+              @if (memberImportResult(); as result) {
+                <div class="import-result grid gap-3 rounded-lg border border-line bg-raised/40 p-3" role="status">
+                  <div class="import-result-stats flex flex-wrap gap-2">
+                    <span><strong>{{ result.addedCount }}</strong> ajoutés</span>
+                    <span><strong>{{ result.alreadyMemberCount }}</strong> déjà membres</span>
+                    <span><strong>{{ result.ignoredCount }}</strong> à vérifier</span>
+                  </div>
+                  @if (result.issues.length) {
+                    <div class="import-issues">
+                      <h4>Adresses non importées</h4>
+                      <ul>
+                        @for (issue of result.issues.slice(0, 8); track issue.row) {
+                          <li><span>Ligne {{ issue.row }} · {{ issue.email }}</span><small>{{ issue.reason }}</small></li>
+                        }
+                      </ul>
+                      @if (result.issues.length > 8) { <p>Et {{ result.issues.length - 8 }} autre{{ result.issues.length - 8 === 1 ? '' : 's' }} ligne{{ result.issues.length - 8 === 1 ? '' : 's' }} à vérifier.</p> }
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+          @if (addMemberOpen() && auth.hasPermission('groups.write') && candidates().length) {
+            <form class="add-member-form" (ngSubmit)="addCandidate()">
+              <label for="candidate-user">Choisir un utilisateur actif de l’établissement</label>
+              <select id="candidate-user" name="candidateUser" [(ngModel)]="candidateUserId">
+                @for (candidate of candidates(); track candidate.id) { <option [value]="candidate.id">{{ candidate.firstName }} {{ candidate.lastName }} — {{ candidate.email }}</option> }
+              </select>
+              <button class="secondary-button" type="submit" [disabled]="busy() || !candidateUserId">Ajouter au groupe</button>
+            </form>
+          }
+          @if (members().length) {
+            <ul class="member-list">
+              @for (member of members(); track member.id) {
+                <li><span class="member-avatar">{{ member.firstName.charAt(0) }}{{ member.lastName.charAt(0) }}</span><span class="member-copy"><strong>{{ member.firstName }} {{ member.lastName }}</strong><small>{{ member.email }}</small></span>
+                  @if (auth.hasPermission('groups.write')) { <button class="text-button text-danger" type="button" [disabled]="busy()" (click)="removeMember(member)">Retirer</button> }
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="empty-inline">Aucun membre pour le moment.</div>
+          }
+        </section>
+      </div>
+    } @else if (creatingGroup() && auth.hasPermission('groups.write')) {
+      <section class="panel create-view">
+        <button type="button" class="back-button" (click)="toggleCreateGroup()"><span aria-hidden="true">←</span> Retour aux groupes</button>
+        <div class="form-intro"><div class="hero-icon" aria-hidden="true">＋</div><div><p class="eyebrow">NOUVEL ACCÈS</p><h2>Créer un groupe</h2><p>Un groupe rassemble les utilisateurs autorisés à consulter certaines sources.</p></div></div>
+        <form class="create-grid" (ngSubmit)="createGroup()">
+          @if (schools().length > 1) {
+            <label class="wide-field">Établissement<select required name="newGroupSchool" [(ngModel)]="newGroup.schoolId"><option value="" disabled>Choisir un établissement</option>@for (school of schools(); track school.id) { <option [value]="school.id">{{ school.name }}</option> }</select></label>
+          }
+          <label>Nom du groupe<input required minlength="2" maxlength="120" name="newGroupName" [(ngModel)]="newGroup.name" placeholder="Ex. Groupe A - Ingénierie" /></label>
+          <label class="wide-field">Description<textarea rows="3" name="newGroupDescription" [(ngModel)]="newGroup.description" placeholder="À qui s’adresse ce groupe ?"></textarea></label>
+          <div class="form-actions"><button type="button" class="secondary-button" (click)="toggleCreateGroup()">Annuler</button><button class="primary-button" type="submit" [disabled]="busy()">{{ busy() ? 'Création…' : 'Créer le groupe' }}</button></div>
+        </form>
+      </section>
+    } @else {
+      <section class="overview-view">
+        <div class="section-heading overview-heading">
+          <div><p class="eyebrow">PARTAGE ET COLLABORATION</p><h2>Groupes</h2><p>Organisez les personnes qui peuvent consulter les sources partagées.</p></div>
+          @if (auth.hasPermission('groups.write')) { <button type="button" class="primary-button" (click)="toggleCreateGroup()">+ Créer un groupe</button> }
+        </div>
+        @if (groups().length) {
+          <div class="overview-grid group-overview-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            @for (group of groups(); track group.id) {
+              <button type="button" class="overview-card group-card" (click)="selectGroup(group)">
+                <div class="card-topline"><span class="group-avatar">{{ group.name.charAt(0).toUpperCase() }}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+                <h3>{{ group.name }}</h3>
+                <p>{{ group.description || 'Groupe de partage documentaire.' }}</p>
+                <div class="card-footer"><span>{{ group.memberCount }} membre{{ group.memberCount === 1 ? '' : 's' }}</span><span>Gérer le groupe <b aria-hidden="true">→</b></span></div>
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="panel empty-state"><span class="empty-icon" aria-hidden="true">◎</span><h2>Aucun groupe créé</h2><p>Créez un groupe pour attribuer l’accès aux sources documentaires aux bons utilisateurs.</p>
+            @if (auth.hasPermission('groups.write')) { <button type="button" class="primary-button" (click)="toggleCreateGroup()">Créer mon premier groupe</button> }
+          </div>
+        }
+      </section>
+    }
+  }
+</section>
