@@ -15,6 +15,8 @@ export interface DocumentSpace {
   description: string | null;
   language: string;
   privacy: SpacePrivacy;
+  documentCount?: number;
+  processingCount?: number;
   createdAt: string;
   updatedAt: string;
 }

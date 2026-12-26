@@ -79,13 +79,13 @@ const DOCUMENT_SCOPE_OPTIONS: DocumentScopeOption[] = [
   },
   {
     code: 'ASSIGNED_SPACES',
-    label: 'Espaces documentaires attribués',
-    description: 'Documents des espaces auxquels l’utilisateur est explicitement rattaché.',
+    label: 'Sources partagées avec ses groupes',
+    description: 'Documents explicitement partagés avec un groupe dont l’utilisateur est membre.',
   },
   {
     code: 'OWN_DOCUMENTS',
     label: 'Documents personnels',
-    description: 'Documents déposés par l’utilisateur lui-même.',
+    description: 'Documents déposés par l’utilisateur ou son espace privé.',
   },
 ];
 

@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./core/auth/pages/login/login').then((m) => m.Login),
   },
   {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./core/auth/pages/reset-password/reset-password').then((m) => m.ResetPassword),
+  },
+  {
     path: 'auth/google-error',
     loadComponent: () =>
       import('./core/auth/pages/google-error/google-error').then((m) => m.GoogleError),
@@ -20,7 +25,8 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'settings',
@@ -32,7 +38,9 @@ export const routes: Routes = [
       {
         path: 'etablissements',
         loadChildren: () =>
-          import('./features/etablissements/etablissements.routes').then((m) => m.ETABLISSEMENTS_ROUTES),
+          import('./features/etablissements/etablissements.routes').then(
+            (m) => m.ETABLISSEMENTS_ROUTES,
+          ),
       },
       { path: 'schools', pathMatch: 'full', redirectTo: 'etablissements' },
       {
@@ -45,31 +53,41 @@ export const routes: Routes = [
       },
       {
         path: 'users',
-        loadComponent: () => import('./features/users/pages/user-list/user-list').then((m) => m.UserList),
+        loadComponent: () =>
+          import('./features/users/pages/user-list/user-list').then((m) => m.UserList),
       },
       {
         path: 'roles',
-        loadComponent: () => import('./features/roles/pages/role-list/role-list').then((m) => m.RoleList),
+        loadComponent: () =>
+          import('./features/roles/pages/role-list/role-list').then((m) => m.RoleList),
       },
       {
         path: 'assignments',
         loadComponent: () =>
-          import('./features/assignments/pages/assignment-list/assignment-list').then((m) => m.AssignmentList),
+          import('./features/assignments/pages/assignment-list/assignment-list').then(
+            (m) => m.AssignmentList,
+          ),
       },
       {
         path: 'documents',
         loadComponent: () =>
-          import('./features/documents/pages/document-list/document-list').then((m) => m.DocumentList),
+          import('./features/documents/pages/document-list/document-list').then(
+            (m) => m.DocumentList,
+          ),
       },
       {
         path: 'spaces',
         loadComponent: () =>
-          import('./features/spaces/pages/space-management/space-management').then((m) => m.SpaceManagement),
+          import('./features/spaces/pages/space-management/space-management').then(
+            (m) => m.SpaceManagement,
+          ),
       },
       {
         path: 'documents/upload',
         loadComponent: () =>
-          import('./features/documents/pages/document-upload/document-upload').then((m) => m.DocumentUpload),
+          import('./features/documents/pages/document-upload/document-upload').then(
+            (m) => m.DocumentUpload,
+          ),
       },
       {
         path: 'conversations',
@@ -80,7 +98,8 @@ export const routes: Routes = [
       },
       {
         path: 'audit',
-        loadComponent: () => import('./features/audit/pages/audit-log/audit-log').then((m) => m.AuditLog),
+        loadComponent: () =>
+          import('./features/audit/pages/audit-log/audit-log').then((m) => m.AuditLog),
       },
     ],
   },

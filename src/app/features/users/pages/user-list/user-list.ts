@@ -45,6 +45,8 @@ export class UserList {
   readonly formError = signal<string | null>(null);
   readonly saving = signal(false);
   readonly statusSaving = signal(false);
+  readonly sendingAccessEmailId = signal<string | null>(null);
+  readonly accessEmailError = signal<string | null>(null);
   readonly deleting = signal(false);
   readonly actionError = signal<string | null>(null);
   readonly notice = signal<{ kind: 'success' | 'warning'; message: string } | null>(null);
@@ -410,6 +412,27 @@ export class UserList {
           this.statusTarget.set(null);
           this.loadError.set(
             this.messageFrom(error, 'Impossible de modifier le statut du compte.'),
+          );
+        },
+      });
+  }
+
+  sendAccessEmail(user: ManagedUser): void {
+    if (this.sendingAccessEmailId()) return;
+    this.sendingAccessEmailId.set(user.id);
+    this.accessEmailError.set(null);
+    this.api
+      .sendAccessEmail(user.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.sendingAccessEmailId.set(null);
+          this.notify('success', `Le courriel d’accès a été envoyé à ${user.email}.`);
+        },
+        error: (error: unknown) => {
+          this.sendingAccessEmailId.set(null);
+          this.accessEmailError.set(
+            this.messageFrom(error, 'Impossible d’envoyer les instructions d’accès.'),
           );
         },
       });

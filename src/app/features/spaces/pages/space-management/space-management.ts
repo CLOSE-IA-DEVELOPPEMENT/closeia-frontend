@@ -10,6 +10,7 @@ import {
   GroupMemberImportResult,
   SchoolOption,
   SourceMetadata,
+  SourceStatus,
   SpacePrivacy,
 } from '../../models/spaces.model';
 import { SpacesService } from '../../services/spaces.service';
@@ -47,6 +48,11 @@ export class SpaceManagement implements OnInit {
   protected readonly sourceGroupIds = signal<string[]>([]);
   protected readonly expandedHistoryId = signal<string | null>(null);
   protected readonly sourceHistories = signal<Record<string, DocumentSource[]>>({});
+  protected readonly spaceSearch = signal('');
+  protected readonly spacePrivacyFilter = signal<SpacePrivacy | 'ALL'>('ALL');
+  protected readonly groupSearch = signal('');
+  protected readonly sourceSearch = signal('');
+  protected readonly sourceStatusFilter = signal<SourceStatus | 'ALL'>('ALL');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly notice = signal('');
@@ -55,6 +61,58 @@ export class SpaceManagement implements OnInit {
   );
   protected readonly selectedGroup = computed(
     () => this.groups().find((group) => group.id === this.selectedGroupId()) ?? null,
+  );
+  protected readonly filteredSpaces = computed(() => {
+    const term = this.spaceSearch().trim().toLocaleLowerCase('fr');
+    const privacy = this.spacePrivacyFilter();
+    return this.spaces().filter((space) => {
+      const matchesTerm =
+        !term ||
+        `${space.name} ${space.description ?? ''} ${space.school?.name ?? ''}`
+          .toLocaleLowerCase('fr')
+          .includes(term);
+      return matchesTerm && (privacy === 'ALL' || space.privacy === privacy);
+    });
+  });
+  protected readonly filteredGroups = computed(() => {
+    const term = this.groupSearch().trim().toLocaleLowerCase('fr');
+    return this.groups().filter((group) =>
+      !term || `${group.name} ${group.description ?? ''}`.toLocaleLowerCase('fr').includes(term),
+    );
+  });
+  protected readonly filteredSources = computed(() => {
+    const term = this.sourceSearch().trim().toLocaleLowerCase('fr');
+    const status = this.sourceStatusFilter();
+    return this.sources().filter((source) => {
+      const matchesTerm =
+        !term ||
+        `${source.title} ${source.originalName} ${source.author ?? ''} ${source.tags.join(' ')}`
+          .toLocaleLowerCase('fr')
+          .includes(term);
+      return matchesTerm && (status === 'ALL' || source.status === status);
+    });
+  });
+  protected readonly sourceStatusCounts = computed(() => {
+    const counts: Record<SourceStatus, number> = {
+      PENDING: 0,
+      PROCESSING: 0,
+      AVAILABLE: 0,
+      ERROR: 0,
+    };
+    for (const source of this.sources()) counts[source.status] += 1;
+    return counts;
+  });
+  protected readonly groupMemberTotal = computed(() =>
+    this.groups().reduce((total, group) => total + group.memberCount, 0),
+  );
+  protected readonly sourceTotals = computed(() =>
+    this.spaces().reduce(
+      (totals, space) => ({
+        documents: totals.documents + (space.documentCount ?? 0),
+        processing: totals.processing + (space.processingCount ?? 0),
+      }),
+      { documents: 0, processing: 0 },
+    ),
   );
 
   protected newSpace = {
@@ -304,8 +362,14 @@ export class SpaceManagement implements OnInit {
     this.clearMessages();
     this.busy.set(true);
     this.service.uploadSource(space.id, file, this.sourceMetadata()).subscribe({
-      next: () => {
-        this.notice.set('Source importée. Son traitement documentaire reste en attente.');
+      next: (source) => {
+        this.notice.set(
+          source.status === 'AVAILABLE'
+            ? 'Source importée et indexée. Elle est maintenant disponible dans les recherches.'
+            : source.status === 'ERROR'
+              ? 'Source importée, mais son indexation a échoué. Vérifiez le statut et les journaux du service.'
+              : 'Source importée. Son traitement documentaire est en cours.',
+        );
         this.upload = { title: '', author: '', documentDate: '', tags: '' };
         this.selectedFile = null;
         this.sourceGroupIds.set([]);

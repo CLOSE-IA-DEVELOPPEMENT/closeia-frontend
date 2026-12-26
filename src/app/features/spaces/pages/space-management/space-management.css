@@ -146,13 +146,20 @@
   border: 1px solid var(--line-color);
   border-radius: 1rem;
   background:
-    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%),
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 55%
+    ),
     var(--panel);
   padding: 1.1rem;
   color: var(--text-color);
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .overview-card:hover {
@@ -241,7 +248,11 @@
   border: 1px solid var(--line-color);
   border-radius: 1.1rem;
   background:
-    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 52%),
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 52%
+    ),
     var(--panel);
   padding: clamp(1.2rem, 3vw, 2rem);
 }
@@ -501,7 +512,7 @@ button:disabled {
   gap: 0.5rem;
 }
 
-.check-option {
+label.check-option {
   display: inline-flex;
   width: fit-content;
   align-items: center;
@@ -868,20 +879,17 @@ button:disabled {
 
 .shell.dark .overview-card {
   background:
-    radial-gradient(ellipse at 100% 0%, rgb(76 129 209 / 0.13), transparent 55%),
-    var(--panel);
+    radial-gradient(ellipse at 100% 0%, rgb(76 129 209 / 0.13), transparent 55%), var(--panel);
 }
 
 .shell.dark .group-overview-grid .overview-card {
   background:
-    radial-gradient(ellipse at 100% 0%, rgb(139 92 246 / 0.13), transparent 55%),
-    var(--panel);
+    radial-gradient(ellipse at 100% 0%, rgb(139 92 246 / 0.13), transparent 55%), var(--panel);
 }
 
 .shell.dark .detail-hero {
   background:
-    radial-gradient(ellipse at 100% 0%, rgb(76 129 209 / 0.16), transparent 52%),
-    var(--panel);
+    radial-gradient(ellipse at 100% 0%, rgb(76 129 209 / 0.16), transparent 52%), var(--panel);
 }
 
 .shell.dark .hero-icon,
