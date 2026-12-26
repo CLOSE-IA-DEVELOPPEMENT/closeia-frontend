@@ -49,10 +49,24 @@ export class Dashboard {
         icon: 'active',
       },
       {
+        label: 'Espaces documentaires',
+        value: data.spaces.total,
+        detail: 'Corpus actifs sur la plateforme',
+        color: 'blue',
+        icon: 'space',
+      },
+      {
+        label: 'Sources documentaires',
+        value: data.sources.total,
+        detail: `${data.sources.error} en erreur · ${data.sources.processing + data.sources.pending} à traiter`,
+        color: data.sources.error ? 'coral' : 'sage',
+        icon: 'documents',
+      },
+      {
         label: 'Invitations en attente',
         value: data.users.invited,
         detail: 'Comptes au statut invité',
-        color: 'coral',
+        color: 'sand',
         icon: 'invite',
       },
     ];

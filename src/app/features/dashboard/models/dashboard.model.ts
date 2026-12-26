@@ -23,4 +23,19 @@ export interface DashboardSummary {
       userCount: number;
     }[];
   };
+  spaces: { total: number };
+  sources: {
+    total: number;
+    pending: number;
+    processing: number;
+    available: number;
+    error: number;
+    recentErrors: {
+      id: string;
+      spaceId: string;
+      spaceName: string;
+      title: string;
+      updatedAt: string;
+    }[];
+  };
 }

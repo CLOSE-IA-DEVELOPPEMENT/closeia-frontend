@@ -41,6 +41,23 @@ describe('Dashboard', () => {
         },
       ],
     },
+    spaces: { total: 3 },
+    sources: {
+      total: 8,
+      pending: 1,
+      processing: 2,
+      available: 4,
+      error: 1,
+      recentErrors: [
+        {
+          id: 'source-1',
+          spaceId: 'space-1',
+          spaceName: 'Cours',
+          title: 'Cours.pdf',
+          updatedAt: '2026-11-20T08:00:00.000Z',
+        },
+      ],
+    },
   };
 
   beforeEach(async () => {
@@ -71,7 +88,9 @@ describe('Dashboard', () => {
   it('renders metrics and recent establishments from the API response', () => {
     expect(fixture.nativeElement.textContent).toContain('14');
     expect(fixture.nativeElement.textContent).toContain('Établissement test');
-    expect(component.metrics().map((metric) => metric.value)).toEqual([2, 14, 10, 3]);
+    expect(component.metrics().map((metric) => metric.value)).toEqual([2, 14, 10, 3, 8, 3]);
+    expect(fixture.nativeElement.textContent).toContain('Cours.pdf');
+    expect(fixture.nativeElement.textContent).toContain('En erreur');
   });
 
   it('builds the registration chart from the returned monthly values', () => {

@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 import { Auth } from '../../../../core/auth/auth';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
+import { ManagedUser } from '../../models/user.model';
 import { UserList } from './user-list';
 import { UsersService } from '../../services/users.service';
 
@@ -21,6 +24,7 @@ describe('UserList', () => {
       create: () => of({}),
       update: () => of({}),
       setStatus: () => of({}),
+      sendAccessEmail: () => of({ sent: true }),
       remove: () => of(undefined),
     };
     const schoolsApi = {
@@ -64,5 +68,66 @@ describe('UserList', () => {
 
     expect(component.showAdminPassword()).toBe(true);
     expect(component.showAdminPasswordConfirm()).toBe(true);
+  });
+
+  it('shows an explicit error when sending account-access instructions fails', () => {
+    const user: ManagedUser = {
+      id: 'invited-user',
+      email: 'invited@example.test',
+      firstName: 'Invité',
+      lastName: 'Test',
+      avatarUrl: null,
+      status: 'INVITED',
+      school: null,
+      roles: [],
+      lastLoginAt: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    };
+    const sendAccessEmail = vi
+      .spyOn(TestBed.inject(UsersService), 'sendAccessEmail')
+      .mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 503,
+              error: { message: 'Service SMTP indisponible.' },
+            }),
+        ),
+      );
+
+    component.sendAccessEmail(user);
+    fixture.detectChanges();
+
+    expect(sendAccessEmail).toHaveBeenCalledWith(user.id);
+    expect(fixture.nativeElement.textContent).toContain('Service SMTP indisponible.');
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('offers account-access email to active users as well as invited users', () => {
+    const user: ManagedUser = {
+      id: 'active-user',
+      email: 'active@example.test',
+      firstName: 'Active',
+      lastName: 'User',
+      avatarUrl: null,
+      status: 'ACTIVE',
+      school: null,
+      roles: [],
+      lastLoginAt: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    };
+    const sendAccessEmail = vi
+      .spyOn(TestBed.inject(UsersService), 'sendAccessEmail')
+      .mockReturnValue(of({ sent: true }));
+    component.items.set([user]);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector(
+      '.row-actions button[aria-label="Envoyer les instructions d’accès à active@example.test"]',
+    ) as HTMLButtonElement;
+    expect(button).not.toBeNull();
+    button.click();
+
+    expect(sendAccessEmail).toHaveBeenCalledWith(user.id);
   });
 });

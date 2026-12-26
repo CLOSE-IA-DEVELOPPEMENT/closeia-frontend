@@ -66,6 +66,12 @@
                 @case ('active') {
                   <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /><circle cx="12" cy="12" r="10" /></svg>
                 }
+                @case ('space') {
+                  <svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z" /><path d="M3 7V5h7l2 2" /></svg>
+                }
+                @case ('documents') {
+                  <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+                }
                 @default {
                   <svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM8 21h8M12 17v4" /><path d="M8 9h8M8 13h5" /></svg>
                 }
@@ -75,6 +81,56 @@
           <div class="metric-value">{{ metric.value | number }}</div>
           <div class="metric-detail">{{ metric.detail }}</div>
         </article>
+      }
+    </section>
+
+    <section class="panel source-health-panel" aria-labelledby="source-health-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="source-health-title">Corpus et traitements documentaires</h2>
+          <p>État des sources actuellement indexées dans votre périmètre</p>
+        </div>
+        <a class="text-link" routerLink="/spaces">Gérer les espaces <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="source-health-grid">
+        <div class="source-health-stat">
+          <span class="source-status-dot source-status-available"></span>
+          <span>Disponibles</span>
+          <strong>{{ data.sources.available | number }}</strong>
+        </div>
+        <div class="source-health-stat">
+          <span class="source-status-dot source-status-processing"></span>
+          <span>En traitement</span>
+          <strong>{{ (data.sources.pending + data.sources.processing) | number }}</strong>
+        </div>
+        <div class="source-health-stat">
+          <span class="source-status-dot source-status-error"></span>
+          <span>En erreur</span>
+          <strong>{{ data.sources.error | number }}</strong>
+        </div>
+      </div>
+      @if (data.sources.recentErrors.length) {
+        <div class="source-errors" role="region" aria-label="Derniers documents en erreur">
+          <h3>À vérifier</h3>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Document</th><th>Espace</th><th>Dernière mise à jour</th></tr>
+              </thead>
+              <tbody>
+                @for (source of data.sources.recentErrors; track source.id) {
+                  <tr>
+                    <td>{{ source.title }}</td>
+                    <td>{{ source.spaceName }}</td>
+                    <td>{{ source.updatedAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      } @else {
+        <p class="source-no-errors" role="status">Aucune erreur d’indexation récente.</p>
       }
     </section>
 
