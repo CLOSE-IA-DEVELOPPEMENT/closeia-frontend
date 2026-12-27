@@ -57,6 +57,11 @@ const PERMISSION_GROUPS: { name: string; permissions: PermissionOption[] }[] = [
         label: 'Consulter les conversations',
         group: 'Documents et assistant',
       },
+      {
+        code: 'conversations.write',
+        label: 'Supprimer les signalements de conversation',
+        group: 'Documents et assistant',
+      },
       { code: 'chat.use', label: 'Utiliser le chat IA', group: 'Documents et assistant' },
     ],
   },
