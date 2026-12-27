@@ -1,1 +1,281 @@
-<p>conversation-list works!</p>
+<section class="reports-page">
+  <header class="reports-header">
+    <div>
+      <p class="reports-eyebrow">ASSISTANT IA · MODÉRATION</p>
+      <h1>Conversations signalées</h1>
+      <p class="reports-subtitle">
+        Consultez les réponses signalées, leur question d’origine et les informations du modèle.
+      </p>
+    </div>
+    <div class="reports-total" aria-live="polite">
+      <span class="total-dot" aria-hidden="true"></span>
+      <strong>{{ meta().total }}</strong>
+      <span>{{ meta().total === 1 ? 'signalement' : 'signalements' }}</span>
+    </div>
+  </header>
+  @if (notice()) {
+    <div class="reports-notice" role="status">
+      <span aria-hidden="true">✓</span>{{ notice() }}
+    </div>
+  }
+
+  <section class="filters-panel" aria-label="Filtres des signalements">
+    <label class="search-control">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-4-4"></path>
+      </svg>
+      <span class="sr-only">Rechercher</span>
+      <input
+        type="search"
+        maxlength="200"
+        [ngModel]="search()"
+        (ngModelChange)="onSearch($event)"
+        placeholder="Question, réponse, utilisateur…"
+      />
+    </label>
+
+    <label class="filter-control">
+      <span class="sr-only">Période</span>
+      <select [value]="period()" (change)="onPeriodChange($any($event.target).value)">
+        <option value="WEEK">7 derniers jours</option>
+        <option value="MONTH">Ce mois-ci</option>
+        <option value="CUSTOM">Période personnalisée</option>
+        <option value="ALL">Toutes les dates</option>
+      </select>
+    </label>
+
+    @if (period() === 'CUSTOM') {
+      <label class="date-control">
+        <span>Du</span>
+        <input
+          type="date"
+          [value]="fromDate()"
+          (change)="onFromDateChange($any($event.target).value)"
+        />
+      </label>
+      <label class="date-control">
+        <span>Au</span>
+        <input
+          type="date"
+          [value]="toDate()"
+          (change)="onToDateChange($any($event.target).value)"
+        />
+      </label>
+    }
+
+    @if (canFilterSchool()) {
+      <label class="filter-control school-control">
+        <span class="sr-only">Établissement</span>
+        <select [value]="schoolFilter()" (change)="onSchoolChange($any($event.target).value)">
+          <option value="">Tous les établissements</option>
+          @for (school of schools(); track school.id) {
+            <option [value]="school.id">{{ school.nom }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <button class="reset-button" type="button" (click)="resetFilters()">Réinitialiser</button>
+  </section>
+  @if (schoolsError()) {
+    <p class="filter-notice" role="status">{{ schoolsError() }}</p>
+  }
+
+  @if (loadError()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon" aria-hidden="true">!</span>
+      <div>
+        <strong>Chargement impossible</strong>
+        <p>{{ loadError() }}</p>
+      </div>
+      <button type="button" class="secondary-button" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (loading() && items().length === 0) {
+    <div class="reports-list" role="status" aria-label="Chargement des signalements">
+      @for (row of [1, 2, 3]; track row) {
+        <div class="skeleton-card"><span></span><i></i><i></i></div>
+      }
+    </div>
+  } @else if (items().length === 0) {
+    <div class="state-card empty-card">
+      <span class="empty-symbol" aria-hidden="true">✓</span>
+      <strong>Aucun signalement pour ces filtres</strong>
+      <p>Essayez une autre période ou modifiez votre recherche.</p>
+    </div>
+  } @else {
+    <div class="reports-list" [attr.aria-busy]="loading()">
+      @for (report of items(); track report.id) {
+        <article class="report-card" [class.report-card-expanded]="expandedId() === report.id">
+          <div class="report-summary">
+            <div class="report-main">
+              <div class="report-meta">
+                <span class="report-badge"><span aria-hidden="true">!</span> Signalée</span>
+                <time [attr.datetime]="report.reportedAt">
+                  {{ report.reportedAt | date: 'd MMM yyyy · HH:mm' }}
+                </time>
+              </div>
+              <h2>{{ report.conversation.title || 'Conversation sans titre' }}</h2>
+              <p class="question-preview">{{ report.question }}</p>
+            </div>
+
+            <div class="report-side">
+              <div class="report-user">
+                <span class="user-avatar" aria-hidden="true">
+                  {{ report.user.firstName.slice(0, 1) }}{{ report.user.lastName.slice(0, 1) }}
+                </span>
+                <span>
+                  <strong>{{ fullName(report) }}</strong>
+                  <small>{{ report.user.email }}</small>
+                </span>
+              </div>
+              <span class="model-chip" [title]="report.modelProvider || 'Modèle non renseigné'">
+                {{ report.modelName || 'Modèle non renseigné' }}
+              </span>
+            </div>
+
+            <div class="report-actions">
+              @if (canDismissReports()) {
+                <button
+                  class="delete-report-button"
+                  type="button"
+                  [attr.aria-label]="'Supprimer le signalement de ' + fullName(report)"
+                  [disabled]="deletingId() === report.id"
+                  (click)="requestDelete(report)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4h8v2"></path>
+                    <path d="m19 6-1 14H6L5 6"></path>
+                    <path d="M10 11v5M14 11v5"></path>
+                  </svg>
+                </button>
+              }
+              <button
+                class="details-button"
+                type="button"
+                [attr.aria-expanded]="expandedId() === report.id"
+                [attr.aria-controls]="'report-detail-' + report.id"
+                (click)="toggleDetails(report.id)"
+              >
+                {{ expandedId() === report.id ? 'Masquer' : 'Consulter' }}
+                <svg viewBox="0 0 24 24" aria-hidden="true" [class.chevron-open]="expandedId() === report.id">
+                  <path d="m7 10 5 5 5-5"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          @if (expandedId() === report.id) {
+            <div class="report-detail" [id]="'report-detail-' + report.id">
+              <div class="detail-grid">
+                <section class="message-panel question-panel">
+                  <div class="message-heading">
+                    <span class="message-icon" aria-hidden="true">Q</span>
+                    <div>
+                      <h3>Question de l’utilisateur</h3>
+                      <p>Posée par {{ fullName(report) }}</p>
+                    </div>
+                  </div>
+                  <p class="message-content">{{ report.question }}</p>
+                </section>
+                <section class="message-panel answer-panel">
+                  <div class="message-heading">
+                    <span class="message-icon" aria-hidden="true">IA</span>
+                    <div>
+                      <h3>Réponse signalée</h3>
+                      <p>
+                        {{ report.modelProvider || 'Fournisseur inconnu' }}
+                        · {{ report.modelName || 'Modèle non renseigné' }}
+                      </p>
+                    </div>
+                  </div>
+                  <p class="message-content">{{ report.answer }}</p>
+                </section>
+              </div>
+              <footer class="detail-footer">
+                <span>
+                  <strong>Établissement</strong>
+                  {{ report.user.schoolName || 'Non renseigné' }}
+                </span>
+                <span>
+                  <strong>Réponse générée</strong>
+                  {{ report.answeredAt | date: 'd MMM yyyy · HH:mm:ss' }}
+                </span>
+                <span>
+                  <strong>Signalement reçu</strong>
+                  {{ report.reportedAt | date: 'd MMM yyyy · HH:mm:ss' }}
+                </span>
+              </footer>
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    <nav class="pagination" aria-label="Pagination des signalements">
+      <span>
+        Page {{ meta().page }} sur {{ meta().totalPages }}
+        <small>· {{ meta().total }} résultat(s)</small>
+      </span>
+      <div>
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="meta().page <= 1 || loading()"
+          (click)="goTo(meta().page - 1)"
+        >
+          Précédent
+        </button>
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="meta().page >= meta().totalPages || loading()"
+          (click)="goTo(meta().page + 1)"
+        >
+          Suivant
+        </button>
+      </div>
+    </nav>
+  }
+</section>
+
+@if (deleteTarget(); as report) {
+  <div class="confirm-backdrop" (click)="cancelDelete()">
+    <section
+      class="confirm-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-report-title"
+      (click)="$event.stopPropagation()"
+    >
+      <span class="confirm-symbol" aria-hidden="true">!</span>
+      <h2 id="delete-report-title">Supprimer ce signalement ?</h2>
+      <p>
+        Le signalement de <strong>{{ fullName(report) }}</strong> sera retiré de cette liste.
+        La conversation, la question et la réponse resteront conservées.
+      </p>
+      @if (deleteError()) {
+        <p class="confirm-error" role="alert">{{ deleteError() }}</p>
+      }
+      <div class="confirm-actions">
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="deletingId() === report.id"
+          (click)="cancelDelete()"
+        >
+          Annuler
+        </button>
+        <button
+          class="confirm-delete-button"
+          type="button"
+          [disabled]="deletingId() === report.id"
+          (click)="confirmDeleteReport()"
+        >
+          {{ deletingId() === report.id ? 'Suppression…' : 'Supprimer le signalement' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
