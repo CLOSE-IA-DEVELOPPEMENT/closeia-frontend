@@ -10,7 +10,7 @@ const STRING = String.raw`'((?:[^'\\]|\\.)*)'`;
 
 /** Textes traduits dans une source : t('…'), '…' | transloco et (x ? '…' : '…') | transloco. */
 function extract(source) {
-  const texts = [...source.matchAll(new RegExp(String.raw`\bt\(\s*${STRING}`, 'g'))].map(
+  const texts = [...source.matchAll(new RegExp(String.raw`\b(?:t|translate)\(\s*${STRING}`, 'g'))].map(
     (m) => m[1],
   );
   for (const { index } of source.matchAll(/\|\s*transloco\b/g)) {

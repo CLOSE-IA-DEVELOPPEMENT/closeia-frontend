@@ -68,7 +68,7 @@ import { ShellState } from '../../shell-state';
               class="flex items-center justify-between gap-3 border-b border-line bg-coral/10 px-4 py-3 text-[13px] text-coral"
               role="alert"
             >
-              <span>{{ notifications.error() }}</span>
+              <span>{{ notifications.error()! | transloco }}</span>
               <button
                 type="button"
                 class="shrink-0 font-semibold underline"

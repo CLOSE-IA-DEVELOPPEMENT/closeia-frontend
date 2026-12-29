@@ -47,6 +47,7 @@ describe('AccountSettings', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('loads the real profile and account roles', () => {

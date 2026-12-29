@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
+import { provideI18n } from '../../../../core/i18n/provide-i18n';
 import { Auth } from '../../../../core/auth/auth';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
 import { ManagedUser } from '../../models/user.model';
@@ -34,6 +35,7 @@ describe('UserList', () => {
     await TestBed.configureTestingModule({
       imports: [UserList],
       providers: [
+        provideI18n(),
         { provide: UsersService, useValue: usersApi },
         { provide: EtablissementsService, useValue: schoolsApi },
         {

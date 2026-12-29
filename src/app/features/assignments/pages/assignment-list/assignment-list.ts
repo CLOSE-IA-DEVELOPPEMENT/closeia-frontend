@@ -4,6 +4,8 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import { Etablissement } from '../../../etablissements/models/etablissement.model';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
@@ -13,7 +15,7 @@ import { Assignment, AssignmentRole, AssignmentsPage } from '../../models/assign
 import { AssignmentsService } from '../../services/assignments.service';
 
 @Component({
-  imports: [DatePipe, FormsModule],
+  imports: [TranslocoPipe, DatePipe, FormsModule],
   selector: 'app-assignment-list',
   styleUrl: './assignment-list.css',
   templateUrl: './assignment-list.html',
@@ -100,7 +102,7 @@ export class AssignmentList {
           this.loading.set(false);
         },
         error: (error: unknown) => {
-          this.loadError.set(this.messageFrom(error, 'Impossible de charger les affectations.'));
+          this.loadError.set(this.messageFrom(error, t('Impossible de charger les affectations.')));
           this.loading.set(false);
         },
       });
@@ -118,7 +120,7 @@ export class AssignmentList {
         },
         error: () => {
           this.rolesLoading.set(false);
-          this.loadError.set('Impossible de charger les rôles disponibles.');
+          this.loadError.set(t('Impossible de charger les rôles disponibles.'));
         },
       });
   }
@@ -135,7 +137,7 @@ export class AssignmentList {
         },
         error: () => {
           this.schoolsLoading.set(false);
-          this.formError.set('Impossible de charger les établissements.');
+          this.formError.set(t('Impossible de charger les établissements.'));
         },
       });
   }
@@ -158,7 +160,7 @@ export class AssignmentList {
         },
         error: (error: unknown) => {
           this.usersLoading.set(false);
-          this.formError.set(this.messageFrom(error, 'Impossible de charger les utilisateurs.'));
+          this.formError.set(this.messageFrom(error, t('Impossible de charger les utilisateurs.')));
         },
       });
   }
@@ -203,7 +205,7 @@ export class AssignmentList {
 
   saveAssignment(): void {
     if (!this.form.userId || !this.form.roleCode || !this.form.schoolId) {
-      this.formError.set('Sélectionnez un établissement, un utilisateur et un rôle.');
+      this.formError.set(t('Sélectionnez un établissement, un utilisateur et un rôle.'));
       return;
     }
 
@@ -220,7 +222,7 @@ export class AssignmentList {
         },
         error: (error: unknown) => {
           this.saving.set(false);
-          this.formError.set(this.messageFrom(error, 'Impossible de créer cette affectation.'));
+          this.formError.set(this.messageFrom(error, t('Impossible de créer cette affectation.')));
         },
       });
   }
@@ -250,7 +252,7 @@ export class AssignmentList {
         },
         error: (error: unknown) => {
           this.removing.set(false);
-          this.removeError.set(this.messageFrom(error, 'Impossible de retirer cette affectation.'));
+          this.removeError.set(this.messageFrom(error, t('Impossible de retirer cette affectation.')));
         },
       });
   }
@@ -271,7 +273,7 @@ export class AssignmentList {
   roleDescription(code: string): string {
     return (
       this.roles().find((role) => role.code === code)?.description ??
-      'Accès défini par les permissions de ce rôle.'
+      t('Accès défini par les permissions de ce rôle.')
     );
   }
 

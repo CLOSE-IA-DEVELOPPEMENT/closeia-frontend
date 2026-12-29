@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { provideI18n } from '../../../../core/i18n/provide-i18n';
 import { Auth } from '../../../../core/auth/auth';
 import {
   DocumentGroup,
@@ -81,6 +82,7 @@ describe('SpaceManagement', () => {
     await TestBed.configureTestingModule({
       imports: [SpaceManagement],
       providers: [
+        provideI18n(),
         { provide: SpacesService, useValue: service },
         { provide: Auth, useValue: { hasPermission: () => true } },
       ],

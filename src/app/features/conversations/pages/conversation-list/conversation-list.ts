@@ -4,6 +4,8 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import { Etablissement } from '../../../etablissements/models/etablissement.model';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
@@ -11,7 +13,7 @@ import { ReportedMessage, ReportedMessagesPeriod } from '../../models/reported-m
 import { ReportedMessagesService } from '../../services/reported-messages.service';
 
 @Component({
-  imports: [DatePipe, FormsModule],
+  imports: [TranslocoPipe, DatePipe, FormsModule],
   selector: 'app-conversation-list',
   styleUrl: './conversation-list.css',
   templateUrl: './conversation-list.html',
@@ -86,10 +88,10 @@ export class ConversationList {
           if (requestId !== this.requestSequence) return;
           this.loadError.set(
             error instanceof HttpErrorResponse && error.status === 403
-              ? 'Vous ne disposez pas des droits nécessaires pour consulter les signalements.'
+              ? t('Vous ne disposez pas des droits nécessaires pour consulter les signalements.')
               : error instanceof HttpErrorResponse && error.status === 0
-                ? 'Le serveur est injoignable. Vérifiez votre connexion puis réessayez.'
-                : 'Impossible de charger les signalements. Réessayez.',
+                ? t('Le serveur est injoignable. Vérifiez votre connexion puis réessayez.')
+                : t('Impossible de charger les signalements. Réessayez.'),
           );
           this.loading.set(false);
         },
@@ -103,7 +105,7 @@ export class ConversationList {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => this.schools.set(response.data),
-        error: () => this.schoolsError.set('Impossible de charger les établissements.'),
+        error: () => this.schoolsError.set(t('Impossible de charger les établissements.')),
       });
   }
 
@@ -164,16 +166,16 @@ export class ConversationList {
           const page = Math.min(this.meta().page, lastPage);
           this.deleteTarget.set(null);
           this.deletingId.set(null);
-          this.notice.set('Le signalement a été supprimé. La conversation est conservée.');
+          this.notice.set(t('Le signalement a été supprimé. La conversation est conservée.'));
           this.load(page);
         },
         error: (error: unknown) => {
           this.deleteError.set(
             error instanceof HttpErrorResponse && error.status === 403
-              ? 'Vous ne disposez pas du droit de supprimer ce signalement.'
+              ? t('Vous ne disposez pas du droit de supprimer ce signalement.')
               : error instanceof HttpErrorResponse && error.status === 404
-                ? 'Ce signalement a déjà été supprimé ou n’est plus accessible.'
-                : 'La suppression a échoué. Réessayez.',
+                ? t('Ce signalement a déjà été supprimé ou n’est plus accessible.')
+                : t('La suppression a échoué. Réessayez.'),
           );
           this.deletingId.set(null);
         },

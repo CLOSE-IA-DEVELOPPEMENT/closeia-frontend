@@ -1,17 +1,17 @@
 <main class="dashboard">
   <header class="dashboard-header">
     <div class="heading-copy">
-      <span class="eyebrow">ADMINISTRATION</span>
-      <h1>Tableau de bord</h1>
+      <span class="eyebrow">{{ 'ADMINISTRATION' | transloco }}</span>
+      <h1>{{ 'Tableau de bord' | transloco }}</h1>
       <p>
-        Vue d’ensemble de
+        {{ 'Vue d’ensemble de' | transloco }}
         @if (summary()?.scope === 'school') {
-          votre établissement
+          {{ 'votre établissement' | transloco }}
         } @else {
-          la plateforme <span class="font-semibold text-[#6A0D1A]">Close</span><span class="font-semibold text-[#F57C00]"> IA</span>
+          {{ 'la plateforme' | transloco }} <span class="font-semibold text-[#6A0D1A]">Close</span><span class="font-semibold text-[#F57C00]"> IA</span>
         }
         <span class="update-note" *ngIf="summary() as data">
-          · Actualisé à {{ data.generatedAt | date: 'HH:mm' }}
+          · {{ 'Actualisé à {time}' | transloco: { time: (data.generatedAt | date: 'HH:mm') } }}
         </span>
       </p>
     </div>
@@ -21,7 +21,7 @@
           <path d="M20 7v5h-5M4 17v-5h5" />
           <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" />
         </svg>
-        Actualiser
+        {{ 'Actualiser' | transloco }}
       </button>
       <button
         class="button button-primary"
@@ -32,29 +32,29 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
         </svg>
-        {{ exporting() ? 'Préparation…' : 'Exporter Excel' }}
+        {{ (exporting() ? 'Préparation…' : 'Exporter Excel') | transloco }}
       </button>
     </div>
   </header>
 
   @if (error()) {
     <div class="notice notice-error" role="alert">
-      <span>{{ error() }}</span>
-      <button type="button" class="notice-action" (click)="refresh()">Réessayer</button>
+      <span>{{ error()! | transloco }}</span>
+      <button type="button" class="notice-action" (click)="refresh()">{{ 'Réessayer' | transloco }}</button>
     </div>
   }
   @if (exportError()) {
-    <div class="notice notice-error" role="alert">{{ exportError() }}</div>
+    <div class="notice notice-error" role="alert">{{ exportError()! | transloco }}</div>
   }
 
   @if (loading() && !summary()) {
-    <section class="loading-panel" role="status">Chargement des données du tableau de bord…</section>
+    <section class="loading-panel" role="status">{{ 'Chargement des données du tableau de bord…' | transloco }}</section>
   } @else if (summary(); as data) {
-    <section class="metrics-grid" aria-label="Indicateurs clés">
+    <section class="metrics-grid" [attr.aria-label]="'Indicateurs clés' | transloco">
       @for (metric of metrics(); track metric.label) {
         <article class="metric-card" [class]="'metric-' + metric.color">
           <div class="metric-topline">
-            <span class="metric-label">{{ metric.label }}</span>
+            <span class="metric-label">{{ metric.label | transloco }}</span>
             <span class="metric-icon" aria-hidden="true">
               @switch (metric.icon) {
                 @case ('school') {
@@ -79,7 +79,7 @@
             </span>
           </div>
           <div class="metric-value">{{ metric.value | number }}</div>
-          <div class="metric-detail">{{ metric.detail }}</div>
+          <div class="metric-detail">{{ metric.detail | transloco: metric.params }}</div>
         </article>
       }
     </section>
@@ -87,35 +87,35 @@
     <section class="panel source-health-panel" aria-labelledby="source-health-title">
       <div class="panel-heading">
         <div>
-          <h2 id="source-health-title">Corpus et traitements documentaires</h2>
-          <p>État des sources actuellement indexées dans votre périmètre</p>
+          <h2 id="source-health-title">{{ 'Corpus et traitements documentaires' | transloco }}</h2>
+          <p>{{ 'État des sources actuellement indexées dans votre périmètre' | transloco }}</p>
         </div>
-        <a class="text-link" routerLink="/spaces">Gérer les espaces <span aria-hidden="true">→</span></a>
+        <a class="text-link" routerLink="/spaces">{{ 'Gérer les espaces' | transloco }} <span aria-hidden="true">→</span></a>
       </div>
       <div class="source-health-grid">
         <div class="source-health-stat">
           <span class="source-status-dot source-status-available"></span>
-          <span>Disponibles</span>
+          <span>{{ 'Disponibles' | transloco }}</span>
           <strong>{{ data.sources.available | number }}</strong>
         </div>
         <div class="source-health-stat">
           <span class="source-status-dot source-status-processing"></span>
-          <span>En traitement</span>
+          <span>{{ 'En traitement' | transloco }}</span>
           <strong>{{ (data.sources.pending + data.sources.processing) | number }}</strong>
         </div>
         <div class="source-health-stat">
           <span class="source-status-dot source-status-error"></span>
-          <span>En erreur</span>
+          <span>{{ 'En erreur' | transloco }}</span>
           <strong>{{ data.sources.error | number }}</strong>
         </div>
       </div>
       @if (data.sources.recentErrors.length) {
-        <div class="source-errors" role="region" aria-label="Derniers documents en erreur">
-          <h3>À vérifier</h3>
+        <div class="source-errors" role="region" [attr.aria-label]="'Derniers documents en erreur' | transloco">
+          <h3>{{ 'À vérifier' | transloco }}</h3>
           <div class="table-scroll">
             <table>
               <thead>
-                <tr><th>Document</th><th>Espace</th><th>Dernière mise à jour</th></tr>
+                <tr><th>{{ 'Document' | transloco }}</th><th>{{ 'Espace' | transloco }}</th><th>{{ 'Dernière mise à jour' | transloco }}</th></tr>
               </thead>
               <tbody>
                 @for (source of data.sources.recentErrors; track source.id) {
@@ -130,22 +130,22 @@
           </div>
         </div>
       } @else {
-        <p class="source-no-errors" role="status">Aucune erreur d’indexation récente.</p>
+        <p class="source-no-errors" role="status">{{ 'Aucune erreur d’indexation récente.' | transloco }}</p>
       }
     </section>
 
-    <section class="charts-grid" aria-label="Statistiques détaillées">
+    <section class="charts-grid" [attr.aria-label]="'Statistiques détaillées' | transloco">
       <article class="panel trend-panel">
         <div class="panel-heading">
           <div>
-            <h2>Évolution des inscriptions</h2>
-            <p>Nouveaux comptes créés · 6 derniers mois</p>
+            <h2>{{ 'Évolution des inscriptions' | transloco }}</h2>
+            <p>{{ 'Nouveaux comptes créés · 6 derniers mois' | transloco }}</p>
           </div>
-          <span class="panel-badge">Par mois</span>
+          <span class="panel-badge">{{ 'Par mois' | transloco }}</span>
         </div>
         @if (data.users.monthlyRegistrations.length) {
           <div class="line-chart-wrap">
-            <svg class="line-chart" viewBox="0 0 800 220" role="img" aria-label="Évolution mensuelle des inscriptions">
+            <svg class="line-chart" viewBox="0 0 800 220" role="img" [attr.aria-label]="'Évolution mensuelle des inscriptions' | transloco">
               <line class="chart-gridline" x1="36" y1="34" x2="764" y2="34" />
               <line class="chart-gridline" x1="36" y1="112" x2="764" y2="112" />
               <line class="chart-gridline" x1="36" y1="190" x2="764" y2="190" />
@@ -165,28 +165,28 @@
             </div>
           </div>
         } @else {
-          <div class="empty-chart">Aucune inscription enregistrée pour cette période.</div>
+          <div class="empty-chart">{{ 'Aucune inscription enregistrée pour cette période.' | transloco }}</div>
         }
       </article>
 
       <article class="panel status-panel">
         <div class="panel-heading">
           <div>
-            <h2>Statut des comptes</h2>
-            <p>Répartition réelle des utilisateurs</p>
+            <h2>{{ 'Statut des comptes' | transloco }}</h2>
+            <p>{{ 'Répartition réelle des utilisateurs' | transloco }}</p>
           </div>
         </div>
         <div class="status-content">
-          <div class="donut-chart" [style.background]="donutStyle()" role="img" aria-label="Répartition des statuts utilisateurs">
+          <div class="donut-chart" [style.background]="donutStyle()" role="img" [attr.aria-label]="'Répartition des statuts utilisateurs' | transloco">
             <div class="donut-center">
               <strong>{{ data.users.total | number }}</strong>
-              <span>comptes</span>
+              <span>{{ 'comptes' | transloco }}</span>
             </div>
           </div>
           <ul class="status-legend">
             @for (item of statusBreakdown(); track item.label) {
               <li>
-                <span class="legend-label"><i [style.background]="item.color"></i>{{ item.label }}</span>
+                <span class="legend-label"><i [style.background]="item.color"></i>{{ item.label | transloco }}</span>
                 <strong>{{ item.value | number }}</strong>
               </li>
             }
@@ -198,24 +198,23 @@
     <section class="panel establishments-panel">
       <div class="panel-heading">
         <div>
-          <h2>Établissements récemment créés</h2>
+          <h2>{{ 'Établissements récemment créés' | transloco }}</h2>
           <p>
-            {{ data.schools.active | number }} actifs sur {{ data.schools.total | number }}
-            établissement{{ data.schools.total > 1 ? 's' : '' }}
+            {{ '{active} actif(s) sur {total} établissement(s)' | transloco: { active: (data.schools.active | number), total: (data.schools.total | number) } }}
           </p>
         </div>
-        <a class="text-link" routerLink="/etablissements">Gérer les établissements <span aria-hidden="true">→</span></a>
+        <a class="text-link" routerLink="/etablissements">{{ 'Gérer les établissements' | transloco }} <span aria-hidden="true">→</span></a>
       </div>
       @if (data.schools.recent.length) {
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
-                <th>Établissement</th>
-                <th>Ville</th>
-                <th>Utilisateurs</th>
-                <th>Statut</th>
-                <th>Date de création</th>
+                <th>{{ 'Établissement' | transloco }}</th>
+                <th>{{ 'Ville' | transloco }}</th>
+                <th>{{ 'Utilisateurs' | transloco }}</th>
+                <th>{{ 'Statut' | transloco }}</th>
+                <th>{{ 'Date de création' | transloco }}</th>
               </tr>
             </thead>
             <tbody>
@@ -229,7 +228,7 @@
                   <td>{{ school.userCount | number }}</td>
                   <td>
                     <span class="status-pill" [class.status-inactive]="!school.active">
-                      <i></i>{{ school.active ? 'Actif' : 'Inactif' }}
+                      <i></i>{{ (school.active ? 'Actif' : 'Inactif') | transloco }}
                     </span>
                   </td>
                   <td>{{ school.createdAt | date: 'dd MMM yyyy' }}</td>
@@ -239,11 +238,11 @@
           </table>
         </div>
       } @else {
-        <div class="empty-table">Aucun établissement dans ce périmètre pour le moment.</div>
+        <div class="empty-table">{{ 'Aucun établissement dans ce périmètre pour le moment.' | transloco }}</div>
       }
     </section>
-    <p class="data-footnote">Les indicateurs reflètent les comptes et établissements réellement présents dans la base.</p>
+    <p class="data-footnote">{{ 'Les indicateurs reflètent les comptes et établissements réellement présents dans la base.' | transloco }}</p>
   } @else if (!loading()) {
-    <section class="loading-panel">Aucune donnée à afficher.</section>
+    <section class="loading-panel">{{ 'Aucune donnée à afficher.' | transloco }}</section>
   }
 </main>

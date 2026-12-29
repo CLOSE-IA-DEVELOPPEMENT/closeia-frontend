@@ -67,6 +67,7 @@ Le texte français écrit dans la page sert de clé. Il n'y a qu'un fichier par 
 - Dans un fichier TypeScript : `t('Texte')` (de `core/i18n/t`), puis `| transloco` à l'affichage.
 - Après avoir ajouté ou changé un texte : `npm run i18n`, puis compléter les valeurs vides de `en.json`.
 - `npm run i18n:check` échoue si un texte n'est pas traduit. Un texte non traduit s'affiche en français.
+- Message fixe envoyé par le backend : l'ajouter à `core/i18n/server-texts.ts`, puis lancer `npm run i18n`.
 
 Pour ajouter une langue : créer `src/i18n/<code>.json` contenant `{}`, lancer `npm run i18n`, puis déclarer
 le code dans `transloco-loader.ts`, `provide-i18n.ts` et `core/services/language.ts`.
