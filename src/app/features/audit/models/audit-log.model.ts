@@ -108,6 +108,15 @@ export const AUDIT_ACTION_GROUPS: readonly {
     ],
   },
   {
+    name: t('Assistance AR'),
+    actions: [
+      { code: 'equipments.create', label: t('Création d’un équipement') },
+      { code: 'equipments.update', label: t('Modification d’un équipement') },
+      { code: 'equipments.delete', label: t('Suppression d’un équipement') },
+      { code: 'interventions.complete', label: t('Intervention terminée') },
+    ],
+  },
+  {
     name: t('Pilotage'),
     actions: [
       { code: 'reports.dismiss', label: t('Suppression d’un signalement') },

@@ -133,6 +133,8 @@ export const SERVER_TEXTS = [
   t('Vous ne pouvez pas supprimer vos propres affectations.'),
   t('Vous ne pouvez pas supprimer votre propre compte.'),
   t('Établissement de l’affectation introuvable.'),
+  t('Chaque document lié doit appartenir à l’espace de l’équipement.'),
+  t('Équipement introuvable.'),
   t('Établissement introuvable'),
   t('Établissement introuvable ou désactivé.'),
 ];
