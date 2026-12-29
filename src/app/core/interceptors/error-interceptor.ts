@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { t } from '../i18n/t';
 import { Auth } from '../auth/auth';
 import { logoutReasonFromErrorCode } from '../auth/logout-reason';
 
@@ -25,8 +26,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (err instanceof HttpErrorResponse && (err.status === 0 || err.status >= 500)) {
         const message =
           err.status === 0
-            ? 'Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.'
-            : 'Le service rencontre un problème temporaire. Réessayez dans quelques instants.';
+            ? t('Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.')
+            : t('Le service rencontre un problème temporaire. Réessayez dans quelques instants.');
         const responseBody =
           typeof err.error === 'object' && err.error !== null && !Array.isArray(err.error)
             ? { ...err.error, message }

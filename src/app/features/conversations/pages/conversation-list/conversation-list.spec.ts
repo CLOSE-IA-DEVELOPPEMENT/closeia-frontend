@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { provideI18n } from '../../../../core/i18n/provide-i18n';
 import { Auth } from '../../../../core/auth/auth';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
 import { ReportedMessage } from '../../models/reported-message.model';
@@ -40,6 +41,7 @@ describe('ConversationList', () => {
     await TestBed.configureTestingModule({
       imports: [ConversationList],
       providers: [
+        provideI18n(),
         {
           provide: ReportedMessagesService,
           useValue: {

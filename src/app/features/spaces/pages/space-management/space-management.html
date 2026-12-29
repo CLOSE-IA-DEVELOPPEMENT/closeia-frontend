@@ -1,54 +1,50 @@
 <section class="space-page">
   <header class="page-heading rounded-2xl border border-line bg-surface p-5 shadow-sm">
     <div>
-      <p class="eyebrow">DOCUMENTATION ET ACCÈS</p>
-      <h1>Bibliothèque documentaire</h1>
+      <p class="eyebrow">{{ 'DOCUMENTATION ET ACCÈS' | transloco }}</p>
+      <h1>{{ 'Bibliothèque documentaire' | transloco }}</h1>
       <p class="subtitle">
-        Organisez vos corpus, suivez l’indexation et maîtrisez les accès aux ressources.
+        {{ 'Organisez vos corpus, suivez l’indexation et maîtrisez les accès aux ressources.' | transloco }}
       </p>
     </div>
-    <div class="summary-pills" aria-label="Résumé">
+    <div class="summary-pills" [attr.aria-label]="'Résumé' | transloco">
       <span
-        ><strong>{{ spaces().length }}</strong> espace{{ spaces().length === 1 ? '' : 's' }}</span
+        ><strong>{{ spaces().length }}</strong> {{ (spaces().length === 1 ? 'espace' : 'espaces') | transloco }}</span
       >
       <span
-        ><strong>{{ sourceTotals().documents }}</strong> source{{
-          sourceTotals().documents === 1 ? '' : 's'
-        }}</span
+        ><strong>{{ sourceTotals().documents }}</strong> {{ (sourceTotals().documents === 1 ? 'source' : 'sources') | transloco }}</span
       >
       @if (sourceTotals().processing) {
         <span class="summary-warning"
-          ><strong>{{ sourceTotals().processing }}</strong> en traitement</span
+          ><strong>{{ sourceTotals().processing }}</strong> {{ 'en traitement' | transloco }}</span
         >
       }
       @if (auth.hasPermission('groups.read')) {
         <span
-          ><strong>{{ groups().length }}</strong> groupe{{ groups().length === 1 ? '' : 's' }}</span
+          ><strong>{{ groups().length }}</strong> {{ (groups().length === 1 ? 'groupe' : 'groupes') | transloco }}</span
         >
         <span
-          ><strong>{{ groupMemberTotal() }}</strong> membre{{
-            groupMemberTotal() === 1 ? '' : 's'
-          }}</span
+          ><strong>{{ groupMemberTotal() }}</strong> {{ (groupMemberTotal() === 1 ? 'membre' : 'membres') | transloco }}</span
         >
       }
     </div>
   </header>
 
   @if (error()) {
-    <div class="notice notice-error" role="alert">{{ error() }}</div>
+    <div class="notice notice-error" role="alert">{{ error()! | transloco }}</div>
   }
   @if (notice()) {
-    <div class="notice notice-success" role="status">{{ notice() }}</div>
+    <div class="notice notice-success" role="status">{{ notice()! | transloco }}</div>
   }
 
-  <nav class="tabs" aria-label="Gestion des espaces et groupes">
+  <nav class="tabs" [attr.aria-label]="'Gestion des espaces et groupes' | transloco">
     <button type="button" [class.active]="activeTab() === 'spaces'" (click)="setTab('spaces')">
-      Espaces documentaires
+      {{ 'Espaces documentaires' | transloco }}
       <span>{{ spaces().length }}</span>
     </button>
     @if (auth.hasPermission('groups.read')) {
       <button type="button" [class.active]="activeTab() === 'groups'" (click)="setTab('groups')">
-        Groupes
+        {{ 'Groupes' | transloco }}
         <span>{{ groups().length }}</span>
       </button>
     }
@@ -59,7 +55,7 @@
       <div class="detail-view">
         <div class="detail-toolbar rounded-xl border border-line bg-surface px-4 py-3">
           <button type="button" class="back-button" (click)="backToOverview()">
-            <span aria-hidden="true">←</span> Tous les espaces
+            <span aria-hidden="true">←</span> {{ 'Tous les espaces' | transloco }}
           </button>
           <div class="toolbar-actions">
             @if (auth.hasPermission('spaces.write')) {
@@ -69,7 +65,7 @@
                 [attr.aria-expanded]="spaceSettingsOpen()"
                 (click)="toggleSpaceSettings()"
               >
-                {{ spaceSettingsOpen() ? 'Fermer les paramètres' : 'Paramètres' }}
+                {{ (spaceSettingsOpen() ? 'Fermer les paramètres' : 'Paramètres') | transloco }}
               </button>
               <button
                 class="danger-button"
@@ -77,7 +73,7 @@
                 [disabled]="busy()"
                 (click)="deleteSpace(space)"
               >
-                Supprimer l’espace
+                {{ 'Supprimer l’espace' | transloco }}
               </button>
             }
           </div>
@@ -86,33 +82,26 @@
         <section class="detail-hero space-hero rounded-3xl">
           <div class="hero-icon" aria-hidden="true">▰</div>
           <div class="hero-copy">
-            <p class="eyebrow">CORPUS DOCUMENTAIRE</p>
+            <p class="eyebrow">{{ 'CORPUS DOCUMENTAIRE' | transloco }}</p>
             <h2>{{ space.name }}</h2>
             <p>
-              {{ space.school?.name ?? 'Établissement' }} <span aria-hidden="true">·</span>
+              {{ space.school?.name ?? ('Établissement' | transloco) }} <span aria-hidden="true">·</span>
               {{ space.language.toUpperCase() }}
             </p>
           </div>
           <div class="hero-stats">
-            <span class="privacy-chip">{{
-              space.privacy === 'PRIVATE'
-                ? 'Privé'
-                : space.privacy === 'GROUPS'
-                  ? 'Accès par groupes'
-                  : 'Établissement'
-            }}</span>
+            <span class="privacy-chip">{{ (space.privacy === 'PRIVATE' ? 'Privé' : space.privacy === 'GROUPS' ? 'Accès par groupes' : 'Établissement') | transloco }}</span>
             <span
-              >{{ sources().length }} source{{ sources().length === 1 ? '' : 's' }} au total</span
+              >{{ '{n} source(s) au total' | transloco: { n: sources().length } }}</span
             >
             <span class="status-chip pending"
-              >{{ sourceStatusCounts().PENDING + sourceStatusCounts().PROCESSING }} en
-              traitement</span
+              >{{ '{n} en traitement' | transloco: { n: sourceStatusCounts().PENDING + sourceStatusCounts().PROCESSING } }}</span
             >
             <span class="status-chip available"
-              >{{ sourceStatusCounts().AVAILABLE }} disponibles</span
+              >{{ '{n} disponible(s)' | transloco: { n: sourceStatusCounts().AVAILABLE } }}</span
             >
             @if (sourceStatusCounts().ERROR) {
-              <span class="status-chip error">{{ sourceStatusCounts().ERROR }} en erreur</span>
+              <span class="status-chip error">{{ '{n} en erreur' | transloco: { n: sourceStatusCounts().ERROR } }}</span>
             }
           </div>
         </section>
@@ -121,13 +110,13 @@
           <section class="panel settings-panel rounded-2xl">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">CONFIGURATION</p>
-                <h3>Paramètres de l’espace</h3>
+                <p class="eyebrow">{{ 'CONFIGURATION' | transloco }}</p>
+                <h3>{{ 'Paramètres de l’espace' | transloco }}</h3>
               </div>
             </div>
             <form class="settings-form" (ngSubmit)="updateSpace()">
               <label>
-                Nom
+                {{ 'Nom de l’espace' | transloco }}
                 <input
                   required
                   minlength="2"
@@ -137,27 +126,27 @@
                 />
               </label>
               <label>
-                Description
+                {{ 'Description' | transloco }}
                 <input name="spaceDescription" [(ngModel)]="space.description" maxlength="4000" />
               </label>
               <label>
-                Langue principale
+                {{ 'Langue principale' | transloco }}
                 <select name="spaceLanguage" [(ngModel)]="space.language">
                   <option value="fr">Français</option>
                   <option value="en">English</option>
                 </select>
               </label>
               <label>
-                Confidentialité
+                {{ 'Confidentialité' | transloco }}
                 <select name="spacePrivacy" [(ngModel)]="space.privacy">
-                  <option value="PRIVATE">Privé</option>
-                  <option value="SCHOOL">Établissement</option>
-                  <option value="GROUPS">Groupes</option>
+                  <option value="PRIVATE">{{ 'Privé' | transloco }}</option>
+                  <option value="SCHOOL">{{ 'Établissement' | transloco }}</option>
+                  <option value="GROUPS">{{ 'Groupes' | transloco }}</option>
                 </select>
               </label>
               <div class="form-actions">
                 <button class="primary-button" type="submit" [disabled]="busy()">
-                  Enregistrer
+                  {{ 'Enregistrer' | transloco }}
                 </button>
               </div>
             </form>
@@ -167,9 +156,9 @@
         <section class="panel sources-panel rounded-2xl">
           <div class="section-heading source-heading">
             <div>
-              <p class="eyebrow">CONTENU</p>
-              <h2>Sources documentaires</h2>
-              <p>PDF et images · 25 Mo maximum par fichier</p>
+              <p class="eyebrow">{{ 'CONTENU' | transloco }}</p>
+              <h2>{{ 'Sources documentaires' | transloco }}</h2>
+              <p>{{ 'PDF et images · 25 Mo maximum par fichier' | transloco }}</p>
             </div>
             @if (auth.hasPermission('spaces.write')) {
               <button
@@ -178,7 +167,7 @@
                 [attr.aria-expanded]="uploadOpen()"
                 (click)="toggleUpload()"
               >
-                {{ uploadOpen() ? 'Fermer' : '+ Importer une source' }}
+                {{ (uploadOpen() ? 'Fermer' : '+ Importer une source') | transloco }}
               </button>
             }
           </div>
@@ -187,50 +176,50 @@
             <form class="upload-form" (ngSubmit)="uploadSource()">
               <div class="upload-form-heading">
                 <div>
-                  <h3>Nouvelle source</h3>
-                  <p>Ajoutez un fichier et renseignez ses informations.</p>
+                  <h3>{{ 'Nouvelle source' | transloco }}</h3>
+                  <p>{{ 'Ajoutez un fichier et renseignez ses informations.' | transloco }}</p>
                 </div>
               </div>
               <div class="upload-grid">
                 <label class="file-picker">
-                  <span>Fichier PDF ou image</span>
+                  <span>{{ 'Fichier PDF ou image' | transloco }}</span>
                   <input
                     type="file"
                     accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/jpeg,image/png,image/heic,image/heif"
                     required
                     (change)="onFileSelected($event)"
                   />
-                  <small>{{ selectedFile?.name ?? 'Choisir un fichier · 25 Mo max.' }}</small>
+                  <small>{{ selectedFile?.name ?? ('Choisir un fichier · 25 Mo max.' | transloco) }}</small>
                 </label>
                 <label>
-                  Titre
+                  {{ 'Titre' | transloco }}
                   <input
                     name="sourceTitle"
                     [(ngModel)]="upload.title"
                     maxlength="200"
-                    placeholder="Repris du nom du fichier si vide"
+                    [placeholder]="'Repris du nom du fichier si vide' | transloco"
                   />
                 </label>
                 <label>
-                  Auteur
+                  {{ 'Auteur' | transloco }}
                   <input name="sourceAuthor" [(ngModel)]="upload.author" maxlength="200" />
                 </label>
                 <label>
-                  Date du document
+                  {{ 'Date du document' | transloco }}
                   <input type="date" name="sourceDate" [(ngModel)]="upload.documentDate" />
                 </label>
                 <label class="wide-field">
-                  Tags <span class="field-hint">Séparés par des virgules</span>
+                  Tags <span class="field-hint">{{ 'Séparés par des virgules' | transloco }}</span>
                   <input
                     name="sourceTags"
                     [(ngModel)]="upload.tags"
-                    placeholder="cours, mathématiques, 2026"
+                    [placeholder]="'cours, mathématiques, 2026' | transloco"
                   />
                 </label>
               </div>
               @if (groups().length && auth.hasPermission('groups.read')) {
                 <fieldset class="group-picker">
-                  <legend>Partager avec des groupes</legend>
+                  <legend>{{ 'Partager avec des groupes' | transloco }}</legend>
                   <div class="group-options">
                     @for (group of groups(); track group.id) {
                       @if (group.schoolId === space.schoolId) {
@@ -249,8 +238,7 @@
               }
               <div class="upload-footer">
                 <p>
-                  À l’import, le backend extrait le texte et indexe le document. Son statut sera
-                  affiché dans la liste des sources.
+                  {{ 'À l’import, le backend extrait le texte et indexe le document. Son statut sera affiché dans la liste des sources.' | transloco }}
                 </p>
                 <button
                   class="primary-button"
@@ -261,7 +249,7 @@
                     (space.privacy === 'GROUPS' && !sourceGroupIds().length)
                   "
                 >
-                  {{ busy() ? 'Import en cours…' : 'Importer la source' }}
+                  {{ (busy() ? 'Import en cours…' : 'Importer la source') | transloco }}
                 </button>
               </div>
             </form>
@@ -272,29 +260,29 @@
               class="source-browser-toolbar grid gap-3 rounded-2xl border border-line bg-raised/30 p-4 md:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)_auto] md:items-end"
             >
               <label>
-                Rechercher une source
+                {{ 'Rechercher une source' | transloco }}
                 <input
                   type="search"
                   [value]="sourceSearch()"
-                  placeholder="Titre, auteur, tag…"
+                  [placeholder]="'Titre, auteur, tag…' | transloco"
                   (input)="sourceSearch.set($any($event.target).value)"
                 />
               </label>
               <label>
-                État du traitement
+                {{ 'État du traitement' | transloco }}
                 <select
                   [value]="sourceStatusFilter()"
                   (change)="sourceStatusFilter.set($any($event.target).value)"
                 >
-                  <option value="ALL">Tous les statuts</option>
-                  <option value="PENDING">En attente</option>
-                  <option value="PROCESSING">En traitement</option>
-                  <option value="AVAILABLE">Disponible</option>
-                  <option value="ERROR">Erreur</option>
+                  <option value="ALL">{{ 'Tous les statuts' | transloco }}</option>
+                  <option value="PENDING">{{ 'En attente' | transloco }}</option>
+                  <option value="PROCESSING">{{ 'En traitement' | transloco }}</option>
+                  <option value="AVAILABLE">{{ 'Disponible' | transloco }}</option>
+                  <option value="ERROR">{{ 'Erreur' | transloco }}</option>
                 </select>
               </label>
               <span class="source-results-count text-sm"
-                >{{ filteredSources().length }} / {{ sources().length }} sources</span
+                >{{ filteredSources().length }} / {{ sources().length }} {{ (sources().length === 1 ? 'source' : 'sources') | transloco }}</span
               >
             </div>
             @if (filteredSources().length) {
@@ -307,19 +295,16 @@
                     <div class="source-copy">
                       @if (editingSourceId === source.id) {
                         <label class="source-edit-field"
-                          >Titre<input name="editSourceTitle" [(ngModel)]="sourceEdit.title"
+                          >{{ 'Titre' | transloco }}<input name="editSourceTitle" [(ngModel)]="sourceEdit.title"
                         /></label>
                       } @else {
                         <h3>{{ source.title }}</h3>
                       }
                       <p>
-                        {{ source.originalName }} · {{ formatBytes(source.sizeBytes) }} · Version
-                        {{ source.version }}
+                        {{ source.originalName }} · {{ formatBytes(source.sizeBytes) }} · {{ 'Version {n}' | transloco: { n: source.version } }}
                       </p>
                       <div class="source-meta">
-                        <span class="status-chip" [class]="source.status.toLowerCase()">{{
-                          statusLabel(source.status)
-                        }}</span>
+                        <span class="status-chip" [class]="source.status.toLowerCase()">{{ statusLabel(source.status) | transloco }}</span>
                         @if (source.author) {
                           <span>{{ source.author }}</span>
                         }
@@ -340,10 +325,10 @@
                       @if (editingSourceId === source.id) {
                         <div class="source-edit-grid">
                           <label
-                            >Auteur<input name="editSourceAuthor" [(ngModel)]="sourceEdit.author"
+                            >{{ 'Auteur' | transloco }}<input name="editSourceAuthor" [(ngModel)]="sourceEdit.author"
                           /></label>
                           <label
-                            >Date<input
+                            >{{ 'Date' | transloco }}<input
                               type="date"
                               name="editSourceDate"
                               [(ngModel)]="sourceEdit.documentDate"
@@ -370,7 +355,7 @@
                     </div>
                     <div class="source-actions">
                       <button type="button" class="text-button" (click)="openSource(source)">
-                        Ouvrir
+                        {{ 'Ouvrir' | transloco }}
                       </button>
                       @if (source.version > 1) {
                         <button
@@ -378,11 +363,7 @@
                           class="text-button"
                           (click)="toggleSourceHistory(source)"
                         >
-                          {{
-                            expandedHistoryId() === source.id
-                              ? 'Masquer versions'
-                              : 'Versions (' + source.version + ')'
-                          }}
+                          {{ (expandedHistoryId() === source.id ? 'Masquer versions' : 'Versions ({n})') | transloco: { n: source.version } }}
                         </button>
                       }
                       @if (auth.hasPermission('spaces.write')) {
@@ -395,7 +376,7 @@
                             "
                             (click)="saveSource(source)"
                           >
-                            Enregistrer
+                            {{ 'Enregistrer' | transloco }}
                           </button>
                         } @else {
                           <button
@@ -403,11 +384,11 @@
                             class="text-button"
                             (click)="beginSourceEdit(source)"
                           >
-                            Modifier
+                            {{ 'Modifier' | transloco }}
                           </button>
                         }
                         <label class="text-button replace-button"
-                          >Remplacer<input
+                          >{{ 'Remplacer' | transloco }}<input
                             type="file"
                             accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/jpeg,image/png,image/heic,image/heif"
                             (change)="replaceSource(source, $event)"
@@ -418,7 +399,7 @@
                           [disabled]="busy()"
                           (click)="deleteSource(source)"
                         >
-                          Supprimer
+                          {{ 'Supprimer' | transloco }}
                         </button>
                       }
                     </div>
@@ -428,20 +409,19 @@
                           @for (version of versions; track version.id) {
                             <div class="version-row">
                               <span
-                                >Version {{ version.version }} · {{ version.originalName }} ·
-                                {{ statusLabel(version.status) }}</span
+                                >{{ 'Version {n}' | transloco: { n: version.version } }} · {{ version.originalName }} · {{ statusLabel(version.status) | transloco }}</span
                               >
                               <button
                                 type="button"
                                 class="text-button"
                                 (click)="openSourceVersion(source, version.version)"
                               >
-                                Ouvrir
+                                {{ 'Ouvrir' | transloco }}
                               </button>
                             </div>
                           }
                         } @else {
-                          <span class="empty-inline">Chargement de l’historique…</span>
+                          <span class="empty-inline">{{ 'Chargement de l’historique…' | transloco }}</span>
                         }
                       </div>
                     }
@@ -450,24 +430,24 @@
               </div>
             } @else {
               <div class="empty-inline" role="status">
-                Aucune source ne correspond à ces critères.
+                {{ 'Aucune source ne correspond à ces critères.' | transloco }}
                 <button
                   type="button"
                   class="text-button"
                   (click)="sourceSearch.set(''); sourceStatusFilter.set('ALL')"
                 >
-                  Effacer les filtres
+                  {{ 'Effacer les filtres' | transloco }}
                 </button>
               </div>
             }
           } @else {
             <div class="empty-state compact-empty">
               <span class="empty-icon" aria-hidden="true">▤</span>
-              <h3>Votre espace est prêt à accueillir ses premières sources</h3>
-              <p>Importez un PDF ou une image pour commencer à organiser ce corpus.</p>
+              <h3>{{ 'Votre espace est prêt à accueillir ses premières sources' | transloco }}</h3>
+              <p>{{ 'Importez un PDF ou une image pour commencer à organiser ce corpus.' | transloco }}</p>
               @if (auth.hasPermission('spaces.write')) {
                 <button type="button" class="secondary-button" (click)="toggleUpload()">
-                  Importer un document
+                  {{ 'Importer un document' | transloco }}
                 </button>
               }
             </div>
@@ -477,22 +457,22 @@
     } @else if (creatingSpace() && auth.hasPermission('spaces.write')) {
       <section class="panel create-view rounded-3xl">
         <button type="button" class="back-button" (click)="toggleCreateSpace()">
-          <span aria-hidden="true">←</span> Retour aux espaces
+          <span aria-hidden="true">←</span> {{ 'Retour aux espaces' | transloco }}
         </button>
         <div class="form-intro rounded-2xl bg-raised/30 p-4">
           <div class="hero-icon" aria-hidden="true">＋</div>
           <div>
-            <p class="eyebrow">NOUVEAU CORPUS</p>
-            <h2>Créer un espace documentaire</h2>
-            <p>Un espace rassemble les documents et règles de partage d’un même corpus.</p>
+            <p class="eyebrow">{{ 'NOUVEAU CORPUS' | transloco }}</p>
+            <h2>{{ 'Créer un espace documentaire' | transloco }}</h2>
+            <p>{{ 'Un espace rassemble les documents et règles de partage d’un même corpus.' | transloco }}</p>
           </div>
         </div>
         <form class="create-grid" (ngSubmit)="createSpace()">
           @if (schools().length > 1) {
             <label class="wide-field"
-              >Établissement
+              >{{ 'Établissement' | transloco }}
               <select required name="newSpaceSchool" [(ngModel)]="newSpace.schoolId">
-                <option value="" disabled>Choisir un établissement</option>
+                <option value="" disabled>{{ 'Choisir un établissement' | transloco }}</option>
                 @for (school of schools(); track school.id) {
                   <option [value]="school.id">{{ school.name }}</option>
                 }
@@ -500,41 +480,41 @@
             </label>
           }
           <label
-            >Nom de l’espace<input
+            >{{ 'Nom de l’espace' | transloco }}<input
               required
               minlength="2"
               maxlength="160"
               name="newSpaceName"
               [(ngModel)]="newSpace.name"
-              placeholder="Ex. Ressources de cours"
+              [placeholder]="'Ex. Ressources de cours' | transloco"
           /></label>
           <label
-            >Langue principale<select name="newSpaceLanguage" [(ngModel)]="newSpace.language">
+            >{{ 'Langue principale' | transloco }}<select name="newSpaceLanguage" [(ngModel)]="newSpace.language">
               <option value="fr">Français</option>
               <option value="en">English</option>
             </select></label
           >
           <label class="wide-field"
-            >Description<textarea
+            >{{ 'Description' | transloco }}<textarea
               rows="3"
               maxlength="4000"
               name="newSpaceDescription"
               [(ngModel)]="newSpace.description"
-              placeholder="Décrivez le contenu et l’objectif de cet espace"
+              [placeholder]="'Décrivez le contenu et l’objectif de cet espace' | transloco"
             ></textarea>
           </label>
           <label
-            >Confidentialité<select name="newSpacePrivacy" [(ngModel)]="newSpace.privacy">
-              <option value="PRIVATE">Privé</option>
-              <option value="SCHOOL">Établissement</option>
-              <option value="GROUPS">Groupes</option>
+            >{{ 'Confidentialité' | transloco }}<select name="newSpacePrivacy" [(ngModel)]="newSpace.privacy">
+              <option value="PRIVATE">{{ 'Privé' | transloco }}</option>
+              <option value="SCHOOL">{{ 'Établissement' | transloco }}</option>
+              <option value="GROUPS">{{ 'Groupes' | transloco }}</option>
             </select></label
           >
           <div class="form-actions">
             <button type="button" class="secondary-button" (click)="toggleCreateSpace()">
-              Annuler</button
+              {{ 'Annuler' | transloco }}</button
             ><button class="primary-button" type="submit" [disabled]="busy()">
-              {{ busy() ? 'Création…' : 'Créer l’espace' }}
+              {{ (busy() ? 'Création…' : 'Créer l’espace') | transloco }}
             </button>
           </div>
         </form>
@@ -543,15 +523,15 @@
       <section class="overview-view">
         <div class="section-heading overview-heading">
           <div>
-            <p class="eyebrow">VOS CORPUS</p>
-            <h2>Espaces documentaires</h2>
+            <p class="eyebrow">{{ 'VOS CORPUS' | transloco }}</p>
+            <h2>{{ 'Espaces documentaires' | transloco }}</h2>
             <p>
-              Suivez les contenus, leur disponibilité et les règles de partage de chaque espace.
+              {{ 'Suivez les contenus, leur disponibilité et les règles de partage de chaque espace.' | transloco }}
             </p>
           </div>
           @if (auth.hasPermission('spaces.write')) {
             <button type="button" class="primary-button" (click)="toggleCreateSpace()">
-              + Créer un espace
+              {{ '+ Créer un espace' | transloco }}
             </button>
           }
         </div>
@@ -560,31 +540,29 @@
             class="mx-auto grid w-full max-w-[68rem] grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)_auto] items-end gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm max-sm:grid-cols-1"
           >
             <label>
-              <span class="sr-only">Rechercher un espace documentaire</span>
+              <span class="sr-only">{{ 'Rechercher un espace documentaire' | transloco }}</span>
               <input
                 type="search"
-                placeholder="Rechercher un espace, établissement…"
+                [placeholder]="'Rechercher un espace, établissement…' | transloco"
                 [value]="spaceSearch()"
                 (input)="spaceSearch.set($any($event.target).value)"
               />
             </label>
             <label>
-              <span class="sr-only">Filtrer les espaces par confidentialité</span>
+              <span class="sr-only">{{ 'Filtrer les espaces par confidentialité' | transloco }}</span>
               <select
                 [value]="spacePrivacyFilter()"
                 (change)="spacePrivacyFilter.set($any($event.target).value)"
               >
-                <option value="ALL">Toutes les confidentialités</option>
-                <option value="PRIVATE">Privés</option>
-                <option value="SCHOOL">Établissement</option>
-                <option value="GROUPS">Groupes</option>
+                <option value="ALL">{{ 'Toutes les confidentialités' | transloco }}</option>
+                <option value="PRIVATE">{{ 'Privés' | transloco }}</option>
+                <option value="SCHOOL">{{ 'Établissement' | transloco }}</option>
+                <option value="GROUPS">{{ 'Groupes' | transloco }}</option>
               </select>
             </label>
             <span
               class="justify-self-end px-1 pb-2.5 text-sm font-semibold text-muted max-sm:justify-self-start max-sm:p-0"
-              >{{ filteredSpaces().length }} espace{{
-                filteredSpaces().length === 1 ? '' : 's'
-              }}</span
+              >{{ filteredSpaces().length }} {{ (filteredSpaces().length === 1 ? 'espace' : 'espaces') | transloco }}</span
             >
           </div>
         }
@@ -596,35 +574,27 @@
               <button type="button" class="overview-card" (click)="selectSpace(space)">
                 <div class="card-topline">
                   <span class="hero-icon" aria-hidden="true">▰</span>
-                  <span class="privacy-chip">{{
-                    space.privacy === 'PRIVATE'
-                      ? 'Privé'
-                      : space.privacy === 'GROUPS'
-                        ? 'Groupes'
-                        : 'Établissement'
-                  }}</span>
+                  <span class="privacy-chip">{{ (space.privacy === 'PRIVATE' ? 'Privé' : space.privacy === 'GROUPS' ? 'Groupes' : 'Établissement') | transloco }}</span>
                 </div>
                 <h3>{{ space.name }}</h3>
-                <p>{{ space.description || 'Aucune description pour le moment.' }}</p>
+                <p>{{ space.description || ('Aucune description pour le moment.' | transloco) }}</p>
                 <div
                   class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs"
                 >
                   <span
-                    ><strong>{{ space.documentCount ?? 0 }}</strong> source{{
-                      (space.documentCount ?? 0) === 1 ? '' : 's'
-                    }}</span
+                    ><strong>{{ space.documentCount ?? 0 }}</strong> {{ ((space.documentCount ?? 0) === 1 ? 'source' : 'sources') | transloco }}</span
                   >
                   @if (space.processingCount) {
                     <span class="status-chip pending"
-                      >{{ space.processingCount }} en traitement</span
+                      >{{ '{n} en traitement' | transloco: { n: space.processingCount } }}</span
                     >
                   } @else {
-                    <span class="status-chip available">À jour</span>
+                    <span class="status-chip available">{{ 'À jour' | transloco }}</span>
                   }
                 </div>
                 <div class="card-footer">
-                  <span>{{ space.school?.name ?? 'Établissement' }}</span
-                  ><span>Ouvrir <b aria-hidden="true">→</b></span>
+                  <span>{{ space.school?.name ?? ('Établissement' | transloco) }}</span
+                  ><span>{{ 'Ouvrir' | transloco }} <b aria-hidden="true">→</b></span>
                 </div>
               </button>
             }
@@ -632,24 +602,24 @@
         } @else if (spaces().length) {
           <div class="panel empty-state">
             <span class="empty-icon" aria-hidden="true">⌕</span>
-            <h2>Aucun espace correspondant</h2>
-            <p>Modifiez la recherche ou le filtre de confidentialité.</p>
+            <h2>{{ 'Aucun espace correspondant' | transloco }}</h2>
+            <p>{{ 'Modifiez la recherche ou le filtre de confidentialité.' | transloco }}</p>
             <button
               type="button"
               class="secondary-button"
               (click)="spaceSearch.set(''); spacePrivacyFilter.set('ALL')"
             >
-              Effacer les filtres
+              {{ 'Effacer les filtres' | transloco }}
             </button>
           </div>
         } @else {
           <div class="panel empty-state">
             <span class="empty-icon" aria-hidden="true">▰</span>
-            <h2>Aucun espace documentaire</h2>
-            <p>Créez un premier espace pour regrouper vos documents par cours, projet ou thème.</p>
+            <h2>{{ 'Aucun espace documentaire' | transloco }}</h2>
+            <p>{{ 'Créez un premier espace pour regrouper vos documents par cours, projet ou thème.' | transloco }}</p>
             @if (auth.hasPermission('spaces.write')) {
               <button type="button" class="primary-button" (click)="toggleCreateSpace()">
-                Créer mon premier espace
+                {{ 'Créer mon premier espace' | transloco }}
               </button>
             }
           </div>
@@ -661,12 +631,12 @@
       <div class="detail-view">
         <div class="detail-toolbar rounded-xl border border-line bg-surface px-4 py-3">
           <button type="button" class="back-button" (click)="backToOverview()">
-            <span aria-hidden="true">←</span> Tous les groupes
+            <span aria-hidden="true">←</span> {{ 'Tous les groupes' | transloco }}
           </button>
           <div class="toolbar-actions">
             @if (auth.hasPermission('groups.write')) {
               <button type="button" class="secondary-button" (click)="toggleGroupSettings()">
-                {{ groupSettingsOpen() ? 'Fermer les paramètres' : 'Modifier le groupe' }}
+                {{ (groupSettingsOpen() ? 'Fermer les paramètres' : 'Modifier le groupe') | transloco }}
               </button>
               <button
                 class="danger-button"
@@ -674,7 +644,7 @@
                 [disabled]="busy()"
                 (click)="deleteGroup(group)"
               >
-                Désactiver
+                {{ 'Désactiver' | transloco }}
               </button>
             }
           </div>
@@ -682,15 +652,15 @@
         <section class="detail-hero group-hero rounded-3xl">
           <div class="group-avatar hero-avatar">{{ group.name.charAt(0).toUpperCase() }}</div>
           <div class="hero-copy">
-            <p class="eyebrow">GROUPE DOCUMENTAIRE</p>
+            <p class="eyebrow">{{ 'GROUPE DOCUMENTAIRE' | transloco }}</p>
             <h2>{{ group.name }}</h2>
-            <p>{{ group.description || 'Groupe de partage des ressources documentaires.' }}</p>
+            <p>{{ group.description || ('Groupe de partage des ressources documentaires.' | transloco) }}</p>
           </div>
           <div class="hero-stats">
             <span class="status-chip available"
-              >{{ group.memberCount }} membre{{ group.memberCount === 1 ? '' : 's' }}</span
+              >{{ group.memberCount }} {{ (group.memberCount === 1 ? 'membre' : 'membres') | transloco }}</span
             >
-            <span>Accès aux sources qui lui sont associées</span>
+            <span>{{ 'Accès aux sources qui lui sont associées' | transloco }}</span>
           </div>
         </section>
 
@@ -698,24 +668,24 @@
           <section class="panel settings-panel rounded-2xl">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">CONFIGURATION</p>
-                <h3>Informations du groupe</h3>
+                <p class="eyebrow">{{ 'CONFIGURATION' | transloco }}</p>
+                <h3>{{ 'Informations du groupe' | transloco }}</h3>
               </div>
             </div>
             <form class="settings-form group-edit-form" (ngSubmit)="saveGroup()">
               <label
-                >Nom du groupe<input
+                >{{ 'Nom du groupe' | transloco }}<input
                   required
                   minlength="2"
                   name="groupEditName"
                   [(ngModel)]="groupEdit.name"
               /></label>
               <label
-                >Description<input name="groupEditDescription" [(ngModel)]="groupEdit.description"
+                >{{ 'Description' | transloco }}<input name="groupEditDescription" [(ngModel)]="groupEdit.description"
               /></label>
               <div class="form-actions">
                 <button class="primary-button" type="submit" [disabled]="busy()">
-                  Enregistrer
+                  {{ 'Enregistrer' | transloco }}
                 </button>
               </div>
             </form>
@@ -725,14 +695,14 @@
         <section class="panel members-panel rounded-2xl">
           <div class="section-heading source-heading">
             <div>
-              <p class="eyebrow">ACCÈS</p>
-              <h2>Membres du groupe</h2>
-              <p>Seuls les membres du groupe auront accès aux sources qui lui sont partagées.</p>
+              <p class="eyebrow">{{ 'ACCÈS' | transloco }}</p>
+              <h2>{{ 'Membres du groupe' | transloco }}</h2>
+              <p>{{ 'Seuls les membres du groupe auront accès aux sources qui lui sont partagées.' | transloco }}</p>
             </div>
             @if (auth.hasPermission('groups.write')) {
               <div class="member-actions flex flex-wrap gap-2">
                 <button type="button" class="secondary-button" (click)="toggleMemberImport()">
-                  {{ memberImportOpen() ? 'Fermer l’import' : 'Importer depuis Excel' }}
+                  {{ (memberImportOpen() ? 'Fermer l’import' : 'Importer depuis Excel') | transloco }}
                 </button>
                 <button
                   type="button"
@@ -740,7 +710,7 @@
                   [disabled]="!candidates().length"
                   (click)="toggleAddMember()"
                 >
-                  {{ addMemberOpen() ? 'Fermer' : '+ Ajouter un membre' }}
+                  {{ (addMemberOpen() ? 'Fermer' : '+ Ajouter un membre') | transloco }}
                 </button>
               </div>
             }
@@ -748,14 +718,13 @@
           @if (memberImportOpen() && auth.hasPermission('groups.write')) {
             <section
               class="bulk-import-card grid gap-4 rounded-xl border border-line bg-surface p-4"
-              aria-label="Import de membres depuis Excel"
+              [attr.aria-label]="'Import de membres depuis Excel' | transloco"
             >
               <div class="bulk-import-intro flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3>Ajouter une liste de membres</h3>
+                  <h3>{{ 'Ajouter une liste de membres' | transloco }}</h3>
                   <p>
-                    Un utilisateur par ligne. Seuls les comptes actifs déjà rattachés à cet
-                    établissement seront ajoutés.
+                    {{ 'Un utilisateur par ligne. Seuls les comptes actifs déjà rattachés à cet établissement seront ajoutés.' | transloco }}
                   </p>
                 </div>
                 <button
@@ -763,7 +732,7 @@
                   class="text-button template-button"
                   (click)="downloadMembersTemplate()"
                 >
-                  Télécharger le modèle Excel
+                  {{ 'Télécharger le modèle Excel' | transloco }}
                 </button>
               </div>
               <form
@@ -771,28 +740,25 @@
                 (ngSubmit)="importMembers()"
               >
                 <label class="import-file-picker">
-                  Fichier Excel (.xlsx)
+                  {{ 'Fichier Excel (.xlsx)' | transloco }}
                   <input
                     type="file"
                     accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                     required
                     (change)="onMemberImportFileSelected($event)"
                   />
-                  <small>{{
-                    memberImportFile()?.name ?? 'Choisir un fichier — 5 Mo maximum'
-                  }}</small>
+                  <small>{{ memberImportFile()?.name ?? ('Choisir un fichier — 5 Mo maximum' | transloco) }}</small>
                 </label>
                 <button
                   class="primary-button w-full md:w-auto"
                   type="submit"
                   [disabled]="busy() || !memberImportFile()"
                 >
-                  {{ busy() ? 'Import en cours…' : 'Ajouter les membres' }}
+                  {{ (busy() ? 'Import en cours…' : 'Ajouter les membres') | transloco }}
                 </button>
               </form>
               <p class="import-policy">
-                Les e-mails inconnus, inactifs ou associés à un autre établissement ne créent pas de
-                compte : ils seront indiqués dans le bilan.
+                {{ 'Les e-mails inconnus, inactifs ou associés à un autre établissement ne créent pas de compte : ils seront indiqués dans le bilan.' | transloco }}
               </p>
               @if (memberImportResult(); as result) {
                 <div
@@ -801,32 +767,29 @@
                 >
                   <div class="import-result-stats flex flex-wrap gap-2">
                     <span
-                      ><strong>{{ result.addedCount }}</strong> ajoutés</span
+                      ><strong>{{ result.addedCount }}</strong> {{ 'ajoutés' | transloco }}</span
                     >
                     <span
-                      ><strong>{{ result.alreadyMemberCount }}</strong> déjà membres</span
+                      ><strong>{{ result.alreadyMemberCount }}</strong> {{ 'déjà membres' | transloco }}</span
                     >
                     <span
-                      ><strong>{{ result.ignoredCount }}</strong> à vérifier</span
+                      ><strong>{{ result.ignoredCount }}</strong> {{ 'à vérifier' | transloco }}</span
                     >
                   </div>
                   @if (result.issues.length) {
                     <div class="import-issues">
-                      <h4>Adresses non importées</h4>
+                      <h4>{{ 'Adresses non importées' | transloco }}</h4>
                       <ul>
                         @for (issue of result.issues.slice(0, 8); track issue.row) {
                           <li>
-                            <span>Ligne {{ issue.row }} · {{ issue.email }}</span
+                            <span>{{ 'Ligne {n}' | transloco: { n: issue.row } }} · {{ issue.email }}</span
                             ><small>{{ issue.reason }}</small>
                           </li>
                         }
                       </ul>
                       @if (result.issues.length > 8) {
                         <p>
-                          Et {{ result.issues.length - 8 }} autre{{
-                            result.issues.length - 8 === 1 ? '' : 's'
-                          }}
-                          ligne{{ result.issues.length - 8 === 1 ? '' : 's' }} à vérifier.
+                          {{ 'Et {n} autre(s) ligne(s) à vérifier.' | transloco: { n: result.issues.length - 8 } }}
                         </p>
                       }
                     </div>
@@ -837,7 +800,7 @@
           }
           @if (addMemberOpen() && auth.hasPermission('groups.write') && candidates().length) {
             <form class="add-member-form" (ngSubmit)="addCandidate()">
-              <label for="candidate-user">Choisir un utilisateur actif de l’établissement</label>
+              <label for="candidate-user">{{ 'Choisir un utilisateur actif de l’établissement' | transloco }}</label>
               <select id="candidate-user" name="candidateUser" [(ngModel)]="candidateUserId">
                 @for (candidate of candidates(); track candidate.id) {
                   <option [value]="candidate.id">
@@ -850,7 +813,7 @@
                 type="submit"
                 [disabled]="busy() || !candidateUserId"
               >
-                Ajouter au groupe
+                {{ 'Ajouter au groupe' | transloco }}
               </button>
             </form>
           }
@@ -871,35 +834,35 @@
                       [disabled]="busy()"
                       (click)="removeMember(member)"
                     >
-                      Retirer
+                      {{ 'Retirer' | transloco }}
                     </button>
                   }
                 </li>
               }
             </ul>
           } @else {
-            <div class="empty-inline">Aucun membre pour le moment.</div>
+            <div class="empty-inline">{{ 'Aucun membre pour le moment.' | transloco }}</div>
           }
         </section>
       </div>
     } @else if (creatingGroup() && auth.hasPermission('groups.write')) {
       <section class="panel create-view rounded-3xl">
         <button type="button" class="back-button" (click)="toggleCreateGroup()">
-          <span aria-hidden="true">←</span> Retour aux groupes
+          <span aria-hidden="true">←</span> {{ 'Retour aux groupes' | transloco }}
         </button>
         <div class="form-intro rounded-2xl bg-raised/30 p-4">
           <div class="hero-icon" aria-hidden="true">＋</div>
           <div>
-            <p class="eyebrow">NOUVEL ACCÈS</p>
-            <h2>Créer un groupe</h2>
-            <p>Un groupe rassemble les utilisateurs autorisés à consulter certaines sources.</p>
+            <p class="eyebrow">{{ 'NOUVEL ACCÈS' | transloco }}</p>
+            <h2>{{ 'Créer un groupe' | transloco }}</h2>
+            <p>{{ 'Un groupe rassemble les utilisateurs autorisés à consulter certaines sources.' | transloco }}</p>
           </div>
         </div>
         <form class="create-grid" (ngSubmit)="createGroup()">
           @if (schools().length > 1) {
             <label class="wide-field"
-              >Établissement<select required name="newGroupSchool" [(ngModel)]="newGroup.schoolId">
-                <option value="" disabled>Choisir un établissement</option>
+              >{{ 'Établissement' | transloco }}<select required name="newGroupSchool" [(ngModel)]="newGroup.schoolId">
+                <option value="" disabled>{{ 'Choisir un établissement' | transloco }}</option>
                 @for (school of schools(); track school.id) {
                   <option [value]="school.id">{{ school.name }}</option>
                 }
@@ -907,27 +870,27 @@
             >
           }
           <label
-            >Nom du groupe<input
+            >{{ 'Nom du groupe' | transloco }}<input
               required
               minlength="2"
               maxlength="120"
               name="newGroupName"
               [(ngModel)]="newGroup.name"
-              placeholder="Ex. Groupe A - Ingénierie"
+              [placeholder]="'Ex. Groupe A - Ingénierie' | transloco"
           /></label>
           <label class="wide-field"
-            >Description<textarea
+            >{{ 'Description' | transloco }}<textarea
               rows="3"
               name="newGroupDescription"
               [(ngModel)]="newGroup.description"
-              placeholder="À qui s’adresse ce groupe ?"
+              [placeholder]="'À qui s’adresse ce groupe ?' | transloco"
             ></textarea>
           </label>
           <div class="form-actions">
             <button type="button" class="secondary-button" (click)="toggleCreateGroup()">
-              Annuler</button
+              {{ 'Annuler' | transloco }}</button
             ><button class="primary-button" type="submit" [disabled]="busy()">
-              {{ busy() ? 'Création…' : 'Créer le groupe' }}
+              {{ (busy() ? 'Création…' : 'Créer le groupe') | transloco }}
             </button>
           </div>
         </form>
@@ -936,13 +899,13 @@
       <section class="overview-view">
         <div class="section-heading overview-heading">
           <div>
-            <p class="eyebrow">PARTAGE ET COLLABORATION</p>
-            <h2>Groupes</h2>
-            <p>Organisez les personnes qui peuvent consulter les sources partagées.</p>
+            <p class="eyebrow">{{ 'PARTAGE ET COLLABORATION' | transloco }}</p>
+            <h2>{{ 'Groupes' | transloco }}</h2>
+            <p>{{ 'Organisez les personnes qui peuvent consulter les sources partagées.' | transloco }}</p>
           </div>
           @if (auth.hasPermission('groups.write')) {
             <button type="button" class="primary-button" (click)="toggleCreateGroup()">
-              + Créer un groupe
+              {{ '+ Créer un groupe' | transloco }}
             </button>
           }
         </div>
@@ -951,17 +914,16 @@
             class="grid items-end gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm md:grid-cols-[minmax(0,1fr)_auto]"
           >
             <label>
-              Rechercher un groupe
+              {{ 'Rechercher un groupe' | transloco }}
               <input
                 type="search"
-                placeholder="Nom du groupe ou description…"
+                [placeholder]="'Nom du groupe ou description…' | transloco"
                 [value]="groupSearch()"
                 (input)="groupSearch.set($any($event.target).value)"
               />
             </label>
             <span class="text-sm text-muted"
-              >{{ filteredGroups().length }} groupe{{ filteredGroups().length === 1 ? '' : 's' }} ·
-              {{ groupMemberTotal() }} membres</span
+              >{{ filteredGroups().length }} {{ (filteredGroups().length === 1 ? 'groupe' : 'groupes') | transloco }} · {{ groupMemberTotal() }} {{ (groupMemberTotal() === 1 ? 'membre' : 'membres') | transloco }}</span
             >
           </div>
         }
@@ -976,10 +938,10 @@
                   ><span class="card-arrow" aria-hidden="true">↗</span>
                 </div>
                 <h3>{{ group.name }}</h3>
-                <p>{{ group.description || 'Groupe de partage documentaire.' }}</p>
+                <p>{{ group.description || ('Groupe de partage documentaire.' | transloco) }}</p>
                 <div class="card-footer">
-                  <span>{{ group.memberCount }} membre{{ group.memberCount === 1 ? '' : 's' }}</span
-                  ><span>Gérer le groupe <b aria-hidden="true">→</b></span>
+                  <span>{{ group.memberCount }} {{ (group.memberCount === 1 ? 'membre' : 'membres') | transloco }}</span
+                  ><span>{{ 'Gérer le groupe' | transloco }} <b aria-hidden="true">→</b></span>
                 </div>
               </button>
             }
@@ -987,17 +949,13 @@
         } @else {
           <div class="panel empty-state">
             <span class="empty-icon" aria-hidden="true">◎</span>
-            <h2>{{ groups().length ? 'Aucun groupe correspondant' : 'Aucun groupe créé' }}</h2>
+            <h2>{{ (groups().length ? 'Aucun groupe correspondant' : 'Aucun groupe créé') | transloco }}</h2>
             <p>
-              {{
-                groups().length
-                  ? 'Modifiez votre recherche pour afficher les autres groupes.'
-                  : 'Créez un groupe pour attribuer l’accès aux sources documentaires aux bons utilisateurs.'
-              }}
+              {{ (groups().length ? 'Modifiez votre recherche pour afficher les autres groupes.' : 'Créez un groupe pour attribuer l’accès aux sources documentaires aux bons utilisateurs.') | transloco }}
             </p>
             @if (auth.hasPermission('groups.write')) {
               <button type="button" class="primary-button" (click)="toggleCreateGroup()">
-                Créer mon premier groupe
+                {{ 'Créer mon premier groupe' | transloco }}
               </button>
             }
           </div>

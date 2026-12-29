@@ -1,10 +1,10 @@
 <section class="assignments-page">
   <header class="assignments-header">
     <div>
-      <p class="assignments-eyebrow">ADMINISTRATION</p>
-      <h1>Affectations</h1>
+      <p class="assignments-eyebrow">{{ 'ADMINISTRATION' | transloco }}</p>
+      <h1>{{ 'Affectations' | transloco }}</h1>
       <p class="assignments-subtitle">
-        Attribuez les bons rôles aux utilisateurs et maîtrisez leurs accès par établissement.
+        {{ 'Attribuez les bons rôles aux utilisateurs et maîtrisez leurs accès par établissement.' | transloco }}
       </p>
     </div>
     @if (canManage()) {
@@ -14,12 +14,12 @@
         (click)="openCreate()"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        Nouvelle affectation
+        {{ 'Nouvelle affectation' | transloco }}
       </button>
     }
   </header>
 
-  <div class="assignment-stats" aria-label="Résumé des affectations">
+  <div class="assignment-stats" [attr.aria-label]="'Résumé des affectations' | transloco">
     <article class="assignment-stat">
       <span class="assignment-stat-icon stat-all" aria-hidden="true">
         <svg viewBox="0 0 24 24">
@@ -28,7 +28,7 @@
           <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
         </svg>
       </span>
-      <span class="assignment-stat-label">Affectations</span>
+      <span class="assignment-stat-label">{{ 'Affectations' | transloco }}</span>
       <strong>{{ stats().total }}</strong>
     </article>
     <article class="assignment-stat">
@@ -38,7 +38,7 @@
           <path d="m9 12 2 2 4-4" />
         </svg>
       </span>
-      <span class="assignment-stat-label">Administrateurs d’école</span>
+      <span class="assignment-stat-label">{{ 'Administrateurs d’école' | transloco }}</span>
       <strong>{{ stats().schoolAdmins }}</strong>
     </article>
     <article class="assignment-stat">
@@ -48,7 +48,7 @@
           <circle cx="12" cy="7" r="4" />
         </svg>
       </span>
-      <span class="assignment-stat-label">Personnel</span>
+      <span class="assignment-stat-label">{{ 'Personnel' | transloco }}</span>
       <strong>{{ stats().staff }}</strong>
     </article>
     <article class="assignment-stat">
@@ -58,7 +58,7 @@
           <path d="M6 12v5c3.5 3 8.5 3 12 0v-5M22 10v6" />
         </svg>
       </span>
-      <span class="assignment-stat-label">Élèves / étudiants</span>
+      <span class="assignment-stat-label">{{ 'Élèves / étudiants' | transloco }}</span>
       <strong>{{ stats().students }}</strong>
     </article>
   </div>
@@ -69,28 +69,28 @@
         <circle cx="11" cy="11" r="8" />
         <path d="m21 21-4.35-4.35" />
       </svg>
-      <span class="sr-only">Rechercher une affectation</span>
+      <span class="sr-only">{{ 'Rechercher une affectation' | transloco }}</span>
       <input
         type="search"
-        placeholder="Rechercher un utilisateur, rôle ou établissement…"
+        [placeholder]="'Rechercher un utilisateur, rôle ou établissement…' | transloco"
         (input)="onSearch($any($event.target).value)"
       />
     </label>
     <label class="assignment-select">
-      <span class="sr-only">Filtrer par rôle</span>
+      <span class="sr-only">{{ 'Filtrer par rôle' | transloco }}</span>
       <select [value]="roleFilter()" (change)="onRoleFilter($any($event.target).value)">
-        <option value="">Tous les rôles</option>
+        <option value="">{{ 'Tous les rôles' | transloco }}</option>
         @for (role of roles(); track role.code) {
-          <option [value]="role.code">{{ role.name }}</option>
+          <option [value]="role.code">{{ role.name | transloco }}</option>
         }
       </select>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
     </label>
     @if (canChooseSchool()) {
       <label class="assignment-select assignment-school-filter">
-        <span class="sr-only">Filtrer par établissement</span>
+        <span class="sr-only">{{ 'Filtrer par établissement' | transloco }}</span>
         <select [value]="schoolFilter()" (change)="onSchoolFilter($any($event.target).value)">
-          <option value="">Tous les établissements</option>
+          <option value="">{{ 'Tous les établissements' | transloco }}</option>
           @for (school of schools(); track school.id) {
             <option [value]="school.id">{{ school.nom }}</option>
           }
@@ -104,15 +104,15 @@
     <div class="assignment-state assignment-error" role="alert">
       <span class="assignment-state-icon" aria-hidden="true">!</span>
       <div>
-        <strong>Impossible de charger les affectations</strong>
-        <p>{{ loadError() }}</p>
+        <strong>{{ 'Impossible de charger les affectations' | transloco }}</strong>
+        <p>{{ loadError()! | transloco }}</p>
       </div>
       <button class="assignment-button assignment-button-secondary" type="button" (click)="load()">
-        Réessayer
+        {{ 'Réessayer' | transloco }}
       </button>
     </div>
   } @else if (loading() && items().length === 0) {
-    <div class="assignment-loading" role="status" aria-label="Chargement des affectations">
+    <div class="assignment-loading" role="status" [attr.aria-label]="'Chargement des affectations' | transloco">
       @for (row of [1, 2, 3, 4]; track row) {
         <div class="assignment-loading-row"><span></span><i></i><i></i></div>
       }
@@ -126,15 +126,15 @@
           <path d="m16 11 2 2 4-4" />
         </svg>
       </span>
-      <strong>Aucune affectation trouvée</strong>
-      <p>Les rôles attribués apparaîtront ici. Commencez par créer une affectation.</p>
+      <strong>{{ 'Aucune affectation trouvée' | transloco }}</strong>
+      <p>{{ 'Les rôles attribués apparaîtront ici. Commencez par créer une affectation.' | transloco }}</p>
       @if (canManage()) {
         <button
           class="assignment-button assignment-button-primary"
           type="button"
           (click)="openCreate()"
         >
-          Créer une affectation
+          {{ 'Créer une affectation' | transloco }}
         </button>
       }
     </div>
@@ -143,13 +143,13 @@
       <table class="assignment-table">
         <thead>
           <tr>
-            <th scope="col">Utilisateur</th>
-            <th scope="col">Rôle attribué</th>
-            <th scope="col">Établissement</th>
-            <th scope="col">Statut du compte</th>
-            <th scope="col">Attribué le</th>
+            <th scope="col">{{ 'Utilisateur' | transloco }}</th>
+            <th scope="col">{{ 'Rôle attribué' | transloco }}</th>
+            <th scope="col">{{ 'Établissement' | transloco }}</th>
+            <th scope="col">{{ 'Statut du compte' | transloco }}</th>
+            <th scope="col">{{ 'Attribué le' | transloco }}</th>
             @if (canManage()) {
-              <th scope="col"><span class="sr-only">Actions</span></th>
+              <th scope="col"><span class="sr-only">{{ 'Actions' | transloco }}</span></th>
             }
           </tr>
         </thead>
@@ -166,20 +166,14 @@
                 </div>
               </td>
               <td>
-                <span class="assignment-role-chip">{{ assignment.role.name }}</span>
+                <span class="assignment-role-chip">{{ assignment.role.name | transloco }}</span>
               </td>
               <td>{{ assignment.school.name }}</td>
               <td>
                 <span
                   class="account-status"
                   [class]="`account-${assignment.user.status.toLowerCase()}`"
-                  >{{
-                    assignment.user.status === 'ACTIVE'
-                      ? 'Actif'
-                      : assignment.user.status === 'INVITED'
-                        ? 'En attente'
-                        : 'Suspendu'
-                  }}</span
+                  >{{ (assignment.user.status === 'ACTIVE' ? 'Actif' : assignment.user.status === 'INVITED' ? 'En attente' : 'Suspendu') | transloco }}</span
                 >
               </td>
               <td>{{ assignment.createdAt | date: 'dd/MM/yyyy' }}</td>
@@ -189,14 +183,7 @@
                     <button
                       class="assignment-icon-button assignment-remove"
                       type="button"
-                      [attr.aria-label]="
-                        'Retirer le rôle ' +
-                        assignment.role.name +
-                        ' de ' +
-                        assignment.user.firstName +
-                        ' ' +
-                        assignment.user.lastName
-                      "
+                      [attr.aria-label]="'Retirer le rôle {role} de {name}' | transloco: { role: (assignment.role.name | transloco), name: assignment.user.firstName + ' ' + assignment.user.lastName }"
                       (click)="requestRemoval(assignment)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -207,7 +194,7 @@
                       </svg>
                     </button>
                   } @else {
-                    <span class="assignment-self-label">Votre compte</span>
+                    <span class="assignment-self-label">{{ 'Votre compte' | transloco }}</span>
                   }
                 </td>
               }
@@ -228,31 +215,25 @@
                 ><span>{{ assignment.user.email }}</span></span
               >
             </div>
-            <span class="assignment-role-chip">{{ assignment.role.name }}</span>
+            <span class="assignment-role-chip">{{ assignment.role.name | transloco }}</span>
           </header>
           <dl class="assignment-mobile-details">
             <div>
-              <dt>Établissement</dt>
+              <dt>{{ 'Établissement' | transloco }}</dt>
               <dd>{{ assignment.school.name }}</dd>
             </div>
             <div>
-              <dt>Compte</dt>
+              <dt>{{ 'Compte' | transloco }}</dt>
               <dd>
                 <span
                   class="account-status"
                   [class]="`account-${assignment.user.status.toLowerCase()}`"
-                  >{{
-                    assignment.user.status === 'ACTIVE'
-                      ? 'Actif'
-                      : assignment.user.status === 'INVITED'
-                        ? 'En attente'
-                        : 'Suspendu'
-                  }}</span
+                  >{{ (assignment.user.status === 'ACTIVE' ? 'Actif' : assignment.user.status === 'INVITED' ? 'En attente' : 'Suspendu') | transloco }}</span
                 >
               </dd>
             </div>
             <div>
-              <dt>Attribué le</dt>
+              <dt>{{ 'Attribué le' | transloco }}</dt>
               <dd>{{ assignment.createdAt | date: 'dd/MM/yyyy' }}</dd>
             </div>
           </dl>
@@ -268,7 +249,7 @@
                 <path d="m19 6-1 14H6L5 6" />
                 <path d="M10 11v5M14 11v5" />
               </svg>
-              Retirer ce rôle
+              {{ 'Retirer ce rôle' | transloco }}
             </button>
           }
         </article>
@@ -277,8 +258,7 @@
 
     <footer class="assignment-pagination">
       <span
-        >{{ meta().total }} résultat{{ meta().total > 1 ? 's' : '' }} · Page {{ meta().page }} sur
-        {{ meta().totalPages }}</span
+        >{{ '{n} résultat(s)' | transloco: { n: meta().total } }} · {{ 'Page {page} sur {total}' | transloco: { page: meta().page, total: meta().totalPages } }}</span
       >
       <div>
         <button
@@ -287,7 +267,7 @@
           [disabled]="meta().page <= 1 || loading()"
           (click)="goTo(meta().page - 1)"
         >
-          Précédent
+          {{ 'Précédent' | transloco }}
         </button>
         <button
           class="assignment-button assignment-button-secondary"
@@ -295,7 +275,7 @@
           [disabled]="meta().page >= meta().totalPages || loading()"
           (click)="goTo(meta().page + 1)"
         >
-          Suivant
+          {{ 'Suivant' | transloco }}
         </button>
       </div>
     </footer>
@@ -313,13 +293,13 @@
     >
       <header class="assignment-dialog-header">
         <div>
-          <p class="assignments-eyebrow">GESTION DES ACCÈS</p>
-          <h2 id="assignment-form-title">Nouvelle affectation</h2>
+          <p class="assignments-eyebrow">{{ 'GESTION DES ACCÈS' | transloco }}</p>
+          <h2 id="assignment-form-title">{{ 'Nouvelle affectation' | transloco }}</h2>
         </div>
         <button
           class="assignment-icon-button"
           type="button"
-          aria-label="Fermer"
+          [attr.aria-label]="'Fermer' | transloco"
           [disabled]="saving()"
           (click)="closeForm()"
         >
@@ -328,15 +308,14 @@
       </header>
       <form class="assignment-form" (ngSubmit)="saveAssignment()">
         @if (formError()) {
-          <p class="assignment-form-error" role="alert">{{ formError() }}</p>
+          <p class="assignment-form-error" role="alert">{{ formError()! | transloco }}</p>
         }
         <p class="assignment-form-intro">
-          Choisissez une personne et le niveau d’accès qu’elle doit recevoir dans l’établissement
-          concerné.
+          {{ 'Choisissez une personne et le niveau d’accès qu’elle doit recevoir dans l’établissement concerné.' | transloco }}
         </p>
         @if (canChooseSchool()) {
           <label>
-            <span>Établissement <b>*</b></span>
+            <span>{{ 'Établissement' | transloco }} <b>*</b></span>
             <select
               name="schoolId"
               [(ngModel)]="form.schoolId"
@@ -345,7 +324,7 @@
               [disabled]="schoolsLoading()"
             >
               <option value="" disabled>
-                {{ schoolsLoading() ? 'Chargement…' : 'Sélectionner un établissement' }}
+                {{ (schoolsLoading() ? 'Chargement…' : 'Sélectionner un établissement') | transloco }}
               </option>
               @for (school of schools(); track school.id) {
                 <option [value]="school.id">{{ school.nom }} · {{ school.domaineEmail }}</option>
@@ -354,7 +333,7 @@
           </label>
         }
         <label>
-          <span>Utilisateur <b>*</b></span>
+          <span>{{ 'Utilisateur' | transloco }} <b>*</b></span>
           <select
             name="userId"
             [(ngModel)]="form.userId"
@@ -362,45 +341,37 @@
             [disabled]="usersLoading() || !form.schoolId"
           >
             <option value="" disabled>
-              {{
-                !form.schoolId
-                  ? 'Sélectionnez d’abord un établissement'
-                  : usersLoading()
-                    ? 'Chargement…'
-                    : 'Sélectionner un utilisateur'
-              }}
+              {{ (!form.schoolId ? 'Sélectionnez d’abord un établissement' : usersLoading() ? 'Chargement…' : 'Sélectionner un utilisateur') | transloco }}
             </option>
             @for (user of users(); track user.id) {
               <option [value]="user.id">
-                {{ user.firstName }} {{ user.lastName }} · {{ user.email
-                }}{{ user.status === 'INVITED' ? ' · En attente' : '' }}
+                {{ user.firstName }} {{ user.lastName }} · {{ user.email }}{{ user.status === 'INVITED' ? ' · ' + ('En attente' | transloco) : '' }}
               </option>
             }
           </select>
           @if (!usersLoading() && form.schoolId && users().length === 0) {
-            <small>Aucun utilisateur actif ou en attente dans cet établissement.</small>
+            <small>{{ 'Aucun utilisateur actif ou en attente dans cet établissement.' | transloco }}</small>
           }
         </label>
         <label>
-          <span>Rôle à attribuer <b>*</b></span>
+          <span>{{ 'Rôle à attribuer' | transloco }} <b>*</b></span>
           <select name="roleCode" [(ngModel)]="form.roleCode" required [disabled]="rolesLoading()">
             <option value="" disabled>
-              {{ rolesLoading() ? 'Chargement…' : 'Sélectionner un rôle' }}
+              {{ (rolesLoading() ? 'Chargement…' : 'Sélectionner un rôle') | transloco }}
             </option>
             @for (role of roles(); track role.code) {
-              <option [value]="role.code">{{ role.name }}</option>
+              <option [value]="role.code">{{ role.name | transloco }}</option>
             }
           </select>
         </label>
         @if (form.roleCode) {
           <div class="assignment-role-help">
-            <strong>{{ roleName(form.roleCode) }}</strong>
-            <p>{{ roleDescription(form.roleCode) }}</p>
+            <strong>{{ roleName(form.roleCode) | transloco }}</strong>
+            <p>{{ roleDescription(form.roleCode) | transloco }}</p>
           </div>
         }
         <p class="assignment-form-note">
-          L’affectation prend effet immédiatement. Les utilisateurs suspendus ne peuvent pas se
-          connecter.
+          {{ 'L’affectation prend effet immédiatement. Les utilisateurs suspendus ne peuvent pas se connecter.' | transloco }}
         </p>
         <footer class="assignment-dialog-actions">
           <button
@@ -409,14 +380,14 @@
             [disabled]="saving()"
             (click)="closeForm()"
           >
-            Annuler
+            {{ 'Annuler' | transloco }}
           </button>
           <button
             class="assignment-button assignment-button-primary"
             type="submit"
             [disabled]="saving() || rolesLoading() || schoolsLoading() || usersLoading()"
           >
-            {{ saving() ? 'Attribution…' : 'Attribuer le rôle' }}
+            {{ (saving() ? 'Attribution…' : 'Attribuer le rôle') | transloco }}
           </button>
         </footer>
       </form>
@@ -440,15 +411,15 @@
           <path d="m19 6-1 14H6L5 6" />
           <path d="M10 11v5M14 11v5" /></svg
       ></span>
-      <h2 id="remove-title">Retirer cette affectation ?</h2>
+      <h2 id="remove-title">{{ 'Retirer cette affectation ?' | transloco }}</h2>
       <p>
-        Le rôle <strong>{{ target.role.name }}</strong> sera retiré à
-        <strong>{{ target.user.firstName }} {{ target.user.lastName }}</strong> pour l’établissement
+        {{ 'Le rôle' | transloco }} <strong>{{ target.role.name | transloco }}</strong> {{ 'sera retiré à' | transloco }}
+        <strong>{{ target.user.firstName }} {{ target.user.lastName }}</strong> {{ 'pour l’établissement' | transloco }}
         <strong>{{ target.school.name }}</strong
-        >. Cette action modifie immédiatement ses accès.
+        >{{ '. Cette action modifie immédiatement ses accès.' | transloco }}
       </p>
       @if (removeError()) {
-        <p class="assignment-form-error" role="alert">{{ removeError() }}</p>
+        <p class="assignment-form-error" role="alert">{{ removeError()! | transloco }}</p>
       }
       <div class="assignment-dialog-actions">
         <button
@@ -457,7 +428,7 @@
           [disabled]="removing()"
           (click)="removeTarget.set(null)"
         >
-          Annuler
+          {{ 'Annuler' | transloco }}
         </button>
         <button
           class="assignment-button assignment-button-danger"
@@ -465,7 +436,7 @@
           [disabled]="removing()"
           (click)="confirmRemoval()"
         >
-          {{ removing() ? 'Retrait…' : 'Retirer le rôle' }}
+          {{ (removing() ? 'Retrait…' : 'Retirer le rôle') | transloco }}
         </button>
       </div>
     </section>

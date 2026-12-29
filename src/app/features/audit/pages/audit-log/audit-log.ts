@@ -3,7 +3,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject, debounceTime } from 'rxjs';
+import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import { Etablissement } from '../../../etablissements/models/etablissement.model';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
@@ -17,7 +19,7 @@ import {
 import { AuditLogService } from '../../services/audit-log.service';
 
 @Component({
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, TranslocoPipe],
   selector: 'app-audit-log',
   styleUrl: './audit-log.css',
   templateUrl: './audit-log.html',
@@ -95,10 +97,10 @@ export class AuditLog {
           const status = error instanceof HttpErrorResponse ? error.status : undefined;
           this.loadError.set(
             status === 403
-              ? 'Vous ne disposez pas des droits nécessaires pour consulter le journal d’audit.'
+              ? t('Vous ne disposez pas des droits nécessaires pour consulter le journal d’audit.')
               : status === 0
-                ? 'Le serveur est injoignable. Vérifiez votre connexion puis réessayez.'
-                : 'Impossible de charger le journal d’audit. Réessayez.',
+                ? t('Le serveur est injoignable. Vérifiez votre connexion puis réessayez.')
+                : t('Impossible de charger le journal d’audit. Réessayez.'),
           );
           this.loading.set(false);
         },
@@ -160,7 +162,7 @@ export class AuditLog {
   }
 
   actorName(entry: AuditLogEntry): string {
-    return entry.actor?.fullName || entry.actor?.email || 'Utilisateur non identifié';
+    return entry.actor?.fullName || entry.actor?.email || t('Utilisateur non identifié');
   }
 
   private loadSchools(): void {
@@ -169,7 +171,7 @@ export class AuditLog {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => this.schools.set(response.data),
-        error: () => this.schoolsError.set('Impossible de charger les établissements.'),
+        error: () => this.schoolsError.set(t('Impossible de charger les établissements.')),
       });
   }
 

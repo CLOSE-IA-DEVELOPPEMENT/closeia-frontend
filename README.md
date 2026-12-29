@@ -57,3 +57,17 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Langues
+
+Le texte français écrit dans la page sert de clé. Il n'y a qu'un fichier par autre langue, dans `src/i18n/`.
+
+- Dans un template : `{{ 'Réinitialiser' | transloco }}`, avec le pipe `TranslocoPipe` importé.
+- Avec une valeur : `{{ 'Page {page} sur {total}' | transloco: { page: 2, total: 5 } }}`.
+- Dans un fichier TypeScript : `t('Texte')` (de `core/i18n/t`), puis `| transloco` à l'affichage.
+- Après avoir ajouté ou changé un texte : `npm run i18n`, puis compléter les valeurs vides de `en.json`.
+- `npm run i18n:check` échoue si un texte n'est pas traduit. Un texte non traduit s'affiche en français.
+- Message fixe envoyé par le backend : l'ajouter à `core/i18n/server-texts.ts`, puis lancer `npm run i18n`.
+
+Pour ajouter une langue : créer `src/i18n/<code>.json` contenant `{}`, lancer `npm run i18n`, puis déclarer
+le code dans `transloco-loader.ts`, `provide-i18n.ts` et `core/services/language.ts`.

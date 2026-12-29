@@ -2,10 +2,19 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Auth } from '../../../auth/auth';
+import { t } from '../../../i18n/t';
 import { Language, type LangCode } from '../../../services/language';
 import { Avatar } from '../../../../shared/ui/avatar/avatar';
 import { Icon } from '../../../../shared/ui/icon/icon';
 import { ShellState } from '../../shell-state';
+
+const ROLE_LABELS: Record<string, string> = {
+  PLATFORM_ADMIN: t('Administrateur plateforme'),
+  SCHOOL_ADMIN: t('Administrateur d’établissement'),
+  STAFF: t('Personnel'),
+  STUDENT: t('Élève'),
+  GUEST: t('Invité'),
+};
 
 @Component({
   selector: 'app-user-menu',
@@ -24,7 +33,7 @@ import { ShellState } from '../../shell-state';
         (click)="toggle()"
         aria-haspopup="menu"
         [attr.aria-expanded]="open()"
-        [attr.aria-label]="'shell.user.menu' | transloco"
+        [attr.aria-label]="'Menu utilisateur' | transloco"
       >
         <app-avatar [name]="user()?.fullName ?? ''" [src]="user()?.avatarUrl" [size]="32" />
         <span class="hidden max-w-[140px] truncate text-[14px] font-semibold text-ink md:block">{{ user()?.fullName }}</span>
@@ -61,7 +70,7 @@ import { ShellState } from '../../shell-state';
               (click)="close()"
             >
               <app-icon name="settings" class="text-muted" />
-              <span class="flex-1">{{ 'account.menu' | transloco }}</span>
+              <span class="flex-1">{{ 'Mon compte et préférences' | transloco }}</span>
             </a>
           </div>
 
@@ -75,7 +84,7 @@ import { ShellState } from '../../shell-state';
               (click)="langOpen.set(!langOpen())"
             >
               <app-icon name="globe" class="text-muted" />
-              <span class="flex-1">{{ 'shell.language.title' | transloco }}</span>
+              <span class="flex-1">{{ 'Langue' | transloco }}</span>
               <span class="rounded-md border border-line bg-raised px-2 py-0.5 text-[12px] font-semibold text-muted">
                 {{ lang.currentOption().short }}
               </span>
@@ -115,7 +124,7 @@ import { ShellState } from '../../shell-state';
               (click)="signOut()"
             >
               <app-icon name="logOut" [size]="18" />
-              {{ 'shell.user.signOut' | transloco }}
+              {{ 'Se déconnecter' | transloco }}
             </button>
           </div>
         </div>
@@ -133,7 +142,7 @@ export class UserMenu {
   protected readonly user = this.auth.user;
   protected readonly open = computed(() => this.state.openMenu() === 'user');
   protected readonly langOpen = signal(false);
-  protected readonly roleKey = computed(() => `roles.${this.user()?.roles[0] ?? 'GUEST'}`);
+  protected readonly roleKey = computed(() => ROLE_LABELS[this.user()?.roles[0] ?? 'GUEST'] ?? this.user()!.roles[0]);
 
   protected toggle(): void {
     this.langOpen.set(false);
@@ -151,7 +160,7 @@ export class UserMenu {
   }
 
   protected chooseLanguage(code: LangCode): void {
-    this.lang.set(code);
+    void this.lang.set(code);
     this.langOpen.set(false);
     this.state.closeMenus();
   }

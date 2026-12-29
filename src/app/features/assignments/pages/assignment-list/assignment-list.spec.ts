@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { provideI18n } from '../../../../core/i18n/provide-i18n';
 import { Auth } from '../../../../core/auth/auth';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
 import { UsersService } from '../../../users/services/users.service';
@@ -26,6 +27,7 @@ describe('AssignmentList', () => {
     await TestBed.configureTestingModule({
       imports: [AssignmentList],
       providers: [
+        provideI18n(),
         { provide: AssignmentsService, useValue: assignmentsApi },
         {
           provide: UsersService,

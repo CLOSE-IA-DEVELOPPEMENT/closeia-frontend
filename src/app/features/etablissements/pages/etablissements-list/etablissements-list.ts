@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import { EtablissementForm } from '../../components/etablissement-form/etablissement-form';
 import { Etablissement, PageMeta } from '../../models/etablissement.model';
@@ -9,10 +11,11 @@ import { EtablissementsService } from '../../services/etablissements.service';
 
 @Component({
   selector: 'app-etablissements-list',
-  imports: [EtablissementForm],
+  imports: [TranslocoPipe, EtablissementForm],
   templateUrl: './etablissements-list.html',
 })
 export class EtablissementsList {
+  private readonly transloco = inject(TranslocoService);
   private readonly api = inject(EtablissementsService);
   private readonly auth = inject(Auth);
   private readonly destroyRef = inject(DestroyRef);
@@ -63,7 +66,7 @@ export class EtablissementsList {
         },
         error: () => {
           this.loading.set(false);
-          this.loadError.set('Impossible de charger les établissements.');
+          this.loadError.set(t('Impossible de charger les établissements.'));
         },
       });
   }
@@ -96,7 +99,7 @@ export class EtablissementsList {
     const wasEdit = !!this.editing();
     this.formOpen.set(false);
     this.editing.set(null);
-    this.notify('ok', wasEdit ? `« ${e.nom} » a été mis à jour` : `« ${e.nom} » a été créé`);
+    this.notify('ok', this.transloco.translate(wasEdit ? t('« {name} » a été mis à jour') : t('« {name} » a été créé'), { name: e.nom }));
     this.load(wasEdit ? this.meta().page : 1);
   }
 
@@ -104,9 +107,9 @@ export class EtablissementsList {
     this.api.setStatut(e.id, !e.actif).subscribe({
       next: (updated) => {
         this.items.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
-        this.notify('ok', updated.actif ? `« ${updated.nom} » activé` : `« ${updated.nom} » désactivé`);
+        this.notify('ok', this.transloco.translate(updated.actif ? t('« {name} » activé') : t('« {name} » désactivé'), { name: updated.nom }));
       },
-      error: () => this.notify('error', 'Impossible de changer le statut'),
+      error: () => this.notify('error', t('Impossible de changer le statut')),
     });
   }
 
@@ -118,14 +121,14 @@ export class EtablissementsList {
       next: () => {
         this.deleting.set(false);
         this.toDelete.set(null);
-        this.notify('ok', `« ${target.nom} » a été supprimé`);
+        this.notify('ok', this.transloco.translate('« {name} » a été supprimé', { name: target.nom }));
         const onlyOne = this.items().length === 1 && this.meta().page > 1;
         this.load(onlyOne ? this.meta().page - 1 : this.meta().page);
       },
       error: (err: HttpErrorResponse) => {
         this.deleting.set(false);
         this.toDelete.set(null);
-        this.notify('error', err.error?.message ?? 'Suppression impossible');
+        this.notify('error', err.error?.message ?? t('Suppression impossible'));
       },
     });
   }

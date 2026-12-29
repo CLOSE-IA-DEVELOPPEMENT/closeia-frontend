@@ -1,21 +1,21 @@
 <main class="roles-page">
   <header class="roles-header">
     <div>
-      <p class="roles-eyebrow">ADMINISTRATION · CONTRÔLE D’ACCÈS</p>
-      <h1>Gestion des rôles</h1>
+      <p class="roles-eyebrow">{{ 'ADMINISTRATION · CONTRÔLE D’ACCÈS' | transloco }}</p>
+      <h1>{{ 'Gestion des rôles' | transloco }}</h1>
       <p class="roles-subtitle">
-        Définissez les actions autorisées et les périmètres documentaires de chaque rôle.
+        {{ 'Définissez les actions autorisées et les périmètres documentaires de chaque rôle.' | transloco }}
       </p>
     </div>
     @if (canManage()) {
       <button class="role-button role-button-primary" type="button" (click)="openCreate()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        Créer un rôle
+        {{ 'Créer un rôle' | transloco }}
       </button>
     }
   </header>
 
-  <section class="role-summary" aria-label="Résumé des rôles">
+  <section class="role-summary" [attr.aria-label]="'Résumé des rôles' | transloco">
     <article class="role-summary-card">
       <span class="summary-icon summary-icon-blue" aria-hidden="true">
         <svg viewBox="0 0 24 24">
@@ -24,7 +24,7 @@
         </svg>
       </span>
       <span
-        ><small>Rôles disponibles</small><strong>{{ roles().length }}</strong></span
+        ><small>{{ 'Rôles disponibles' | transloco }}</small><strong>{{ roles().length }}</strong></span
       >
     </article>
     <article class="role-summary-card">
@@ -36,7 +36,7 @@
         </svg>
       </span>
       <span
-        ><small>Rôles personnalisés</small><strong>{{ customRoleCount() }}</strong></span
+        ><small>{{ 'Rôles personnalisés' | transloco }}</small><strong>{{ customRoleCount() }}</strong></span
       >
     </article>
     <article class="role-summary-card">
@@ -48,38 +48,38 @@
         </svg>
       </span>
       <span
-        ><small>Affectations de rôles</small><strong>{{ assignedUserCount() }}</strong></span
+        ><small>{{ 'Affectations de rôles' | transloco }}</small><strong>{{ assignedUserCount() }}</strong></span
       >
     </article>
   </section>
 
-  <section class="roles-toolbar" aria-label="Recherche des rôles">
+  <section class="roles-toolbar" [attr.aria-label]="'Recherche des rôles' | transloco">
     <label class="role-search">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="8" />
         <path d="m21 21-4.35-4.35" />
       </svg>
-      <span class="sr-only">Rechercher un rôle</span>
+      <span class="sr-only">{{ 'Rechercher un rôle' | transloco }}</span>
       <input
         type="search"
-        placeholder="Rechercher par nom, code ou description…"
+        [placeholder]="'Rechercher par nom, code ou description…' | transloco"
         [value]="search()"
         (input)="search.set($any($event.target).value)"
       />
     </label>
-    <span class="role-result-count">{{ filteredRoles().length }} rôle(s)</span>
+    <span class="role-result-count">{{ '{n} rôle(s)' | transloco: { n: filteredRoles().length } }}</span>
   </section>
 
   @if (loadError()) {
     <section class="role-state role-error" role="alert">
-      <strong>Le chargement des rôles a échoué</strong>
-      <p>{{ loadError() }}</p>
+      <strong>{{ 'Le chargement des rôles a échoué' | transloco }}</strong>
+      <p>{{ loadError()! | transloco }}</p>
       <button class="role-button role-button-secondary" type="button" (click)="load()">
-        Réessayer
+        {{ 'Réessayer' | transloco }}
       </button>
     </section>
   } @else if (loading() && roles().length === 0) {
-    <div class="role-loading" role="status" aria-label="Chargement des rôles">
+    <div class="role-loading" role="status" [attr.aria-label]="'Chargement des rôles' | transloco">
       @for (row of [1, 2, 3]; track row) {
         <div><i></i><span></span><span></span></div>
       }
@@ -89,16 +89,16 @@
       <span class="empty-shield" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z" /></svg>
       </span>
-      <strong>Aucun rôle correspondant</strong>
-      <p>Essayez un autre terme de recherche ou créez un rôle personnalisé.</p>
+      <strong>{{ 'Aucun rôle correspondant' | transloco }}</strong>
+      <p>{{ 'Essayez un autre terme de recherche ou créez un rôle personnalisé.' | transloco }}</p>
       @if (canManage()) {
         <button class="role-button role-button-primary" type="button" (click)="openCreate()">
-          Créer un rôle
+          {{ 'Créer un rôle' | transloco }}
         </button>
       }
     </section>
   } @else {
-    <section class="role-grid" aria-label="Rôles">
+    <section class="role-grid" [attr.aria-label]="'Rôles' | transloco">
       @for (role of filteredRoles(); track role.id) {
         <article class="role-card" [class.role-card-system]="role.isSystem">
           <div class="role-card-top">
@@ -110,28 +110,28 @@
             </span>
             <span class="role-type" [class.role-type-system]="role.isSystem">
               @if (role.isSystem) {
-                Système
+                {{ 'Système' | transloco }}
               } @else {
-                Personnalisé
+                {{ 'Personnalisé' | transloco }}
               }
             </span>
             @if (canManage() && !role.isSystem) {
               <button
                 class="role-edit-button"
                 type="button"
-                [attr.aria-label]="'Modifier le rôle ' + role.name"
+                [attr.aria-label]="'Modifier le rôle {role}' | transloco: { role: (role.name | transloco) }"
                 (click)="openEdit(role)"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
                 </svg>
-                Modifier
+                {{ 'Modifier' | transloco }}
               </button>
             } @else if (role.isSystem) {
               <span
                 class="role-lock"
-                title="Les rôles système sont protégés"
-                aria-label="Rôle système protégé"
+                [title]="'Les rôles système sont protégés' | transloco"
+                [attr.aria-label]="'Rôle système protégé' | transloco"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <rect x="4" y="10" width="16" height="11" rx="2" />
@@ -141,33 +141,33 @@
             }
           </div>
           <div class="role-card-title">
-            <h2>{{ role.name }}</h2>
+            <h2>{{ role.name | transloco }}</h2>
             <code>{{ role.code }}</code>
           </div>
-          <p class="role-description">{{ role.description || 'Aucune description renseignée.' }}</p>
+          <p class="role-description">{{ (role.description || 'Aucune description renseignée.' | transloco) }}</p>
 
           <div class="role-card-meta">
             <span
-              ><strong>{{ permissionCount(role) }}</strong> permission(s)</span
+              ><strong>{{ permissionCount(role) }}</strong> {{ 'permission(s)' | transloco }}</span
             >
             <span
-              ><strong>{{ role.assignmentCount }}</strong> affectation(s)</span
+              ><strong>{{ role.assignmentCount }}</strong> {{ 'affectation(s)' | transloco }}</span
             >
           </div>
 
           <div class="role-card-section">
-            <h3>Permissions principales</h3>
+            <h3>{{ 'Permissions principales' | transloco }}</h3>
             <div class="role-chips">
               @for (permission of role.permissions; track permission) {
                 <span class="role-chip">{{ permission }}</span>
               } @empty {
-                <span class="role-chip role-chip-muted">Aucune permission</span>
+                <span class="role-chip role-chip-muted">{{ 'Aucune permission' | transloco }}</span>
               }
             </div>
           </div>
 
           <div class="role-card-section role-card-scopes">
-            <h3>Périmètre documentaire</h3>
+            <h3>{{ 'Périmètre documentaire' | transloco }}</h3>
             <div class="scope-list">
               @for (scope of role.documentScopes; track scope) {
                 <span class="scope-pill">
@@ -177,21 +177,21 @@
                   </svg>
                   @switch (scope) {
                     @case ('PLATFORM') {
-                      Toute la plateforme
+                      {{ 'Toute la plateforme' | transloco }}
                     }
                     @case ('SCHOOL') {
-                      Établissement
+                      {{ 'Établissement' | transloco }}
                     }
                     @case ('ASSIGNED_SPACES') {
-                      Espaces attribués
+                      {{ 'Espaces attribués' | transloco }}
                     }
                     @case ('OWN_DOCUMENTS') {
-                      Documents personnels
+                      {{ 'Documents personnels' | transloco }}
                     }
                   }
                 </span>
               } @empty {
-                <span class="scope-none">Aucun périmètre défini</span>
+                <span class="scope-none">{{ 'Aucun périmètre défini' | transloco }}</span>
               }
             </div>
           </div>
@@ -212,50 +212,50 @@
     >
       <header class="role-dialog-header">
         <div>
-          <p class="roles-eyebrow">CONFIGURATION DES ACCÈS</p>
-          <h2 id="role-dialog-title">{{ editing() ? 'Modifier le rôle' : 'Créer un rôle' }}</h2>
-          <p>Les modifications prennent effet pour les utilisateurs affectés à ce rôle.</p>
+          <p class="roles-eyebrow">{{ 'CONFIGURATION DES ACCÈS' | transloco }}</p>
+          <h2 id="role-dialog-title">{{ (editing() ? 'Modifier le rôle' : 'Créer un rôle') | transloco }}</h2>
+          <p>{{ 'Les modifications prennent effet pour les utilisateurs affectés à ce rôle.' | transloco }}</p>
         </div>
-        <button class="role-close" type="button" aria-label="Fermer" (click)="closeForm()">
+        <button class="role-close" type="button" [attr.aria-label]="'Fermer' | transloco" (click)="closeForm()">
           ×
         </button>
       </header>
 
       <div class="role-dialog-body">
         @if (formError()) {
-          <div class="role-form-error" role="alert">{{ formError() }}</div>
+          <div class="role-form-error" role="alert">{{ formError()! | transloco }}</div>
         }
 
         <section class="role-form-section">
           <div class="role-section-heading">
             <span class="section-number">01</span>
             <div>
-              <h3>Informations générales</h3>
-              <p>Un identifiant technique stable et un nom facile à reconnaître.</p>
+              <h3>{{ 'Informations générales' | transloco }}</h3>
+              <p>{{ 'Un identifiant technique stable et un nom facile à reconnaître.' | transloco }}</p>
             </div>
           </div>
           <div class="role-form-grid">
             <label class="role-field role-field-wide">
-              <span>Nom du rôle <i>*</i></span>
+              <span>{{ 'Nom du rôle' | transloco }} <i>*</i></span>
               <input
                 type="text"
                 maxlength="120"
-                placeholder="Ex. Responsable pédagogique"
+                [placeholder]="'Ex. Responsable pédagogique' | transloco"
                 [ngModel]="form.name"
                 (ngModelChange)="onNameChange($event)"
               />
             </label>
             <label class="role-field">
-              <span>Code unique</span>
+              <span>{{ 'Code unique' | transloco }}</span>
               <input type="text" [value]="form.code" readonly />
-              <small>Généré automatiquement à partir du nom.</small>
+              <small>{{ 'Généré automatiquement à partir du nom.' | transloco }}</small>
             </label>
             <label class="role-field role-field-wide">
-              <span>Description</span>
+              <span>{{ 'Description' | transloco }}</span>
               <textarea
                 rows="2"
                 maxlength="500"
-                placeholder="Décrivez les responsabilités associées à ce rôle."
+                [placeholder]="'Décrivez les responsabilités associées à ce rôle.' | transloco"
                 [(ngModel)]="form.description"
               ></textarea>
             </label>
@@ -266,14 +266,14 @@
           <div class="role-section-heading">
             <span class="section-number">02</span>
             <div>
-              <h3>Permissions</h3>
-              <p>Choisissez les actions que les membres de ce rôle peuvent effectuer.</p>
+              <h3>{{ 'Permissions' | transloco }}</h3>
+              <p>{{ 'Choisissez les actions que les membres de ce rôle peuvent effectuer.' | transloco }}</p>
             </div>
           </div>
           <div class="permission-groups">
             @for (group of permissions; track group.name) {
               <fieldset class="permission-group">
-                <legend>{{ group.name }}</legend>
+                <legend>{{ group.name | transloco }}</legend>
                 @for (permission of group.permissions; track permission.code) {
                   <label class="permission-option">
                     <input
@@ -285,7 +285,7 @@
                       <svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7" /></svg>
                     </span>
                     <span class="permission-copy">
-                      <strong>{{ permission.label }}</strong>
+                      <strong>{{ permission.label | transloco }}</strong>
                       <code>{{ permission.code }}</code>
                     </span>
                   </label>
@@ -299,8 +299,8 @@
           <div class="role-section-heading">
             <span class="section-number">03</span>
             <div>
-              <h3>Périmètres documentaires</h3>
-              <p>Délimitez les documents accessibles à ce rôle.</p>
+              <h3>{{ 'Périmètres documentaires' | transloco }}</h3>
+              <p>{{ 'Délimitez les documents accessibles à ce rôle.' | transloco }}</p>
             </div>
           </div>
           <div class="document-scope-options">
@@ -318,8 +318,8 @@
                   <svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7" /></svg>
                 </span>
                 <span
-                  ><strong>{{ scope.label }}</strong
-                  ><small>{{ scope.description }}</small></span
+                  ><strong>{{ scope.label | transloco }}</strong
+                  ><small>{{ scope.description | transloco }}</small></span
                 >
               </label>
             }
@@ -329,9 +329,7 @@
               <circle cx="12" cy="12" r="9" />
               <path d="M12 11v5m0-8h.01" />
             </svg>
-            Ces périmètres sont appliqués par l’API lors de l’affichage des espaces, des sources,
-            des versions et des téléchargements. Un partage par groupe reste soumis à l’appartenance
-            de l’utilisateur au groupe.
+            {{ 'Ces périmètres sont appliqués par l’API lors de l’affichage des espaces, des sources, des versions et des téléchargements. Un partage par groupe reste soumis à l’appartenance de l’utilisateur au groupe.' | transloco }}
           </p>
         </section>
       </div>
@@ -343,7 +341,7 @@
           [disabled]="saving()"
           (click)="closeForm()"
         >
-          Annuler
+          {{ 'Annuler' | transloco }}
         </button>
         <button
           class="role-button role-button-primary"
@@ -352,9 +350,9 @@
           (click)="save()"
         >
           @if (saving()) {
-            Enregistrement…
+            {{ 'Enregistrement…' | transloco }}
           } @else {
-            {{ editing() ? 'Enregistrer les modifications' : 'Créer le rôle' }}
+            {{ (editing() ? 'Enregistrer les modifications' : 'Créer le rôle') | transloco }}
           }
         </button>
       </footer>
