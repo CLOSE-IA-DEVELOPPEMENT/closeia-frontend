@@ -12,6 +12,7 @@ import { EtablissementsService } from '../../../etablissements/services/etabliss
 import {
   AUDIT_ACTION_GROUPS,
   AUDIT_ACTION_LABELS,
+  AuditIntegrity,
   AuditLogEntry,
   AuditOutcome,
   AuditPeriod,
@@ -46,7 +47,10 @@ export class AuditLog {
   readonly toDate = signal('');
   readonly schoolFilter = signal('');
   readonly expandedId = signal<string | null>(null);
-  readonly canFilterSchool = computed(
+  readonly integrity = signal<AuditIntegrity | null>(null);
+  readonly verifying = signal(false);
+  readonly integrityError = signal<string | null>(null);
+  readonly isPlatformAdmin = computed(
     () => this.auth.user()?.roles.includes('PLATFORM_ADMIN') ?? false,
   );
   readonly invalidRange = computed(
@@ -63,7 +67,7 @@ export class AuditLog {
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.load(1));
 
-    if (this.canFilterSchool()) this.loadSchools();
+    if (this.isPlatformAdmin()) this.loadSchools();
     this.load(1);
   }
 
@@ -151,6 +155,25 @@ export class AuditLog {
   goTo(page: number): void {
     if (page < 1 || page > this.meta().totalPages || this.loading()) return;
     this.load(page);
+  }
+
+  verifyIntegrity(): void {
+    this.verifying.set(true);
+    this.integrity.set(null);
+    this.integrityError.set(null);
+    this.api
+      .verifyIntegrity()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.integrity.set(result);
+          this.verifying.set(false);
+        },
+        error: () => {
+          this.integrityError.set(t('Impossible de vérifier le journal. Réessayez.'));
+          this.verifying.set(false);
+        },
+      });
   }
 
   toggleDetails(id: string): void {

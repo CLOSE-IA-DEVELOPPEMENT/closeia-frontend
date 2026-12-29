@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { AuditLogPage, AuditLogQuery } from '../models/audit-log.model';
+import { AuditIntegrity, AuditLogPage, AuditLogQuery } from '../models/audit-log.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuditLogService {
@@ -15,5 +15,9 @@ export class AuditLogService {
       if (value !== undefined && value !== '') params = params.set(key, value);
     }
     return this.http.get<AuditLogPage>(this.endpoint, { params });
+  }
+
+  verifyIntegrity(): Observable<AuditIntegrity> {
+    return this.http.get<AuditIntegrity>(`${this.endpoint}/integrity`);
   }
 }

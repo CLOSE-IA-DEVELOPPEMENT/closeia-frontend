@@ -82,7 +82,7 @@
         />
       </label>
     }
-    @if (canFilterSchool()) {
+    @if (isPlatformAdmin()) {
       <select
         class="control"
         [attr.aria-label]="'Établissement' | transloco"
@@ -98,7 +98,46 @@
     <button class="button" type="button" (click)="resetFilters()">
       {{ 'Réinitialiser' | transloco }}
     </button>
+    @if (isPlatformAdmin()) {
+      <button class="button" type="button" [disabled]="verifying()" (click)="verifyIntegrity()">
+        {{ (verifying() ? 'Vérification…' : 'Vérifier l’intégrité') | transloco }}
+      </button>
+    }
   </section>
+  @if (integrityError()) {
+    <p class="filter-notice" role="alert">{{ integrityError()! | transloco }}</p>
+  }
+  @if (integrity(); as result) {
+    <div class="state-card" role="status">
+      @switch (result.status) {
+        @case ('INTACT') {
+          <strong>✓ {{ 'Journal intact' | transloco }}</strong>
+          <p>
+            {{ 'Traces signées vérifiées : {count}.' | transloco: { count: result.checked } }}
+          </p>
+        }
+        @case ('ALTERED') {
+          <strong>⚠ {{ 'Journal altéré' | transloco }}</strong>
+          <p>
+            {{ 'Une trace a été modifiée ou supprimée. Première trace suspecte :' | transloco }}
+            {{ result.brokenAt?.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}
+          </p>
+        }
+        @case ('DISABLED') {
+          <strong>{{ 'Signature non activée' | transloco }}</strong>
+          <p>{{ 'La clé de signature n’est pas configurée sur le serveur.' | transloco }}</p>
+        }
+      }
+      @if (result.unsigned > 0) {
+        <p>
+          {{
+            'Traces sans signature, non vérifiables : {count}.'
+              | transloco: { count: result.unsigned }
+          }}
+        </p>
+      }
+    </div>
+  }
   @if (invalidRange()) {
     <p class="filter-notice" role="alert">
       {{ 'La date de début doit précéder la date de fin.' | transloco }}
