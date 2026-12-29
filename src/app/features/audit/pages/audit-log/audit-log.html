@@ -1,1 +1,203 @@
-<p>audit-log works!</p>
+<section class="audit-page">
+  <header class="audit-header">
+    <div>
+      <p class="audit-eyebrow">PILOTAGE · TRAÇABILITÉ</p>
+      <h1>Journal d’audit</h1>
+      <p class="audit-subtitle">
+        Retrouvez qui a fait quoi, quand, et si l’action a abouti. Ce journal est en lecture seule.
+      </p>
+    </div>
+    <div class="audit-total" aria-live="polite">
+      <strong>{{ meta().total }}</strong>
+      <span>{{ meta().total > 1 ? 'événements' : 'événement' }}</span>
+    </div>
+  </header>
+
+  <section class="filters-panel" aria-label="Filtres du journal d’audit">
+    <input
+      class="control search-control"
+      type="search"
+      maxlength="200"
+      aria-label="Rechercher"
+      placeholder="Nom, e-mail, ressource, adresse IP…"
+      [ngModel]="search()"
+      (ngModelChange)="onSearch($event)"
+    />
+    <select
+      class="control action-control"
+      aria-label="Action"
+      [ngModel]="action()"
+      (ngModelChange)="onActionChange($event)"
+    >
+      <option value="">Toutes les actions</option>
+      @for (group of actionGroups; track group.name) {
+        <optgroup [label]="group.name">
+          @for (item of group.actions; track item.code) {
+            <option [value]="item.code">{{ item.label }}</option>
+          }
+        </optgroup>
+      }
+    </select>
+    <select
+      class="control"
+      aria-label="Résultat"
+      [ngModel]="outcome()"
+      (ngModelChange)="onOutcomeChange($event)"
+    >
+      <option value="">Tous les résultats</option>
+      <option value="SUCCESS">Réussies</option>
+      <option value="FAILURE">Échouées</option>
+    </select>
+    <select
+      class="control"
+      aria-label="Période"
+      [ngModel]="period()"
+      (ngModelChange)="onPeriodChange($event)"
+    >
+      <option value="WEEK">7 derniers jours</option>
+      <option value="MONTH">Ce mois-ci</option>
+      <option value="CUSTOM">Période personnalisée</option>
+      <option value="ALL">Toutes les dates</option>
+    </select>
+    @if (period() === 'CUSTOM') {
+      <label class="date-control">
+        Du
+        <input
+          class="control"
+          type="date"
+          [ngModel]="fromDate()"
+          (ngModelChange)="onDateChange('from', $event)"
+        />
+      </label>
+      <label class="date-control">
+        Au
+        <input
+          class="control"
+          type="date"
+          [ngModel]="toDate()"
+          (ngModelChange)="onDateChange('to', $event)"
+        />
+      </label>
+    }
+    @if (canFilterSchool()) {
+      <select
+        class="control"
+        aria-label="Établissement"
+        [ngModel]="schoolFilter()"
+        (ngModelChange)="onSchoolChange($event)"
+      >
+        <option value="">Tous les établissements</option>
+        @for (school of schools(); track school.id) {
+          <option [value]="school.id">{{ school.nom }}</option>
+        }
+      </select>
+    }
+    <button class="button" type="button" (click)="resetFilters()">Réinitialiser</button>
+  </section>
+  @if (invalidRange()) {
+    <p class="filter-notice" role="alert">La date de début doit précéder la date de fin.</p>
+  }
+  @if (schoolsError()) {
+    <p class="filter-notice" role="status">{{ schoolsError() }}</p>
+  }
+
+  @if (loadError()) {
+    <div class="state-card" role="alert">
+      <strong>Chargement impossible</strong>
+      <p>{{ loadError() }}</p>
+      <button type="button" class="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (loading() && items().length === 0) {
+    <div class="state-card" role="status"><p>Chargement du journal…</p></div>
+  } @else if (items().length === 0) {
+    <div class="state-card">
+      <strong>Aucun événement pour ces filtres</strong>
+      <p>Essayez une autre période ou modifiez votre recherche.</p>
+    </div>
+  } @else {
+    <ul class="audit-list" [attr.aria-busy]="loading()">
+      @for (entry of items(); track entry.id) {
+        <li>
+          <button
+            class="audit-row"
+            type="button"
+            [attr.aria-expanded]="expandedId() === entry.id"
+            [attr.aria-controls]="'audit-detail-' + entry.id"
+            (click)="toggleDetails(entry.id)"
+          >
+            <time [attr.datetime]="entry.createdAt">
+              {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </time>
+            <span class="cell">
+              <strong>{{ actionLabel(entry.action) }}</strong>
+              @if (entry.resourceLabel) {
+                <small>{{ entry.resourceLabel }}</small>
+              }
+            </span>
+            <span class="cell">
+              <span>{{ actorName(entry) }}</span>
+              @if (entry.actor?.fullName && entry.actor?.email) {
+                <small>{{ entry.actor?.email }}</small>
+              }
+            </span>
+            <span class="outcome" [class.outcome-failure]="entry.outcome === 'FAILURE'">
+              {{ entry.outcome === 'SUCCESS' ? 'Réussie' : 'Échouée' }}
+            </span>
+          </button>
+          @if (expandedId() === entry.id) {
+            <dl class="audit-detail" [id]="'audit-detail-' + entry.id">
+              <div>
+                <dt>Établissement</dt>
+                <dd>
+                  {{ entry.school ? entry.school.name || 'Établissement supprimé' : 'Aucun' }}
+                </dd>
+              </div>
+              <div>
+                <dt>Identifiant de la ressource</dt>
+                <dd>{{ entry.resourceId || 'Non renseigné' }}</dd>
+              </div>
+              <div>
+                <dt>Champs envoyés</dt>
+                <dd>{{ entry.fields.length ? entry.fields.join(', ') : 'Aucun' }}</dd>
+              </div>
+              <div>
+                <dt>Code HTTP</dt>
+                <dd>{{ entry.statusCode }}</dd>
+              </div>
+              <div>
+                <dt>Adresse IP</dt>
+                <dd>{{ entry.ip || 'Non renseignée' }}</dd>
+              </div>
+              <div>
+                <dt>Navigateur ou appareil</dt>
+                <dd>{{ entry.userAgent || 'Non renseigné' }}</dd>
+              </div>
+            </dl>
+          }
+        </li>
+      }
+    </ul>
+
+    <nav class="pagination" aria-label="Pagination du journal d’audit">
+      <span>Page {{ meta().page }} sur {{ meta().totalPages }}</span>
+      <div>
+        <button
+          type="button"
+          class="button"
+          [disabled]="meta().page <= 1 || loading()"
+          (click)="goTo(meta().page - 1)"
+        >
+          Précédent
+        </button>
+        <button
+          type="button"
+          class="button"
+          [disabled]="meta().page >= meta().totalPages || loading()"
+          (click)="goTo(meta().page + 1)"
+        >
+          Suivant
+        </button>
+      </div>
+    </nav>
+  }
+</section>

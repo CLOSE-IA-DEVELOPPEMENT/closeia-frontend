@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth-guard';
+import { authGuard, guestGuard, permissionGuard } from './core/auth/auth-guard';
 
 export const routes: Routes = [
   {
@@ -98,6 +98,7 @@ export const routes: Routes = [
       },
       {
         path: 'audit',
+        canActivate: [permissionGuard('audit.read')],
         loadComponent: () =>
           import('./features/audit/pages/audit-log/audit-log').then((m) => m.AuditLog),
       },
