@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { t } from '../i18n/t';
 
 export type GoogleErrorCode =
   | 'GOOGLE_POPUP_BLOCKED' | 'GOOGLE_SCRIPT_UNAVAILABLE' | 'GOOGLE_ACCESS_DENIED'
@@ -21,135 +22,135 @@ export interface GoogleErrorInfo {
   contactAdmin: boolean;
 }
 
-const CONTACT_STEP = 'Si le problème continue, contactez l’administrateur en indiquant la référence ci-dessous.';
+const CONTACT_STEP = t('Si le problème continue, contactez l’administrateur en indiquant la référence ci-dessous.');
 
 export const GOOGLE_ERRORS: Record<GoogleErrorCode, GoogleErrorInfo> = {
   GOOGLE_POPUP_BLOCKED: {
-    title: 'La fenêtre Google n’a pas pu s’ouvrir',
-    message: 'Votre navigateur a bloqué la fenêtre de connexion Google.',
+    title: t('La fenêtre Google n’a pas pu s’ouvrir'),
+    message: t('Votre navigateur a bloqué la fenêtre de connexion Google.'),
     steps: [
-      'Autorisez les fenêtres pop-up pour ce site (icône dans la barre d’adresse).',
-      'Revenez à la connexion et cliquez de nouveau sur « Se connecter avec Google ».',
+      t('Autorisez les fenêtres pop-up pour ce site (icône dans la barre d’adresse).'),
+      t('Revenez à la connexion et cliquez de nouveau sur « Se connecter avec Google ».'),
     ],
     tone: 'warning', icon: 'window', contactAdmin: false,
   },
   GOOGLE_SCRIPT_UNAVAILABLE: {
-    title: 'Google est inaccessible pour le moment',
-    message: 'Le service de connexion Google n’a pas pu être chargé.',
+    title: t('Google est inaccessible pour le moment'),
+    message: t('Le service de connexion Google n’a pas pu être chargé.'),
     steps: [
-      'Vérifiez votre connexion Internet.',
-      'Désactivez temporairement un bloqueur de publicités ou de traqueurs.',
-      'Réessayez dans quelques instants.',
+      t('Vérifiez votre connexion Internet.'),
+      t('Désactivez temporairement un bloqueur de publicités ou de traqueurs.'),
+      t('Réessayez dans quelques instants.'),
     ],
     tone: 'warning', icon: 'wifi', contactAdmin: false,
   },
   GOOGLE_ACCESS_DENIED: {
-    title: 'Autorisation refusée',
-    message: 'Vous avez refusé l’accès à votre compte Google. L’application a besoin de votre nom et de votre adresse e-mail pour vous identifier.',
+    title: t('Autorisation refusée'),
+    message: t('Vous avez refusé l’accès à votre compte Google. L’application a besoin de votre nom et de votre adresse e-mail pour vous identifier.'),
     steps: [
-      'Revenez à la connexion et cliquez de nouveau sur le bouton Google.',
-      'Acceptez l’autorisation demandée par Google.',
+      t('Revenez à la connexion et cliquez de nouveau sur le bouton Google.'),
+      t('Acceptez l’autorisation demandée par Google.'),
     ],
     tone: 'info', icon: 'user', contactAdmin: false,
   },
   GOOGLE_CODE_INVALID: {
-    title: 'La connexion Google a expiré',
-    message: 'L’autorisation reçue de Google n’est plus valide : elle expire très rapidement.',
-    steps: ['Revenez à la connexion et cliquez de nouveau sur le bouton Google.', CONTACT_STEP],
+    title: t('La connexion Google a expiré'),
+    message: t('L’autorisation reçue de Google n’est plus valide : elle expire très rapidement.'),
+    steps: [t('Revenez à la connexion et cliquez de nouveau sur le bouton Google.'), CONTACT_STEP],
     tone: 'warning', icon: 'clock', contactAdmin: true,
   },
   GOOGLE_TOKEN_INVALID: {
-    title: 'Identité Google non reconnue',
-    message: 'Google n’a pas pu confirmer votre identité.',
-    steps: ['Revenez à la connexion et réessayez.', CONTACT_STEP],
+    title: t('Identité Google non reconnue'),
+    message: t('Google n’a pas pu confirmer votre identité.'),
+    steps: [t('Revenez à la connexion et réessayez.'), CONTACT_STEP],
     tone: 'danger', icon: 'lock', contactAdmin: true,
   },
   GOOGLE_EMAIL_NOT_VERIFIED: {
-    title: 'Adresse Google non vérifiée',
-    message: 'Google n’a pas confirmé que cette adresse e-mail vous appartient.',
-    steps: ['Utilisez le compte Google fourni par votre établissement.', CONTACT_STEP],
+    title: t('Adresse Google non vérifiée'),
+    message: t('Google n’a pas confirmé que cette adresse e-mail vous appartient.'),
+    steps: [t('Utilisez le compte Google fourni par votre établissement.'), CONTACT_STEP],
     tone: 'danger', icon: 'mail', contactAdmin: true,
   },
   GOOGLE_WORKSPACE_REQUIRED: {
-    title: 'Ce compte Google n’est pas celui de votre établissement',
-    message: 'La connexion exige le compte Google de votre établissement, pas un compte personnel (Gmail, par exemple).',
+    title: t('Ce compte Google n’est pas celui de votre établissement'),
+    message: t('La connexion exige le compte Google de votre établissement, pas un compte personnel (Gmail, par exemple).'),
     steps: [
-      'Revenez à la connexion et cliquez sur le bouton Google.',
-      'Dans la fenêtre Google, choisissez « Utiliser un autre compte ».',
-      'Saisissez l’adresse de votre établissement, au format prenom.nom@domaine.',
+      t('Revenez à la connexion et cliquez sur le bouton Google.'),
+      t('Dans la fenêtre Google, choisissez « Utiliser un autre compte ».'),
+      t('Saisissez l’adresse de votre établissement, au format prenom.nom@domaine.'),
     ],
     tone: 'warning', icon: 'mail', contactAdmin: true,
   },
   GOOGLE_ACCOUNT_CONFLICT: {
-    title: 'Adresse déjà associée à un autre compte Google',
-    message: 'Cette adresse est déjà liée à une autre identité Google.',
+    title: t('Adresse déjà associée à un autre compte Google'),
+    message: t('Cette adresse est déjà liée à une autre identité Google.'),
     steps: [
-      'Utilisez le compte Google avec lequel vous vous êtes connecté la première fois.',
-      'Sinon, demandez à l’administrateur de réinitialiser cette liaison.',
+      t('Utilisez le compte Google avec lequel vous vous êtes connecté la première fois.'),
+      t('Sinon, demandez à l’administrateur de réinitialiser cette liaison.'),
     ],
     tone: 'danger', icon: 'user', contactAdmin: true,
   },
   EMAIL_FORMAT_INVALID: {
-    title: 'Adresse e-mail non conforme',
-    message: 'Les adresses de l’établissement suivent le format prenom.nom@domaine : lettres sans accent et un seul point entre le prénom et le nom.',
+    title: t('Adresse e-mail non conforme'),
+    message: t('Les adresses de l’établissement suivent le format prenom.nom@domaine : lettres sans accent et un seul point entre le prénom et le nom.'),
     steps: [
-      'Vérifiez l’adresse utilisée, affichée ci-dessus.',
-      'Choisissez le bon compte Google, ou demandez à l’administrateur de corriger votre adresse.',
+      t('Vérifiez l’adresse utilisée, affichée ci-dessus.'),
+      t('Choisissez le bon compte Google, ou demandez à l’administrateur de corriger votre adresse.'),
     ],
     tone: 'warning', icon: 'mail', contactAdmin: true,
   },
   EMAIL_DOMAIN_UNKNOWN: {
-    title: 'Ce domaine n’est pas reconnu',
-    message: 'L’adresse utilisée n’appartient à aucun établissement enregistré.',
+    title: t('Ce domaine n’est pas reconnu'),
+    message: t('L’adresse utilisée n’appartient à aucun établissement enregistré.'),
     steps: [
-      'Utilisez l’adresse fournie par votre établissement.',
-      'Si elle est correcte, demandez à l’administrateur d’enregistrer votre établissement.',
+      t('Utilisez l’adresse fournie par votre établissement.'),
+      t('Si elle est correcte, demandez à l’administrateur d’enregistrer votre établissement.'),
     ],
     tone: 'warning', icon: 'mail', contactAdmin: true,
   },
   SCHOOL_INACTIVE: {
-    title: 'Établissement désactivé',
-    message: 'L’accès est actuellement suspendu pour votre établissement.',
-    steps: ['Contactez l’administrateur de la plateforme pour en connaître la raison.'],
+    title: t('Établissement désactivé'),
+    message: t('L’accès est actuellement suspendu pour votre établissement.'),
+    steps: [t('Contactez l’administrateur de la plateforme pour en connaître la raison.')],
     tone: 'danger', icon: 'lock', contactAdmin: true,
   },
   ACCOUNT_SUSPENDED: {
-    title: 'Compte suspendu',
-    message: 'Votre accès a été suspendu par un administrateur.',
-    steps: ['Contactez l’administrateur pour connaître la raison et demander la réactivation.'],
+    title: t('Compte suspendu'),
+    message: t('Votre accès a été suspendu par un administrateur.'),
+    steps: [t('Contactez l’administrateur pour connaître la raison et demander la réactivation.')],
     tone: 'danger', icon: 'lock', contactAdmin: true,
   },
   ADMIN_ONLY_PORTAL: {
-    title: 'Accès réservé aux administrateurs',
-    message: 'Ce portail sert à administrer la plateforme. Votre compte est bien reconnu, mais il n’a pas de rôle d’administrateur.',
+    title: t('Accès réservé aux administrateurs'),
+    message: t('Ce portail sert à administrer la plateforme. Votre compte est bien reconnu, mais il n’a pas de rôle d’administrateur.'),
     steps: [
-      'Pour discuter avec l’assistant et consulter vos documents, utilisez l’application mobile.',
-      'Si vous devez administrer votre établissement, demandez un rôle d’administrateur.',
+      t('Pour discuter avec l’assistant et consulter vos documents, utilisez l’application mobile.'),
+      t('Si vous devez administrer votre établissement, demandez un rôle d’administrateur.'),
     ],
     tone: 'info', icon: 'user', contactAdmin: true,
   },
   RATE_LIMITED: {
-    title: 'Trop de tentatives',
-    message: 'Pour votre sécurité, les connexions sont temporairement limitées.',
-    steps: ['Patientez une minute, puis réessayez.'],
+    title: t('Trop de tentatives'),
+    message: t('Pour votre sécurité, les connexions sont temporairement limitées.'),
+    steps: [t('Patientez une minute, puis réessayez.')],
     tone: 'warning', icon: 'clock', contactAdmin: false,
   },
   SERVER_UNREACHABLE: {
-    title: 'Serveur injoignable',
-    message: 'Impossible de joindre le serveur de l’application.',
-    steps: ['Vérifiez votre connexion Internet.', 'Réessayez dans quelques minutes.', CONTACT_STEP],
+    title: t('Serveur injoignable'),
+    message: t('Impossible de joindre le serveur de l’application.'),
+    steps: [t('Vérifiez votre connexion Internet.'), t('Réessayez dans quelques minutes.'), CONTACT_STEP],
     tone: 'warning', icon: 'wifi', contactAdmin: true,
   },
   SERVER_ERROR: {
-    title: 'Un problème est survenu de notre côté',
-    message: 'Le serveur a rencontré une erreur pendant votre connexion.',
-    steps: ['Réessayez dans quelques minutes.', CONTACT_STEP],
+    title: t('Un problème est survenu de notre côté'),
+    message: t('Le serveur a rencontré une erreur pendant votre connexion.'),
+    steps: [t('Réessayez dans quelques minutes.'), CONTACT_STEP],
     tone: 'danger', icon: 'alert', contactAdmin: true,
   },
   UNKNOWN: {
-    title: 'Connexion impossible',
-    message: 'Une erreur inattendue est survenue pendant la connexion avec Google.',
-    steps: ['Revenez à la connexion et réessayez.', CONTACT_STEP],
+    title: t('Connexion impossible'),
+    message: t('Une erreur inattendue est survenue pendant la connexion avec Google.'),
+    steps: [t('Revenez à la connexion et réessayez.'), CONTACT_STEP],
     tone: 'danger', icon: 'alert', contactAdmin: true,
   },
 };

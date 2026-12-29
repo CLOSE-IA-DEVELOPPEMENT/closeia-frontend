@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
+import { provideI18n } from '../../../i18n/provide-i18n';
 import { Auth } from '../../auth';
 import { ResetPassword } from './reset-password';
 
@@ -14,6 +15,7 @@ describe('ResetPassword', () => {
     await TestBed.configureTestingModule({
       imports: [ResetPassword],
       providers: [
+        provideI18n(),
         provideRouter([]),
         { provide: Auth, useValue: auth },
         { provide: ActivatedRoute, useValue: { snapshot: { fragment: 'token=one-time-token' } } },

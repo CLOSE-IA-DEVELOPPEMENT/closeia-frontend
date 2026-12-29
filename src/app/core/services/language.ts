@@ -1,5 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 
 export type LangCode = 'fr' | 'en';
 
@@ -18,23 +19,40 @@ export class Language {
     { code: 'en', label: 'English', short: 'EN' },
   ];
 
-  private readonly _current = signal<LangCode>(this.readSavedLanguage());
+  private readonly _current = signal<LangCode>('fr');
   readonly current = this._current.asReadonly();
-  readonly currentOption = computed(() => this.options.find((option) => option.code === this.current())!);
+  readonly currentOption = computed(() =>
+    this.options.find((option) => option.code === this.current())!,
+  );
   readonly other = computed(() => this.options.find((option) => option.code !== this.current())!);
 
-  constructor(private readonly transloco: TranslocoService) {
-    this.transloco.setActiveLang(this.current());
+  constructor(private readonly transloco: TranslocoService) {}
+
+  /** Réactive la langue enregistrée au démarrage. */
+  restore(): Promise<void> {
+    return this.activate(this.readSavedLanguage());
   }
 
-  set(code: LangCode): void {
-    this._current.set(code);
-    this.transloco.setActiveLang(code);
+  async set(code: LangCode): Promise<void> {
+    await this.activate(code);
+    if (this.current() !== code) return;
     try {
       localStorage.setItem(LANGUAGE_KEY, code);
     } catch {
       // The selected language remains active for the current session.
     }
+  }
+
+  /** Attend les traductions avant de changer, pour ne pas afficher un mélange de langues. */
+  private async activate(code: LangCode): Promise<void> {
+    try {
+      await firstValueFrom(this.transloco.load(code));
+    } catch {
+      return; // Fichier inaccessible : la langue actuelle reste affichée.
+    }
+    this.transloco.setActiveLang(code);
+    this._current.set(code);
+    document.documentElement.lang = code;
   }
 
   private readSavedLanguage(): LangCode {

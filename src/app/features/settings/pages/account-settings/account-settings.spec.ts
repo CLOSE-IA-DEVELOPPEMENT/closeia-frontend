@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { provideI18n } from '../../../../core/i18n/provide-i18n';
 import { AccountProfile } from '../../models/account.model';
 import { AccountService } from '../../services/account.service';
 import { AccountSettings } from './account-settings';
@@ -39,7 +40,7 @@ describe('AccountSettings', () => {
     accountService.getProfile.mockReturnValue(of(profile));
     await TestBed.configureTestingModule({
       imports: [AccountSettings],
-      providers: [provideRouter([]), { provide: AccountService, useValue: accountService }],
+      providers: [provideI18n(), provideRouter([]), { provide: AccountService, useValue: accountService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccountSettings);

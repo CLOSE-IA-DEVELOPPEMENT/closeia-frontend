@@ -2,11 +2,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { t } from '../../../i18n/t';
 import { Auth } from '../../auth';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe],
   templateUrl: './reset-password.html',
 })
 export class ResetPassword {
@@ -18,7 +20,7 @@ export class ResetPassword {
   readonly submitting = signal(false);
   readonly completed = signal(false);
   readonly error = signal<string | null>(
-    this.token ? null : 'Le lien de réinitialisation est incomplet ou invalide.',
+    this.token ? null : t('Le lien de réinitialisation est incomplet ou invalide.'),
   );
   readonly form = this.fb.nonNullable.group({
     newPassword: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(128)]],
@@ -29,7 +31,7 @@ export class ResetPassword {
     if (this.submitting() || this.completed()) return;
     this.error.set(null);
     if (!this.token) {
-      this.error.set('Le lien de réinitialisation est incomplet ou invalide.');
+      this.error.set(t('Le lien de réinitialisation est incomplet ou invalide.'));
       return;
     }
     if (this.form.invalid) {
@@ -39,7 +41,7 @@ export class ResetPassword {
 
     const { newPassword, confirmPassword } = this.form.getRawValue();
     if (newPassword !== confirmPassword) {
-      this.error.set('Les deux mots de passe ne correspondent pas.');
+      this.error.set(t('Les deux mots de passe ne correspondent pas.'));
       return;
     }
 
@@ -54,7 +56,7 @@ export class ResetPassword {
         this.error.set(
           error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
             ? error.error.message
-            : 'Impossible de réinitialiser le mot de passe. Demandez un nouveau courriel à votre administrateur.',
+            : t('Impossible de réinitialiser le mot de passe. Demandez un nouveau courriel à votre administrateur.'),
         );
       },
     });

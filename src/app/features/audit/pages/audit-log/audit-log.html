@@ -1,67 +1,70 @@
 <section class="audit-page">
   <header class="audit-header">
     <div>
-      <p class="audit-eyebrow">PILOTAGE · TRAÇABILITÉ</p>
-      <h1>Journal d’audit</h1>
+      <p class="audit-eyebrow">{{ 'PILOTAGE · TRAÇABILITÉ' | transloco }}</p>
+      <h1>{{ 'Journal d’audit' | transloco }}</h1>
       <p class="audit-subtitle">
-        Retrouvez qui a fait quoi, quand, et si l’action a abouti. Ce journal est en lecture seule.
+        {{
+          'Retrouvez qui a fait quoi, quand, et si l’action a abouti. Ce journal est en lecture seule.'
+            | transloco
+        }}
       </p>
     </div>
     <div class="audit-total" aria-live="polite">
       <strong>{{ meta().total }}</strong>
-      <span>{{ meta().total > 1 ? 'événements' : 'événement' }}</span>
+      <span>{{ (meta().total > 1 ? 'événements' : 'événement') | transloco }}</span>
     </div>
   </header>
 
-  <section class="filters-panel" aria-label="Filtres du journal d’audit">
+  <section class="filters-panel" [attr.aria-label]="'Filtres du journal d’audit' | transloco">
     <input
       class="control search-control"
       type="search"
       maxlength="200"
-      aria-label="Rechercher"
-      placeholder="Nom, e-mail, ressource, adresse IP…"
+      [attr.aria-label]="'Rechercher' | transloco"
+      [placeholder]="'Nom, e-mail, ressource, adresse IP…' | transloco"
       [ngModel]="search()"
       (ngModelChange)="onSearch($event)"
     />
     <select
       class="control action-control"
-      aria-label="Action"
+      [attr.aria-label]="'Action' | transloco"
       [ngModel]="action()"
       (ngModelChange)="onActionChange($event)"
     >
-      <option value="">Toutes les actions</option>
+      <option value="">{{ 'Toutes les actions' | transloco }}</option>
       @for (group of actionGroups; track group.name) {
-        <optgroup [label]="group.name">
+        <optgroup [label]="group.name | transloco">
           @for (item of group.actions; track item.code) {
-            <option [value]="item.code">{{ item.label }}</option>
+            <option [value]="item.code">{{ item.label | transloco }}</option>
           }
         </optgroup>
       }
     </select>
     <select
       class="control"
-      aria-label="Résultat"
+      [attr.aria-label]="'Résultat' | transloco"
       [ngModel]="outcome()"
       (ngModelChange)="onOutcomeChange($event)"
     >
-      <option value="">Tous les résultats</option>
-      <option value="SUCCESS">Réussies</option>
-      <option value="FAILURE">Échouées</option>
+      <option value="">{{ 'Tous les résultats' | transloco }}</option>
+      <option value="SUCCESS">{{ 'Réussies' | transloco }}</option>
+      <option value="FAILURE">{{ 'Échouées' | transloco }}</option>
     </select>
     <select
       class="control"
-      aria-label="Période"
+      [attr.aria-label]="'Période' | transloco"
       [ngModel]="period()"
       (ngModelChange)="onPeriodChange($event)"
     >
-      <option value="WEEK">7 derniers jours</option>
-      <option value="MONTH">Ce mois-ci</option>
-      <option value="CUSTOM">Période personnalisée</option>
-      <option value="ALL">Toutes les dates</option>
+      <option value="WEEK">{{ '7 derniers jours' | transloco }}</option>
+      <option value="MONTH">{{ 'Ce mois-ci' | transloco }}</option>
+      <option value="CUSTOM">{{ 'Période personnalisée' | transloco }}</option>
+      <option value="ALL">{{ 'Toutes les dates' | transloco }}</option>
     </select>
     @if (period() === 'CUSTOM') {
       <label class="date-control">
-        Du
+        {{ 'Du' | transloco }}
         <input
           class="control"
           type="date"
@@ -70,7 +73,7 @@
         />
       </label>
       <label class="date-control">
-        Au
+        {{ 'Au' | transloco }}
         <input
           class="control"
           type="date"
@@ -82,37 +85,43 @@
     @if (canFilterSchool()) {
       <select
         class="control"
-        aria-label="Établissement"
+        [attr.aria-label]="'Établissement' | transloco"
         [ngModel]="schoolFilter()"
         (ngModelChange)="onSchoolChange($event)"
       >
-        <option value="">Tous les établissements</option>
+        <option value="">{{ 'Tous les établissements' | transloco }}</option>
         @for (school of schools(); track school.id) {
           <option [value]="school.id">{{ school.nom }}</option>
         }
       </select>
     }
-    <button class="button" type="button" (click)="resetFilters()">Réinitialiser</button>
+    <button class="button" type="button" (click)="resetFilters()">
+      {{ 'Réinitialiser' | transloco }}
+    </button>
   </section>
   @if (invalidRange()) {
-    <p class="filter-notice" role="alert">La date de début doit précéder la date de fin.</p>
+    <p class="filter-notice" role="alert">
+      {{ 'La date de début doit précéder la date de fin.' | transloco }}
+    </p>
   }
   @if (schoolsError()) {
-    <p class="filter-notice" role="status">{{ schoolsError() }}</p>
+    <p class="filter-notice" role="status">{{ schoolsError()! | transloco }}</p>
   }
 
   @if (loadError()) {
     <div class="state-card" role="alert">
-      <strong>Chargement impossible</strong>
-      <p>{{ loadError() }}</p>
-      <button type="button" class="button" (click)="load()">Réessayer</button>
+      <strong>{{ 'Chargement impossible' | transloco }}</strong>
+      <p>{{ loadError()! | transloco }}</p>
+      <button type="button" class="button" (click)="load()">{{ 'Réessayer' | transloco }}</button>
     </div>
   } @else if (loading() && items().length === 0) {
-    <div class="state-card" role="status"><p>Chargement du journal…</p></div>
+    <div class="state-card" role="status">
+      <p>{{ 'Chargement du journal…' | transloco }}</p>
+    </div>
   } @else if (items().length === 0) {
     <div class="state-card">
-      <strong>Aucun événement pour ces filtres</strong>
-      <p>Essayez une autre période ou modifiez votre recherche.</p>
+      <strong>{{ 'Aucun événement pour ces filtres' | transloco }}</strong>
+      <p>{{ 'Essayez une autre période ou modifiez votre recherche.' | transloco }}</p>
     </div>
   } @else {
     <ul class="audit-list" [attr.aria-busy]="loading()">
@@ -129,48 +138,52 @@
               {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' }}
             </time>
             <span class="cell">
-              <strong>{{ actionLabel(entry.action) }}</strong>
+              <strong>{{ actionLabel(entry.action) | transloco }}</strong>
               @if (entry.resourceLabel) {
                 <small>{{ entry.resourceLabel }}</small>
               }
             </span>
             <span class="cell">
-              <span>{{ actorName(entry) }}</span>
+              <span>{{ actorName(entry) | transloco }}</span>
               @if (entry.actor?.fullName && entry.actor?.email) {
                 <small>{{ entry.actor?.email }}</small>
               }
             </span>
             <span class="outcome" [class.outcome-failure]="entry.outcome === 'FAILURE'">
-              {{ entry.outcome === 'SUCCESS' ? 'Réussie' : 'Échouée' }}
+              {{ (entry.outcome === 'SUCCESS' ? 'Réussie' : 'Échouée') | transloco }}
             </span>
           </button>
           @if (expandedId() === entry.id) {
             <dl class="audit-detail" [id]="'audit-detail-' + entry.id">
               <div>
-                <dt>Établissement</dt>
+                <dt>{{ 'Établissement' | transloco }}</dt>
                 <dd>
-                  {{ entry.school ? entry.school.name || 'Établissement supprimé' : 'Aucun' }}
+                  {{
+                    entry.school
+                      ? entry.school.name || ('Établissement supprimé' | transloco)
+                      : ('Aucun' | transloco)
+                  }}
                 </dd>
               </div>
               <div>
-                <dt>Identifiant de la ressource</dt>
-                <dd>{{ entry.resourceId || 'Non renseigné' }}</dd>
+                <dt>{{ 'Identifiant de la ressource' | transloco }}</dt>
+                <dd>{{ entry.resourceId || ('Non renseigné' | transloco) }}</dd>
               </div>
               <div>
-                <dt>Champs envoyés</dt>
-                <dd>{{ entry.fields.length ? entry.fields.join(', ') : 'Aucun' }}</dd>
+                <dt>{{ 'Champs envoyés' | transloco }}</dt>
+                <dd>{{ entry.fields.length ? entry.fields.join(', ') : ('Aucun' | transloco) }}</dd>
               </div>
               <div>
-                <dt>Code HTTP</dt>
+                <dt>{{ 'Code HTTP' | transloco }}</dt>
                 <dd>{{ entry.statusCode }}</dd>
               </div>
               <div>
-                <dt>Adresse IP</dt>
-                <dd>{{ entry.ip || 'Non renseignée' }}</dd>
+                <dt>{{ 'Adresse IP' | transloco }}</dt>
+                <dd>{{ entry.ip || ('Non renseignée' | transloco) }}</dd>
               </div>
               <div>
-                <dt>Navigateur ou appareil</dt>
-                <dd>{{ entry.userAgent || 'Non renseigné' }}</dd>
+                <dt>{{ 'Navigateur ou appareil' | transloco }}</dt>
+                <dd>{{ entry.userAgent || ('Non renseigné' | transloco) }}</dd>
               </div>
             </dl>
           }
@@ -178,8 +191,10 @@
       }
     </ul>
 
-    <nav class="pagination" aria-label="Pagination du journal d’audit">
-      <span>Page {{ meta().page }} sur {{ meta().totalPages }}</span>
+    <nav class="pagination" [attr.aria-label]="'Pagination du journal d’audit' | transloco">
+      <span>{{
+        'Page {page} sur {total}' | transloco: { page: meta().page, total: meta().totalPages }
+      }}</span>
       <div>
         <button
           type="button"
@@ -187,7 +202,7 @@
           [disabled]="meta().page <= 1 || loading()"
           (click)="goTo(meta().page - 1)"
         >
-          Précédent
+          {{ 'Précédent' | transloco }}
         </button>
         <button
           type="button"
@@ -195,7 +210,7 @@
           [disabled]="meta().page >= meta().totalPages || loading()"
           (click)="goTo(meta().page + 1)"
         >
-          Suivant
+          {{ 'Suivant' | transloco }}
         </button>
       </div>
     </nav>

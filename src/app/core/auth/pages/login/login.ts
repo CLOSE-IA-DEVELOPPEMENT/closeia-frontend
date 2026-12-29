@@ -1,6 +1,9 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { t } from '../../../i18n/t';
+import { Language } from '../../../services/language';
 import { Auth } from '../../auth';
 import { GoogleOauth } from '../../google-oauth';
 import { extractErrorEmail, resolveGoogleErrorCode } from '../../google-error-messages';
@@ -12,7 +15,7 @@ type ApiError = { status?: number; error?: { message?: string | string[] } };
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslocoPipe],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -22,6 +25,7 @@ export class Login {
   private router = inject(Router);
   private fb = inject(FormBuilder);
 
+  readonly language = inject(Language);
   readonly supportEmail = environment.supportEmail;
 
   
@@ -108,7 +112,7 @@ export class Login {
   onForgotPassword() {
     this.resetMessages();
     this.info.set(
-      `La réinitialisation du mot de passe est effectuée par un administrateur. Écrivez à ${this.supportEmail}.`,
+      t('La réinitialisation du mot de passe est effectuée par un administrateur. Écrivez à {email}.'),
     );
   }
 
@@ -138,10 +142,10 @@ export class Login {
     const raw = e.error?.message;
     const serverMessage = Array.isArray(raw) ? raw[0] : raw;
     this.error.set(
-      e.status === 401 ? serverMessage ?? 'Identifiants invalides.'
+      e.status === 401 ? serverMessage ?? t('Identifiants invalides.')
       : (e.status === 403 || e.status === 429) && serverMessage ? serverMessage
-      : e.status === 0 ? 'Serveur injoignable. Vérifiez votre connexion.'
-      : 'Erreur de connexion. Réessayez plus tard.',
+      : e.status === 0 ? t('Serveur injoignable. Vérifiez votre connexion.')
+      : t('Erreur de connexion. Réessayez plus tard.'),
     );
   }
 }

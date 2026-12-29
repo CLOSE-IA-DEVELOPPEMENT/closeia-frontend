@@ -37,13 +37,13 @@ import { ShellState } from '../../shell-state';
         <div
           class="pop-in fixed inset-x-3 top-[4.5rem] z-50 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_16px_40px_-12px_rgba(2,6,23,0.28)] sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[390px]"
           role="dialog"
-          [attr.aria-label]="'shell.notifications.title' | transloco"
+          [attr.aria-label]="'Notifications' | transloco"
         >
           <!-- En-tête -->
           <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <div class="flex items-center gap-2">
               <h2 class="text-[15px] font-semibold text-ink">
-                {{ 'shell.notifications.title' | transloco }}
+                {{ 'Notifications' | transloco }}
               </h2>
               @if (notifications.unreadCount() > 0) {
                 <span
@@ -59,7 +59,7 @@ import { ShellState } from '../../shell-state';
               [disabled]="notifications.unreadCount() === 0"
               (click)="notifications.markAllRead()"
             >
-              {{ 'shell.notifications.markAll' | transloco }}
+              {{ 'Tout marquer comme lu' | transloco }}
             </button>
           </div>
 
@@ -127,7 +127,7 @@ import { ShellState } from '../../shell-state';
                 class="w-full rounded-lg px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-raised hover:text-ink"
                 (click)="notifications.clear()"
               >
-                {{ 'shell.notifications.clear' | transloco }}
+                {{ 'Effacer les notifications' | transloco }}
               </button>
             </div>
           } @else if (!notifications.error()) {
@@ -136,10 +136,10 @@ import { ShellState } from '../../shell-state';
                 <app-icon name="bellOff" [size]="22" />
               </span>
               <p class="text-[14px] font-semibold text-ink">
-                {{ 'shell.notifications.empty' | transloco }}
+                {{ 'Aucune notification' | transloco }}
               </p>
               <p class="mt-1 text-[13px] text-muted">
-                {{ 'shell.notifications.emptyHint' | transloco }}
+                {{ 'Les nouvelles notifications apparaîtront ici.' | transloco }}
               </p>
             </div>
           }

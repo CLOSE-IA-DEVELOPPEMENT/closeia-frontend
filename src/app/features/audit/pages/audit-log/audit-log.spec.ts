@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
+import { provideI18n } from '../../../../core/i18n/provide-i18n';
+import { Language } from '../../../../core/services/language';
 import { Auth } from '../../../../core/auth/auth';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
 import { AuditLogEntry, AuditLogPage, AuditLogQuery } from '../../models/audit-log.model';
@@ -40,6 +42,7 @@ describe('AuditLog', () => {
     await TestBed.configureTestingModule({
       imports: [AuditLog],
       providers: [
+        provideI18n(),
         { provide: AuditLogService, useValue: { list } },
         { provide: EtablissementsService, useValue: { list: listSchools } },
         { provide: Auth, useValue: { user: () => ({ roles: [role] }) } },
@@ -60,7 +63,18 @@ describe('AuditLog', () => {
     expect(text()).toContain('Modification d’un utilisateur');
     expect(text()).toContain('Awa Diallo');
     expect(text()).toContain('Échouée');
+    expect(text()).toContain('Page 1 sur 1');
     expect(lastQuery().from).toBeTruthy();
+  });
+
+  it('translates the page but not the data', async () => {
+    await render();
+    await TestBed.inject(Language).set('en');
+    await fixture.whenStable();
+    expect(text()).toContain('User updated');
+    expect(text()).toContain('Failed');
+    expect(text()).toContain('Page 1 of 1');
+    expect(text()).toContain('Awa Diallo');
   });
 
   it('reveals the details of an event', async () => {
