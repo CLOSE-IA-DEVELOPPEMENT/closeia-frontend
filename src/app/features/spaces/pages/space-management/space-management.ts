@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import {
   DocumentGroup,
@@ -10,6 +12,7 @@ import {
   GroupMemberImportResult,
   SchoolOption,
   SourceMetadata,
+  SourceStatus,
   SpacePrivacy,
 } from '../../models/spaces.model';
 import { SpacesService } from '../../services/spaces.service';
@@ -18,11 +21,12 @@ type ManagementTab = 'spaces' | 'groups';
 
 @Component({
   selector: 'app-space-management',
-  imports: [CommonModule, FormsModule],
+  imports: [TranslocoPipe, CommonModule, FormsModule],
   templateUrl: './space-management.html',
   styleUrl: './space-management.css',
 })
 export class SpaceManagement implements OnInit {
+  private readonly transloco = inject(TranslocoService);
   private readonly service = inject(SpacesService);
   protected readonly auth = inject(Auth);
 
@@ -47,6 +51,11 @@ export class SpaceManagement implements OnInit {
   protected readonly sourceGroupIds = signal<string[]>([]);
   protected readonly expandedHistoryId = signal<string | null>(null);
   protected readonly sourceHistories = signal<Record<string, DocumentSource[]>>({});
+  protected readonly spaceSearch = signal('');
+  protected readonly spacePrivacyFilter = signal<SpacePrivacy | 'ALL'>('ALL');
+  protected readonly groupSearch = signal('');
+  protected readonly sourceSearch = signal('');
+  protected readonly sourceStatusFilter = signal<SourceStatus | 'ALL'>('ALL');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly notice = signal('');
@@ -55,6 +64,58 @@ export class SpaceManagement implements OnInit {
   );
   protected readonly selectedGroup = computed(
     () => this.groups().find((group) => group.id === this.selectedGroupId()) ?? null,
+  );
+  protected readonly filteredSpaces = computed(() => {
+    const term = this.spaceSearch().trim().toLocaleLowerCase('fr');
+    const privacy = this.spacePrivacyFilter();
+    return this.spaces().filter((space) => {
+      const matchesTerm =
+        !term ||
+        `${space.name} ${space.description ?? ''} ${space.school?.name ?? ''}`
+          .toLocaleLowerCase('fr')
+          .includes(term);
+      return matchesTerm && (privacy === 'ALL' || space.privacy === privacy);
+    });
+  });
+  protected readonly filteredGroups = computed(() => {
+    const term = this.groupSearch().trim().toLocaleLowerCase('fr');
+    return this.groups().filter((group) =>
+      !term || `${group.name} ${group.description ?? ''}`.toLocaleLowerCase('fr').includes(term),
+    );
+  });
+  protected readonly filteredSources = computed(() => {
+    const term = this.sourceSearch().trim().toLocaleLowerCase('fr');
+    const status = this.sourceStatusFilter();
+    return this.sources().filter((source) => {
+      const matchesTerm =
+        !term ||
+        `${source.title} ${source.originalName} ${source.author ?? ''} ${source.tags.join(' ')}`
+          .toLocaleLowerCase('fr')
+          .includes(term);
+      return matchesTerm && (status === 'ALL' || source.status === status);
+    });
+  });
+  protected readonly sourceStatusCounts = computed(() => {
+    const counts: Record<SourceStatus, number> = {
+      PENDING: 0,
+      PROCESSING: 0,
+      AVAILABLE: 0,
+      ERROR: 0,
+    };
+    for (const source of this.sources()) counts[source.status] += 1;
+    return counts;
+  });
+  protected readonly groupMemberTotal = computed(() =>
+    this.groups().reduce((total, group) => total + group.memberCount, 0),
+  );
+  protected readonly sourceTotals = computed(() =>
+    this.spaces().reduce(
+      (totals, space) => ({
+        documents: totals.documents + (space.documentCount ?? 0),
+        processing: totals.processing + (space.processingCount ?? 0),
+      }),
+      { documents: 0, processing: 0 },
+    ),
   );
 
   protected newSpace = {
@@ -143,7 +204,7 @@ export class SpaceManagement implements OnInit {
     if (file && (!file.name.toLocaleLowerCase('en').endsWith('.xlsx') || file.size > 5 * 1024 * 1024)) {
       this.memberImportFile.set(null);
       input.value = '';
-      this.error.set('Choisissez un fichier .xlsx de 5 Mo maximum.');
+      this.error.set(t('Choisissez un fichier .xlsx de 5 Mo maximum.'));
       return;
     }
     this.memberImportFile.set(file);
@@ -171,7 +232,7 @@ export class SpaceManagement implements OnInit {
     const group = this.selectedGroup();
     const file = this.memberImportFile();
     if (!group || !file) {
-      this.error.set('Sélectionnez le fichier Excel à importer.');
+      this.error.set(t('Sélectionnez le fichier Excel à importer.'));
       return;
     }
     this.clearMessages();
@@ -180,7 +241,7 @@ export class SpaceManagement implements OnInit {
       next: (result) => {
         this.memberImportResult.set(result);
         this.memberImportFile.set(null);
-        this.notice.set(`${result.addedCount} membre${result.addedCount === 1 ? '' : 's'} ajouté${result.addedCount === 1 ? '' : 's'}.`);
+        this.notice.set(this.transloco.translate('{n} membre(s) ajouté(s).', { n: result.addedCount }));
         this.busy.set(false);
         this.loadMembers(group.id);
         this.loadCandidates(group.id);
@@ -229,7 +290,7 @@ export class SpaceManagement implements OnInit {
       next: (space) => {
         this.newSpace = { name: '', description: '', language: 'fr', privacy: 'PRIVATE', schoolId: '' };
         this.creatingSpace.set(false);
-        this.notice.set('Espace créé.');
+        this.notice.set(t('Espace créé.'));
         this.busy.set(false);
         this.loadSpaces(space.id);
       },
@@ -249,7 +310,7 @@ export class SpaceManagement implements OnInit {
       privacy: space.privacy,
     }).subscribe({
       next: () => {
-        this.notice.set('Paramètres de l’espace enregistrés.');
+        this.notice.set(t('Paramètres de l’espace enregistrés.'));
         this.busy.set(false);
         this.loadSpaces(space.id);
       },
@@ -258,12 +319,12 @@ export class SpaceManagement implements OnInit {
   }
 
   protected deleteSpace(space: DocumentSpace): void {
-    if (!window.confirm(`Supprimer l’espace « ${space.name} » et le retirer des nouvelles recherches ?`)) return;
+    if (!window.confirm(this.transloco.translate('Supprimer l’espace « {name} » et le retirer des nouvelles recherches ?', { name: space.name }))) return;
     this.clearMessages();
     this.busy.set(true);
     this.service.deleteSpace(space.id).subscribe({
       next: () => {
-        this.notice.set('Espace supprimé logiquement.');
+        this.notice.set(t('Espace supprimé logiquement.'));
         this.selectedSpaceId.set(null);
         this.sources.set([]);
         this.uploadOpen.set(false);
@@ -280,7 +341,7 @@ export class SpaceManagement implements OnInit {
     const file = input.files?.[0] ?? null;
     this.selectedFile = file;
     if (file && file.size > 25 * 1024 * 1024) {
-      this.error.set('Le fichier dépasse la limite de 25 Mo.');
+      this.error.set(t('Le fichier dépasse la limite de 25 Mo.'));
       this.selectedFile = null;
     }
   }
@@ -298,14 +359,20 @@ export class SpaceManagement implements OnInit {
     const space = this.selectedSpace();
     const file = this.selectedFile;
     if (!space || !file) {
-      this.error.set('Choisissez un fichier à importer.');
+      this.error.set(t('Choisissez un fichier à importer.'));
       return;
     }
     this.clearMessages();
     this.busy.set(true);
     this.service.uploadSource(space.id, file, this.sourceMetadata()).subscribe({
-      next: () => {
-        this.notice.set('Source importée. Son traitement documentaire reste en attente.');
+      next: (source) => {
+        this.notice.set(
+          source.status === 'AVAILABLE'
+            ? t('Source importée et indexée. Elle est maintenant disponible dans les recherches.')
+            : source.status === 'ERROR'
+              ? t('Source importée, mais son indexation a échoué. Vérifiez le statut et les journaux du service.')
+              : t('Source importée. Son traitement documentaire est en cours.'),
+        );
         this.upload = { title: '', author: '', documentDate: '', tags: '' };
         this.selectedFile = null;
         this.sourceGroupIds.set([]);
@@ -335,7 +402,7 @@ export class SpaceManagement implements OnInit {
     this.busy.set(true);
     this.service.updateSource(space.id, source.id, this.sourceMetadata(this.sourceEdit)).subscribe({
       next: () => {
-        this.notice.set('Métadonnées de la source mises à jour.');
+        this.notice.set(t('Métadonnées de la source mises à jour.'));
         this.editingSourceId = null;
         this.busy.set(false);
         this.loadSources(space.id);
@@ -351,7 +418,7 @@ export class SpaceManagement implements OnInit {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    if (!window.confirm(`Importer une nouvelle version de « ${source.title} » ?`)) return;
+    if (!window.confirm(this.transloco.translate('Importer une nouvelle version de « {name} » ?', { name: source.title }))) return;
     this.clearMessages();
     this.busy.set(true);
     this.service.replaceSource(space.id, source.id, file, {
@@ -362,7 +429,7 @@ export class SpaceManagement implements OnInit {
       groupIds: source.groups.map((group) => group.id),
     }).subscribe({
       next: (updated) => {
-        this.notice.set(`Version ${updated.version} importée. La version précédente est conservée.`);
+        this.notice.set(this.transloco.translate('Version {n} importée. La version précédente est conservée.', { n: updated.version }));
         this.busy.set(false);
         this.loadSources(space.id);
       },
@@ -372,12 +439,12 @@ export class SpaceManagement implements OnInit {
 
   protected deleteSource(source: DocumentSource): void {
     const space = this.selectedSpace();
-    if (!space || !window.confirm(`Supprimer la source « ${source.title} » ?`)) return;
+    if (!space || !window.confirm(this.transloco.translate('Supprimer la source « {name} » ?', { name: source.title }))) return;
     this.clearMessages();
     this.busy.set(true);
     this.service.deleteSource(space.id, source.id).subscribe({
       next: () => {
-        this.notice.set('Source supprimée logiquement.');
+        this.notice.set(t('Source supprimée logiquement.'));
         this.busy.set(false);
         this.loadSources(space.id);
       },
@@ -412,7 +479,7 @@ export class SpaceManagement implements OnInit {
     if (!space) return;
     const openedWindow = window.open('about:blank', '_blank');
     if (!openedWindow) {
-      this.error.set('Le navigateur a bloqué l’ouverture du document. Autorisez les fenêtres contextuelles puis réessayez.');
+      this.error.set(t('Le navigateur a bloqué l’ouverture du document. Autorisez les fenêtres contextuelles puis réessayez.'));
       return;
     }
     openedWindow.opener = null;
@@ -436,7 +503,7 @@ export class SpaceManagement implements OnInit {
       schoolId: this.newGroup.schoolId || undefined,
     }).subscribe({
       next: (group) => {
-        this.notice.set('Groupe créé.');
+        this.notice.set(t('Groupe créé.'));
         this.newGroup = { name: '', description: '', schoolId: '' };
         this.creatingGroup.set(false);
         this.busy.set(false);
@@ -456,7 +523,7 @@ export class SpaceManagement implements OnInit {
       description: this.groupEdit.description.trim(),
     }).subscribe({
       next: () => {
-        this.notice.set('Groupe mis à jour.');
+        this.notice.set(t('Groupe mis à jour.'));
         this.busy.set(false);
         this.loadGroups(group.id);
       },
@@ -465,12 +532,12 @@ export class SpaceManagement implements OnInit {
   }
 
   protected deleteGroup(group: DocumentGroup): void {
-    if (!window.confirm(`Désactiver le groupe « ${group.name} » ?`)) return;
+    if (!window.confirm(this.transloco.translate('Désactiver le groupe « {name} » ?', { name: group.name }))) return;
     this.clearMessages();
     this.busy.set(true);
     this.service.deactivateGroup(group.id).subscribe({
       next: () => {
-        this.notice.set('Groupe désactivé.');
+        this.notice.set(t('Groupe désactivé.'));
         this.selectedGroupId.set(null);
         this.members.set([]);
         this.candidates.set([]);
@@ -490,7 +557,7 @@ export class SpaceManagement implements OnInit {
       next: (members) => {
         this.members.set(members);
         this.candidateUserId = '';
-        this.notice.set('Membre ajouté au groupe.');
+        this.notice.set(t('Membre ajouté au groupe.'));
         this.busy.set(false);
         this.loadCandidates(group.id);
         this.loadGroups(group.id);
@@ -506,7 +573,7 @@ export class SpaceManagement implements OnInit {
     this.busy.set(true);
     this.service.removeMember(group.id, member.id).subscribe({
       next: () => {
-        this.notice.set('Membre retiré du groupe.');
+        this.notice.set(t('Membre retiré du groupe.'));
         this.busy.set(false);
         this.loadMembers(group.id);
         this.loadCandidates(group.id);
@@ -518,10 +585,10 @@ export class SpaceManagement implements OnInit {
 
   protected statusLabel(status: string): string {
     return ({
-      PENDING: 'En attente',
-      PROCESSING: 'En traitement',
-      AVAILABLE: 'Disponible',
-      ERROR: 'Erreur',
+      PENDING: t('En attente'),
+      PROCESSING: t('En traitement'),
+      AVAILABLE: t('Disponible'),
+      ERROR: t('Erreur'),
     } as Record<string, string>)[status] ?? status;
   }
 
@@ -529,8 +596,8 @@ export class SpaceManagement implements OnInit {
     const bytes = Number(raw);
     if (!Number.isFinite(bytes)) return '—';
     return bytes < 1024 * 1024
-      ? `${Math.max(1, Math.round(bytes / 1024))} Ko`
-      : `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+      ? `${Math.max(1, Math.round(bytes / 1024))} ${this.transloco.translate('Ko')}`
+      : `${(bytes / (1024 * 1024)).toFixed(1)} ${this.transloco.translate('Mo')}`;
   }
 
   private sourceMetadata(edit = this.upload): SourceMetadata {
@@ -631,6 +698,6 @@ export class SpaceManagement implements OnInit {
     this.busy.set(false);
     const response = error as { error?: { message?: string | string[] }; message?: string };
     const message = response?.error?.message ?? response?.message;
-    this.error.set(Array.isArray(message) ? message.join(' ') : message ?? 'Une erreur est survenue. Réessayez.');
+    this.error.set(Array.isArray(message) ? message.join(' ') : message ?? t('Une erreur est survenue. Réessayez.'));
   }
 }

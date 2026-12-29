@@ -1,4 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { t } from '../i18n/t';
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Auth } from '../auth/auth';
@@ -134,8 +135,8 @@ export class Notifications {
 
   private messageFrom(error: unknown): string {
     if (error instanceof HttpErrorResponse && error.status === 0) {
-      return 'Le service de notifications est momentanément inaccessible.';
+      return t('Le service de notifications est momentanément inaccessible.');
     }
-    return 'Impossible de mettre à jour les notifications. Réessayez.';
+    return t('Impossible de mettre à jour les notifications. Réessayez.');
   }
 }

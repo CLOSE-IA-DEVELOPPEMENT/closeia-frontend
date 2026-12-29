@@ -36,7 +36,7 @@ const normalize = (s: string) =>
           class="pop-in w-full max-w-[580px] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_64px_-12px_rgba(2,6,23,0.4)]"
           role="dialog"
           aria-modal="true"
-          [attr.aria-label]="'shell.search.title' | transloco"
+          [attr.aria-label]="'Recherche et commandes' | transloco"
           (mousedown)="$event.stopPropagation()"
         >
           <!-- Champ -->
@@ -52,7 +52,7 @@ const normalize = (s: string) =>
               autocomplete="off"
               spellcheck="false"
               class="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
-              [placeholder]="'shell.search.placeholder' | transloco"
+              [placeholder]="'Rechercher une page ou une action…' | transloco"
               [value]="query()"
               [attr.aria-activedescendant]="activeId()"
               (input)="onInput($event)"
@@ -65,7 +65,7 @@ const normalize = (s: string) =>
             @for (item of results(); track item.id; let i = $index) {
               @if (i === 0 || results()[i - 1].group !== item.group) {
                 <li role="presentation" class="px-3 pt-3 pb-1.5 text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
-                  {{ 'shell.search.groups.' + item.group | transloco }}
+                  {{ (item.group === 'pages' ? 'PAGES' : 'ACTIONS') | transloco }}
                 </li>
               }
               <li
@@ -85,7 +85,7 @@ const normalize = (s: string) =>
               </li>
             } @empty {
               <li class="px-3 py-10 text-center text-[14px] text-muted">
-                {{ 'shell.search.empty' | transloco: { query: query() } }}
+                {{ 'Aucun résultat pour « {query} »' | transloco: { query: query() } }}
               </li>
             }
           </ul>
@@ -95,15 +95,15 @@ const normalize = (s: string) =>
             <span class="flex items-center gap-1.5">
               <kbd class="rounded border border-line bg-surface px-1.5 font-sans">↑</kbd>
               <kbd class="rounded border border-line bg-surface px-1.5 font-sans">↓</kbd>
-              {{ 'shell.search.hintNavigate' | transloco }}
+              {{ 'naviguer' | transloco }}
             </span>
             <span class="flex items-center gap-1.5">
               <kbd class="rounded border border-line bg-surface px-1.5 font-sans">↵</kbd>
-              {{ 'shell.search.hintOpen' | transloco }}
+              {{ 'ouvrir' | transloco }}
             </span>
             <span class="flex items-center gap-1.5">
               <kbd class="rounded border border-line bg-surface px-1.5 font-sans">Esc</kbd>
-              {{ 'shell.search.hintClose' | transloco }}
+              {{ 'fermer' | transloco }}
             </span>
           </div>
         </div>
@@ -145,7 +145,7 @@ export class CommandPalette {
       {
         id: 'action:theme',
         group: 'actions',
-        label: dark ? t('shell.theme.toLight') : t('shell.theme.toDark'),
+        label: dark ? t('Passer au thème clair') : t('Passer au thème sombre'),
         icon: dark ? 'sun' : 'moon',
         keywords: 'theme thème dark light sombre clair mode',
         run: () => this.theme.toggle(),
@@ -153,15 +153,15 @@ export class CommandPalette {
       {
         id: 'action:language',
         group: 'actions',  
-        label: t('shell.language.switchTo', { language: this.lang.other().label }),
+        label: t('Passer en {language}', { language: this.lang.other().label }),
         icon: 'globe',
         keywords: 'langue language english français francais',
-        run: () => this.lang.set(this.lang.other().code),
+        run: () => void this.lang.set(this.lang.other().code),
       },
       {
         id: 'action:signout',
         group: 'actions',
-        label: t('shell.user.signOut'),
+        label: t('Se déconnecter'),
         icon: 'logOut',
         keywords: 'deconnexion déconnexion sign out logout quitter',
         run: () => this.auth.logout(),

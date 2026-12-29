@@ -21,7 +21,7 @@ import { UserMenu } from './user-menu/user-menu';
         (click)="state.toggleSidebar()"
         aria-controls="sidebar"
         [attr.aria-expanded]="state.drawerOpen()"
-        [attr.aria-label]="'shell.menu.toggle' | transloco"
+        [attr.aria-label]="'Ouvrir ou réduire le menu' | transloco"
       >
         <app-icon name="menu" />
       </button>
@@ -32,10 +32,10 @@ import { UserMenu } from './user-menu/user-menu';
         class="flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-line bg-raised px-4 text-left text-[14px] text-muted transition-colors hover:border-brand sm:max-w-[560px]"
         (click)="state.openPalette()"
         aria-haspopup="dialog"
-        [attr.aria-label]="'shell.search.open' | transloco"
+        [attr.aria-label]="'Ouvrir la recherche' | transloco"
       >
         <app-icon name="search" [size]="18" />
-        <span class="truncate">{{ 'shell.search.placeholder' | transloco }}</span>
+        <span class="truncate">{{ 'Rechercher une page ou une action…' | transloco }}</span>
         <kbd class="ml-auto hidden shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold text-muted sm:inline-block">
           {{ shortcut }}
         </kbd>
@@ -47,8 +47,8 @@ import { UserMenu } from './user-menu/user-menu';
           type="button"
           class="icon-btn"
           (click)="theme.toggle()"
-          [attr.aria-label]="(theme.isDark() ? 'shell.theme.toLight' : 'shell.theme.toDark') | transloco"
-          [attr.title]="(theme.isDark() ? 'shell.theme.toLight' : 'shell.theme.toDark') | transloco"
+          [attr.aria-label]="(theme.isDark() ? 'Passer au thème clair' : 'Passer au thème sombre') | transloco"
+          [attr.title]="(theme.isDark() ? 'Passer au thème clair' : 'Passer au thème sombre') | transloco"
         >
           <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" />
         </button>

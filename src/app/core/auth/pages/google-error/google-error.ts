@@ -1,5 +1,6 @@
 import { Component, ElementRef, afterNextRender, computed, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { environment } from '../../../../../environments/environment';
 import { WaveBackground } from '../../../../shared/ui/wave-background/wave-background';
 import { GOOGLE_ERROR_ICONS, GOOGLE_ERRORS, normalizeGoogleErrorCode } from '../../google-error-messages';
@@ -12,7 +13,7 @@ const TONES = {
 
 @Component({
   selector: 'app-google-error',
-  imports: [RouterLink, WaveBackground],
+  imports: [RouterLink, TranslocoPipe, WaveBackground],
   templateUrl: './google-error.html',
 })
 export class GoogleError {

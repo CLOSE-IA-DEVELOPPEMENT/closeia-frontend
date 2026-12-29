@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideI18n } from '../../../i18n/provide-i18n';
+import { Language } from '../../../services/language';
 import { Login } from './login';
 
 describe('Login', () => {
@@ -8,6 +10,7 @@ describe('Login', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
+      providers: [provideI18n()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
@@ -17,6 +20,21 @@ describe('Login', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('switches the page to English and back without reloading', async () => {
+    const page = fixture.nativeElement as HTMLElement;
+    const language = TestBed.inject(Language);
+    expect(page.textContent).toContain('Se connecter avec Google');
+
+    await language.set('en');
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Sign in with Google');
+    expect(page.textContent).not.toContain('Se connecter');
+
+    await language.set('fr');
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Se connecter avec Google');
   });
 
   it('keeps password sign-in collapsed until requested', () => {

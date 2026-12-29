@@ -4,6 +4,8 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import { Etablissement } from '../../../etablissements/models/etablissement.model';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
@@ -19,12 +21,13 @@ import { UsersService } from '../../services/users.service';
 type StatusFilter = 'ALL' | UserStatus;
 
 @Component({
-  imports: [DatePipe, FormsModule],
+  imports: [TranslocoPipe, DatePipe, FormsModule],
   selector: 'app-user-list',
   styleUrl: './user-list.css',
   templateUrl: './user-list.html',
 })
 export class UserList {
+  private readonly transloco = inject(TranslocoService);
   private readonly api = inject(UsersService);
   private readonly schoolsApi = inject(EtablissementsService);
   private readonly auth = inject(Auth);
@@ -45,6 +48,8 @@ export class UserList {
   readonly formError = signal<string | null>(null);
   readonly saving = signal(false);
   readonly statusSaving = signal(false);
+  readonly sendingAccessEmailId = signal<string | null>(null);
+  readonly accessEmailError = signal<string | null>(null);
   readonly deleting = signal(false);
   readonly actionError = signal<string | null>(null);
   readonly notice = signal<{ kind: 'success' | 'warning'; message: string } | null>(null);
@@ -116,7 +121,7 @@ export class UserList {
         error: (error: unknown) => {
           this.rolesLoading.set(false);
           this.rolesError.set(
-            this.messageFrom(error, 'Impossible de charger les rôles attribuables.'),
+            this.messageFrom(error, t('Impossible de charger les rôles attribuables.')),
           );
         },
       });
@@ -143,7 +148,7 @@ export class UserList {
           this.loading.set(false);
         },
         error: (error: unknown) => {
-          this.loadError.set(this.messageFrom(error, 'Impossible de charger les utilisateurs.'));
+          this.loadError.set(this.messageFrom(error, t('Impossible de charger les utilisateurs.')));
           this.loading.set(false);
         },
       });
@@ -162,7 +167,7 @@ export class UserList {
         },
         error: () => {
           this.schoolsLoading.set(false);
-          this.schoolsError.set('Impossible de charger la liste des établissements.');
+          this.schoolsError.set(t('Impossible de charger la liste des établissements.'));
         },
       });
   }
@@ -252,24 +257,24 @@ export class UserList {
       ? this.form.schoolId
       : (this.auth.user()?.schoolId ?? '');
     if (!this.form.firstName.trim() || !this.form.lastName.trim()) {
-      this.formError.set('Le prénom et le nom sont obligatoires.');
+      this.formError.set(t('Le prénom et le nom sont obligatoires.'));
       return;
     }
     if (!editing && !schoolId) {
-      this.formError.set('Sélectionnez un établissement avant de créer le compte.');
+      this.formError.set(t('Sélectionnez un établissement avant de créer le compte.'));
       return;
     }
     if (!editing && !this.form.roleCode) {
-      this.formError.set('Sélectionnez un rôle pour ce nouvel utilisateur.');
+      this.formError.set(t('Sélectionnez un rôle pour ce nouvel utilisateur.'));
       return;
     }
     if (!editing && this.requiresPassword()) {
       if (this.form.password.length < 12) {
-        this.formError.set('Le mot de passe administrateur doit contenir au moins 12 caractères.');
+        this.formError.set(t('Le mot de passe administrateur doit contenir au moins 12 caractères.'));
         return;
       }
       if (this.form.password !== this.form.passwordConfirm) {
-        this.formError.set('Les deux mots de passe ne correspondent pas.');
+        this.formError.set(t('Les deux mots de passe ne correspondent pas.'));
         return;
       }
     }
@@ -300,8 +305,8 @@ export class UserList {
           this.notify(
             emailSent ? 'success' : 'warning',
             emailSent
-              ? 'Le compte a été créé et le courriel de bienvenue envoyé.'
-              : 'Le compte a été créé, mais le courriel de bienvenue n’a pas pu être envoyé.',
+              ? t('Le compte a été créé et le courriel de bienvenue envoyé.')
+              : t('Le compte a été créé, mais le courriel de bienvenue n’a pas pu être envoyé.'),
           );
         }
         this.load(editing ? this.meta().page : 1);
@@ -311,7 +316,7 @@ export class UserList {
         this.formError.set(
           this.messageFrom(
             error,
-            'Impossible d’enregistrer cet utilisateur. Vérifiez les informations puis réessayez.',
+            t('Impossible d’enregistrer cet utilisateur. Vérifiez les informations puis réessayez.'),
           ),
         );
       },
@@ -345,11 +350,11 @@ export class UserList {
       ? this.importSchoolId()
       : (this.auth.user()?.schoolId ?? '');
     if (!file) {
-      this.importError.set('Sélectionnez un fichier CSV, Excel (.xlsx) ou PDF.');
+      this.importError.set(t('Sélectionnez un fichier CSV, Excel (.xlsx) ou PDF.'));
       return;
     }
     if (!schoolId) {
-      this.importError.set('Sélectionnez l’établissement auquel rattacher ces comptes.');
+      this.importError.set(t('Sélectionnez l’établissement auquel rattacher ces comptes.'));
       return;
     }
 
@@ -369,7 +374,7 @@ export class UserList {
           this.importError.set(
             this.messageFrom(
               error,
-              'L’import a échoué. Vérifiez le format du fichier et réessayez.',
+              t('L’import a échoué. Vérifiez le format du fichier et réessayez.'),
             ),
           );
         },
@@ -409,7 +414,28 @@ export class UserList {
           this.statusSaving.set(false);
           this.statusTarget.set(null);
           this.loadError.set(
-            this.messageFrom(error, 'Impossible de modifier le statut du compte.'),
+            this.messageFrom(error, t('Impossible de modifier le statut du compte.')),
+          );
+        },
+      });
+  }
+
+  sendAccessEmail(user: ManagedUser): void {
+    if (this.sendingAccessEmailId()) return;
+    this.sendingAccessEmailId.set(user.id);
+    this.accessEmailError.set(null);
+    this.api
+      .sendAccessEmail(user.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.sendingAccessEmailId.set(null);
+          this.notify('success', this.transloco.translate('Le courriel d’accès a été envoyé à {email}.', { email: user.email }));
+        },
+        error: (error: unknown) => {
+          this.sendingAccessEmailId.set(null);
+          this.accessEmailError.set(
+            this.messageFrom(error, t('Impossible d’envoyer les instructions d’accès.')),
           );
         },
       });
@@ -433,7 +459,7 @@ export class UserList {
         },
         error: (error: unknown) => {
           this.deleting.set(false);
-          this.actionError.set(this.messageFrom(error, 'Impossible de supprimer cet utilisateur.'));
+          this.actionError.set(this.messageFrom(error, t('Impossible de supprimer cet utilisateur.')));
         },
       });
   }
@@ -443,11 +469,11 @@ export class UserList {
   }
 
   statusLabel(status: UserStatus): string {
-    return status === 'ACTIVE' ? 'Actif' : status === 'INVITED' ? 'En attente' : 'Suspendu';
+    return status === 'ACTIVE' ? t('Actif') : status === 'INVITED' ? t('En attente') : t('Suspendu');
   }
 
   roleNames(user: ManagedUser): string {
-    return user.roles.length ? user.roles.map((role) => role.name).join(', ') : 'Aucun rôle';
+    return user.roles.length ? user.roles.map((role) => this.transloco.translate(role.name)).join(', ') : this.transloco.translate('Aucun rôle');
   }
 
   private messageFrom(error: unknown, fallback: string): string {

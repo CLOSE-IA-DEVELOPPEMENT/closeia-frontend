@@ -22,7 +22,7 @@ import { ShellState } from '../shell-state';
       id="sidebar"
       class="fixed inset-y-0 left-0 z-50 flex flex-col bg-nav transition-[transform,width] duration-200 ease-out lg:translate-x-0"
       [class]="asideClass()"
-      [attr.aria-label]="'shell.nav.label' | transloco"
+      [attr.aria-label]="'Navigation principale' | transloco"
       [attr.inert]="inert() ? '' : null"
     >
       <!-- Marque et contrôle de réduction -->
@@ -55,7 +55,7 @@ import { ShellState } from '../shell-state';
           type="button"
           class="sidebar-toggle hidden h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/25 bg-white/10 text-white shadow-sm transition-colors hover:bg-white/20 lg:grid"
           (click)="state.toggleSidebar()"
-          [attr.aria-label]="'shell.menu.toggle' | transloco"
+          [attr.aria-label]="'Ouvrir ou réduire le menu' | transloco"
           [attr.aria-expanded]="!state.collapsed()"
         >
           <svg
@@ -77,7 +77,7 @@ import { ShellState } from '../shell-state';
           type="button"
           class="sidebar-close grid h-9 w-9 shrink-0 place-items-center rounded-full text-nav-ink transition-colors hover:bg-white/10 hover:text-white lg:hidden"
           (click)="state.closeDrawer()"
-          [attr.aria-label]="'shell.menu.close' | transloco"
+          [attr.aria-label]="'Fermer le menu' | transloco"
         >
           <app-icon name="x" />
         </button>
@@ -102,7 +102,7 @@ import { ShellState } from '../shell-state';
                   class="nav-link"
                   [class.nav-link--compact]="state.collapsed()"
                   aria-disabled="true"
-                  [attr.title]="'shell.nav.soon' | transloco"
+                  [attr.title]="'Bientôt disponible' | transloco"
                 >
                   <app-icon [name]="item.icon" />
                   <span class="nav-label truncate" [class.nav-label--hidden]="state.collapsed()">{{
@@ -112,7 +112,7 @@ import { ShellState } from '../shell-state';
                     class="sidebar-soon-pill ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-nav-muted uppercase"
                     [class]="state.collapsed() ? 'lg:hidden' : ''"
                   >
-                    {{ 'shell.nav.soon' | transloco }}
+                    {{ 'Bientôt disponible' | transloco }}
                   </span>
                 </span>
               } @else {

@@ -147,7 +147,7 @@
 
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.9rem;
 }
 
@@ -235,6 +235,61 @@
 
 .panel-heading p {
   font-size: 0.76rem;
+}
+
+.source-health-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.2rem 1.3rem 1.1rem;
+}
+
+.source-health-stat {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 0.75rem;
+  background: var(--dashboard-subtle);
+  padding: 0.75rem;
+  color: var(--dashboard-muted);
+  font-size: 0.76rem;
+}
+
+.source-health-stat strong {
+  color: var(--dashboard-text);
+  font-size: 1.05rem;
+}
+
+.source-status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.source-status-available { background: var(--dashboard-sage-ink); }
+.source-status-processing { background: var(--dashboard-blue-ink); }
+.source-status-error { background: var(--dashboard-coral-ink); }
+
+.source-errors {
+  border-top: 1px solid var(--dashboard-line);
+  padding-bottom: 0.65rem;
+}
+
+.source-errors h3 {
+  margin: 0;
+  padding: 0.85rem 1.3rem 0.5rem;
+  color: var(--dashboard-text);
+  font-size: 0.82rem;
+}
+
+.source-no-errors {
+  margin: 0;
+  border-top: 1px solid var(--dashboard-line);
+  padding: 0.9rem 1.3rem;
+  color: var(--dashboard-muted);
+  font-size: 0.78rem;
 }
 
 .panel-badge {
@@ -538,6 +593,16 @@ tbody tr:hover {
 
   .charts-grid {
     grid-template-columns: 1fr;
+  }
+
+  .source-health-grid {
+    grid-template-columns: 1fr;
+    padding-inline: 1rem;
+  }
+
+  .source-errors h3,
+  .source-no-errors {
+    padding-inline: 1rem;
   }
 
   .status-content {

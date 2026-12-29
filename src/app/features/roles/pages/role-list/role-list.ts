@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import {
   DocumentScope,
@@ -15,58 +17,63 @@ import { RolesService } from '../../services/roles.service';
 
 const PERMISSION_GROUPS: { name: string; permissions: PermissionOption[] }[] = [
   {
-    name: 'Pilotage',
+    name: t('Pilotage'),
     permissions: [
-      { code: 'dashboard.read', label: 'Consulter le tableau de bord', group: 'Pilotage' },
-      { code: 'audit.read', label: 'Consulter le journal d’audit', group: 'Pilotage' },
+      { code: 'dashboard.read', label: t('Consulter le tableau de bord'), group: t('Pilotage') },
+      { code: 'audit.read', label: t('Consulter le journal d’audit'), group: t('Pilotage') },
     ],
   },
   {
-    name: 'Établissements',
+    name: t('Établissements'),
     permissions: [
-      { code: 'schools.read', label: 'Consulter les établissements', group: 'Établissements' },
-      { code: 'schools.write', label: 'Gérer les établissements', group: 'Établissements' },
+      { code: 'schools.read', label: t('Consulter les établissements'), group: t('Établissements') },
+      { code: 'schools.write', label: t('Gérer les établissements'), group: t('Établissements') },
     ],
   },
   {
-    name: 'Utilisateurs et accès',
+    name: t('Utilisateurs et accès'),
     permissions: [
-      { code: 'users.read', label: 'Consulter les utilisateurs', group: 'Utilisateurs et accès' },
-      { code: 'users.write', label: 'Gérer les utilisateurs', group: 'Utilisateurs et accès' },
-      { code: 'roles.read', label: 'Consulter les rôles', group: 'Utilisateurs et accès' },
-      { code: 'roles.write', label: 'Gérer les rôles', group: 'Utilisateurs et accès' },
+      { code: 'users.read', label: t('Consulter les utilisateurs'), group: t('Utilisateurs et accès') },
+      { code: 'users.write', label: t('Gérer les utilisateurs'), group: t('Utilisateurs et accès') },
+      { code: 'roles.read', label: t('Consulter les rôles'), group: t('Utilisateurs et accès') },
+      { code: 'roles.write', label: t('Gérer les rôles'), group: t('Utilisateurs et accès') },
       {
         code: 'assignments.read',
-        label: 'Consulter les affectations',
-        group: 'Utilisateurs et accès',
+        label: t('Consulter les affectations'),
+        group: t('Utilisateurs et accès'),
       },
       {
         code: 'assignments.write',
-        label: 'Gérer les affectations',
-        group: 'Utilisateurs et accès',
+        label: t('Gérer les affectations'),
+        group: t('Utilisateurs et accès'),
       },
     ],
   },
   {
-    name: 'Documents et assistant',
+    name: t('Documents et assistant'),
     permissions: [
-      { code: 'documents.read', label: 'Consulter les documents', group: 'Documents et assistant' },
-      { code: 'documents.write', label: 'Gérer les documents', group: 'Documents et assistant' },
+      { code: 'documents.read', label: t('Consulter les documents'), group: t('Documents et assistant') },
+      { code: 'documents.write', label: t('Gérer les documents'), group: t('Documents et assistant') },
       {
         code: 'conversations.read',
-        label: 'Consulter les conversations',
-        group: 'Documents et assistant',
+        label: t('Consulter les conversations'),
+        group: t('Documents et assistant'),
       },
-      { code: 'chat.use', label: 'Utiliser le chat IA', group: 'Documents et assistant' },
+      {
+        code: 'conversations.write',
+        label: t('Supprimer les signalements de conversation'),
+        group: t('Documents et assistant'),
+      },
+      { code: 'chat.use', label: t('Utiliser le chat IA'), group: t('Documents et assistant') },
     ],
   },
   {
-    name: 'Espaces et groupes',
+    name: t('Espaces et groupes'),
     permissions: [
-      { code: 'spaces.read', label: 'Consulter les espaces documentaires', group: 'Espaces et groupes' },
-      { code: 'spaces.write', label: 'Créer et gérer les espaces et sources', group: 'Espaces et groupes' },
-      { code: 'groups.read', label: 'Consulter les groupes', group: 'Espaces et groupes' },
-      { code: 'groups.write', label: 'Gérer les groupes et leurs membres', group: 'Espaces et groupes' },
+      { code: 'spaces.read', label: t('Consulter les espaces documentaires'), group: t('Espaces et groupes') },
+      { code: 'spaces.write', label: t('Créer et gérer les espaces et sources'), group: t('Espaces et groupes') },
+      { code: 'groups.read', label: t('Consulter les groupes'), group: t('Espaces et groupes') },
+      { code: 'groups.write', label: t('Gérer les groupes et leurs membres'), group: t('Espaces et groupes') },
     ],
   },
 ];
@@ -74,23 +81,23 @@ const PERMISSION_GROUPS: { name: string; permissions: PermissionOption[] }[] = [
 const DOCUMENT_SCOPE_OPTIONS: DocumentScopeOption[] = [
   {
     code: 'SCHOOL',
-    label: 'Tous les documents de l’établissement',
-    description: 'Documents rattachés à l’établissement de l’utilisateur.',
+    label: t('Tous les documents de l’établissement'),
+    description: t('Documents rattachés à l’établissement de l’utilisateur.'),
   },
   {
     code: 'ASSIGNED_SPACES',
-    label: 'Espaces documentaires attribués',
-    description: 'Documents des espaces auxquels l’utilisateur est explicitement rattaché.',
+    label: t('Sources partagées avec ses groupes'),
+    description: t('Documents explicitement partagés avec un groupe dont l’utilisateur est membre.'),
   },
   {
     code: 'OWN_DOCUMENTS',
-    label: 'Documents personnels',
-    description: 'Documents déposés par l’utilisateur lui-même.',
+    label: t('Documents personnels'),
+    description: t('Documents déposés par l’utilisateur ou son espace privé.'),
   },
 ];
 
 @Component({
-  imports: [FormsModule],
+  imports: [TranslocoPipe, FormsModule],
   selector: 'app-role-list',
   styleUrl: './role-list.css',
   templateUrl: './role-list.html',
@@ -141,7 +148,7 @@ export class RoleList {
           this.loading.set(false);
         },
         error: (error: unknown) => {
-          this.loadError.set(this.messageFrom(error, 'Impossible de charger les rôles.'));
+          this.loadError.set(this.messageFrom(error, t('Impossible de charger les rôles.')));
           this.loading.set(false);
         },
       });
@@ -210,18 +217,18 @@ export class RoleList {
   save(): void {
     const name = this.form.name.trim();
     if (!name || name.length < 2) {
-      this.formError.set('Le nom du rôle doit contenir au moins 2 caractères.');
+      this.formError.set(t('Le nom du rôle doit contenir au moins 2 caractères.'));
       return;
     }
     if (!this.editing() && !/^[A-Z][A-Z0-9_]{1,49}$/.test(this.form.code)) {
       this.formError.set(
-        'Le code doit contenir 2 à 50 caractères : lettres majuscules, chiffres et _.',
+        t('Le code doit contenir 2 à 50 caractères : lettres majuscules, chiffres et _.'),
       );
       return;
     }
     if (!this.form.documentScopes.length && this.form.permissions.includes('documents.read')) {
       this.formError.set(
-        'Un rôle autorisé à consulter les documents doit avoir au moins un périmètre.',
+        t('Un rôle autorisé à consulter les documents doit avoir au moins un périmètre.'),
       );
       return;
     }
@@ -247,7 +254,7 @@ export class RoleList {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.formError.set(this.messageFrom(error, 'Impossible d’enregistrer ce rôle.'));
+        this.formError.set(this.messageFrom(error, t('Impossible d’enregistrer ce rôle.')));
       },
     });
   }

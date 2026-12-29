@@ -1,10 +1,10 @@
 <section class="users-page">
   <header class="users-header">
     <div>
-      <p class="users-eyebrow">ADMINISTRATION</p>
-      <h1>Utilisateurs</h1>
+      <p class="users-eyebrow">{{ 'ADMINISTRATION' | transloco }}</p>
+      <h1>{{ 'Utilisateurs' | transloco }}</h1>
       <p class="users-subtitle">
-        Gérez les comptes et les accès des membres de vos établissements.
+        {{ 'Gérez les comptes et les accès des membres de vos établissements.' | transloco }}
       </p>
     </div>
     @if (canManage()) {
@@ -14,22 +14,31 @@
             <path d="M12 15V3m0 0L8 7m4-4 4 4" />
             <path d="M5 13v6h14v-6" />
           </svg>
-          Importer une liste
+          {{ 'Importer une liste' | transloco }}
         </button>
         <button class="button button-primary" type="button" (click)="openCreate()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          Nouvel utilisateur
+          {{ 'Nouvel utilisateur' | transloco }}
         </button>
       </div>
     }
   </header>
   @if (notice(); as message) {
     <div class="user-notice" [class.user-notice-warning]="message.kind === 'warning'" role="status">
-      {{ message.message }}
+      {{ message.message | transloco }}
+    </div>
+  }
+  @if (accessEmailError(); as error) {
+    <div class="state-panel state-error" role="alert">
+      <span class="state-symbol" aria-hidden="true">!</span>
+      <div>
+        <strong>{{ 'L’envoi du courriel a échoué' | transloco }}</strong>
+        <p>{{ error | transloco }}</p>
+      </div>
     </div>
   }
 
-  <div class="user-stats" aria-label="Résumé des comptes">
+  <div class="user-stats" [attr.aria-label]="'Résumé des comptes' | transloco">
     <article class="stat-card">
       <span class="stat-icon stat-icon-total" aria-hidden="true">
         <svg viewBox="0 0 24 24">
@@ -38,7 +47,7 @@
           <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
         </svg>
       </span>
-      <span class="stat-label">Comptes au total</span>
+      <span class="stat-label">{{ 'Comptes au total' | transloco }}</span>
       <strong>{{ stats().total }}</strong>
     </article>
     <article class="stat-card">
@@ -48,7 +57,7 @@
           <circle cx="12" cy="12" r="10" />
         </svg>
       </span>
-      <span class="stat-label">Actifs</span>
+      <span class="stat-label">{{ 'Actifs' | transloco }}</span>
       <strong>{{ stats().active }}</strong>
     </article>
     <article class="stat-card">
@@ -58,7 +67,7 @@
           <path d="M12 6v6l4 2" />
         </svg>
       </span>
-      <span class="stat-label">En attente</span>
+      <span class="stat-label">{{ 'En attente' | transloco }}</span>
       <strong>{{ stats().invited }}</strong>
     </article>
     <article class="stat-card">
@@ -68,7 +77,7 @@
           <path d="M8 12h8" />
         </svg>
       </span>
-      <span class="stat-label">Suspendus</span>
+      <span class="stat-label">{{ 'Suspendus' | transloco }}</span>
       <strong>{{ stats().suspended }}</strong>
     </article>
   </div>
@@ -79,28 +88,28 @@
         <circle cx="11" cy="11" r="8" />
         <path d="m21 21-4.35-4.35" />
       </svg>
-      <span class="sr-only">Rechercher un utilisateur</span>
+      <span class="sr-only">{{ 'Rechercher un utilisateur' | transloco }}</span>
       <input
         type="search"
-        placeholder="Rechercher par nom ou e-mail…"
+        [placeholder]="'Rechercher par nom ou e-mail…' | transloco"
         (input)="onSearch($any($event.target).value)"
       />
     </label>
     <label class="select-field">
-      <span class="sr-only">Filtrer par statut</span>
+      <span class="sr-only">{{ 'Filtrer par statut' | transloco }}</span>
       <select [value]="statusFilter()" (change)="onStatusFilter($any($event.target).value)">
-        <option value="ALL">Tous les statuts</option>
-        <option value="ACTIVE">Actifs</option>
-        <option value="INVITED">En attente</option>
-        <option value="SUSPENDED">Suspendus</option>
+        <option value="ALL">{{ 'Tous les statuts' | transloco }}</option>
+        <option value="ACTIVE">{{ 'Actifs' | transloco }}</option>
+        <option value="INVITED">{{ 'En attente' | transloco }}</option>
+        <option value="SUSPENDED">{{ 'Suspendus' | transloco }}</option>
       </select>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
     </label>
     @if (canChooseSchool()) {
       <label class="select-field school-filter">
-        <span class="sr-only">Filtrer par établissement</span>
+        <span class="sr-only">{{ 'Filtrer par établissement' | transloco }}</span>
         <select [value]="schoolFilter()" (change)="onSchoolFilter($any($event.target).value)">
-          <option value="">Tous les établissements</option>
+          <option value="">{{ 'Tous les établissements' | transloco }}</option>
           @for (school of schools(); track school.id) {
             <option [value]="school.id">{{ school.nom }}</option>
           }
@@ -114,13 +123,13 @@
     <div class="state-panel state-error" role="alert">
       <span class="state-symbol" aria-hidden="true">!</span>
       <div>
-        <strong>Le chargement a échoué</strong>
-        <p>{{ loadError() }}</p>
+        <strong>{{ 'Le chargement a échoué' | transloco }}</strong>
+        <p>{{ loadError()! | transloco }}</p>
       </div>
-      <button class="button button-secondary" type="button" (click)="load()">Réessayer</button>
+      <button class="button button-secondary" type="button" (click)="load()">{{ 'Réessayer' | transloco }}</button>
     </div>
   } @else if (loading() && items().length === 0) {
-    <div class="loading-panel" role="status" aria-label="Chargement des utilisateurs">
+    <div class="loading-panel" role="status" [attr.aria-label]="'Chargement des utilisateurs' | transloco">
       @for (row of [1, 2, 3, 4]; track row) {
         <div class="loading-row"><span></span><i></i><i></i></div>
       }
@@ -134,11 +143,11 @@
           <path d="M19 8v6m3-3h-6" />
         </svg>
       </span>
-      <strong>Aucun utilisateur trouvé</strong>
-      <p>Essayez d’ajuster vos filtres ou créez un nouveau compte.</p>
+      <strong>{{ 'Aucun utilisateur trouvé' | transloco }}</strong>
+      <p>{{ 'Essayez d’ajuster vos filtres ou créez un nouveau compte.' | transloco }}</p>
       @if (canManage()) {
         <button class="button button-primary" type="button" (click)="openCreate()">
-          Créer un utilisateur
+          {{ 'Créer un utilisateur' | transloco }}
         </button>
       }
     </div>
@@ -147,13 +156,13 @@
       <table class="users-table">
         <thead>
           <tr>
-            <th scope="col">Utilisateur</th>
-            <th scope="col">Établissement</th>
-            <th scope="col">Rôle(s)</th>
-            <th scope="col">Statut</th>
-            <th scope="col">Dernière connexion</th>
+            <th scope="col">{{ 'Utilisateur' | transloco }}</th>
+            <th scope="col">{{ 'Établissement' | transloco }}</th>
+            <th scope="col">{{ 'Rôle(s)' | transloco }}</th>
+            <th scope="col">{{ 'Statut' | transloco }}</th>
+            <th scope="col">{{ 'Dernière connexion' | transloco }}</th>
             @if (canManage()) {
-              <th scope="col"><span class="sr-only">Actions</span></th>
+              <th scope="col"><span class="sr-only">{{ 'Actions' | transloco }}</span></th>
             }
           </tr>
         </thead>
@@ -173,25 +182,23 @@
               <td>
                 <div class="role-list">
                   @for (role of user.roles; track role.code) {
-                    <span class="role-chip">{{ role.name }}</span>
+                    <span class="role-chip">{{ role.name | transloco }}</span>
                   } @empty {
-                    <span class="muted">Aucun rôle</span>
+                    <span class="muted">{{ 'Aucun rôle' | transloco }}</span>
                   }
                 </div>
               </td>
               <td>
-                <span class="status-badge" [class]="`status-${user.status.toLowerCase()}`">{{
-                  statusLabel(user.status)
-                }}</span>
+                <span class="status-badge" [class]="`status-${user.status.toLowerCase()}`">{{ statusLabel(user.status) | transloco }}</span>
               </td>
-              <td>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'dd/MM/yyyy') : 'Jamais' }}</td>
+              <td>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'dd/MM/yyyy') : ('Jamais' | transloco) }}</td>
               @if (canManage()) {
                 <td>
                   <div class="row-actions">
                     <button
                       class="icon-button"
                       type="button"
-                      [attr.aria-label]="'Modifier ' + user.firstName + ' ' + user.lastName"
+                      [attr.aria-label]="'Modifier {name}' | transloco: { name: user.firstName + ' ' + user.lastName }"
                       (click)="openEdit(user)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -199,13 +206,29 @@
                         <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
                       </svg>
                     </button>
+                    <button
+                      class="icon-button"
+                      type="button"
+                      [disabled]="sendingAccessEmailId() !== null"
+                      [attr.aria-label]="(user.status === 'INVITED' ? 'Renvoyer l’invitation à {email}' : 'Envoyer les instructions d’accès à {email}') | transloco: { email: user.email }"
+                      [title]="(sendingAccessEmailId() === user.id ? 'Envoi en cours…' : user.status === 'INVITED' ? 'Renvoyer l’invitation' : 'Envoyer les instructions d’accès') | transloco"
+                      (click)="sendAccessEmail(user)"
+                    >
+                      @if (sendingAccessEmailId() === user.id) {
+                        <span aria-hidden="true">…</span>
+                      } @else {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 6h16v12H4z" />
+                          <path d="m4 7 8 6 8-6" />
+                          <path d="M18 3v4m-2-2h4" />
+                        </svg>
+                      }
+                    </button>
                     @if (user.id !== currentUserId()) {
                       <button
                         class="icon-button"
                         type="button"
-                        [attr.aria-label]="
-                          user.status === 'ACTIVE' ? 'Suspendre le compte' : 'Activer le compte'
-                        "
+                        [attr.aria-label]="(user.status === 'ACTIVE' ? 'Suspendre le compte' : 'Activer le compte') | transloco"
                         (click)="requestStatusChange(user)"
                       >
                         @if (user.status === 'ACTIVE') {
@@ -223,7 +246,7 @@
                       <button
                         class="icon-button delete-action"
                         type="button"
-                        [attr.aria-label]="'Supprimer ' + user.firstName + ' ' + user.lastName"
+                        [attr.aria-label]="'Supprimer {name}' | transloco: { name: user.firstName + ' ' + user.lastName }"
                         (click)="deleteTarget.set(user); actionError.set(null)"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -254,28 +277,34 @@
                 ><span>{{ user.email }}</span></span
               >
             </div>
-            <span class="status-badge" [class]="`status-${user.status.toLowerCase()}`">{{
-              statusLabel(user.status)
-            }}</span>
+            <span class="status-badge" [class]="`status-${user.status.toLowerCase()}`">{{ statusLabel(user.status) | transloco }}</span>
           </div>
           <dl class="mobile-user-details">
             <div>
-              <dt>Établissement</dt>
+              <dt>{{ 'Établissement' | transloco }}</dt>
               <dd>{{ user.school?.name ?? '—' }}</dd>
             </div>
             <div>
-              <dt>Rôle(s)</dt>
+              <dt>{{ 'Rôle(s)' | transloco }}</dt>
               <dd>{{ roleNames(user) }}</dd>
             </div>
             <div>
-              <dt>Dernière connexion</dt>
-              <dd>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'dd/MM/yyyy') : 'Jamais' }}</dd>
+              <dt>{{ 'Dernière connexion' | transloco }}</dt>
+              <dd>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'dd/MM/yyyy') : ('Jamais' | transloco) }}</dd>
             </div>
           </dl>
           @if (canManage()) {
             <div class="mobile-actions">
               <button class="button button-secondary" type="button" (click)="openEdit(user)">
-                Modifier
+                {{ 'Modifier' | transloco }}
+              </button>
+              <button
+                class="button button-secondary"
+                type="button"
+                [disabled]="sendingAccessEmailId() !== null"
+                (click)="sendAccessEmail(user)"
+              >
+                {{ (sendingAccessEmailId() === user.id ? 'Envoi…' : user.status === 'INVITED' ? 'Renvoyer l’invitation' : 'Envoyer les instructions d’accès') | transloco }}
               </button>
               @if (user.id !== currentUserId()) {
                 <button
@@ -283,14 +312,14 @@
                   type="button"
                   (click)="requestStatusChange(user)"
                 >
-                  {{ user.status === 'ACTIVE' ? 'Suspendre' : 'Activer' }}
+                  {{ (user.status === 'ACTIVE' ? 'Suspendre' : 'Activer') | transloco }}
                 </button>
                 <button
                   class="button button-danger"
                   type="button"
                   (click)="deleteTarget.set(user); actionError.set(null)"
                 >
-                  Supprimer
+                  {{ 'Supprimer' | transloco }}
                 </button>
               }
             </div>
@@ -301,8 +330,7 @@
 
     <footer class="pagination">
       <span
-        >{{ meta().total }} résultat{{ meta().total > 1 ? 's' : '' }} · Page {{ meta().page }} sur
-        {{ meta().totalPages }}</span
+        >{{ '{n} résultat(s)' | transloco: { n: meta().total } }} · {{ 'Page {page} sur {total}' | transloco: { page: meta().page, total: meta().totalPages } }}</span
       >
       <div class="pagination-actions">
         <button
@@ -311,7 +339,7 @@
           [disabled]="meta().page <= 1 || loading()"
           (click)="goTo(meta().page - 1)"
         >
-          Précédent
+          {{ 'Précédent' | transloco }}
         </button>
         <button
           class="button button-secondary"
@@ -319,7 +347,7 @@
           [disabled]="meta().page >= meta().totalPages || loading()"
           (click)="goTo(meta().page + 1)"
         >
-          Suivant
+          {{ 'Suivant' | transloco }}
         </button>
       </div>
     </footer>
@@ -337,15 +365,15 @@
     >
       <header class="dialog-header">
         <div>
-          <p class="users-eyebrow">{{ editing() ? 'PROFIL' : 'NOUVEAU COMPTE' }}</p>
+          <p class="users-eyebrow">{{ (editing() ? 'PROFIL' : 'NOUVEAU COMPTE') | transloco }}</p>
           <h2 id="user-form-title">
-            {{ editing() ? 'Modifier l’utilisateur' : 'Créer un utilisateur' }}
+            {{ (editing() ? 'Modifier l’utilisateur' : 'Créer un utilisateur') | transloco }}
           </h2>
         </div>
         <button
           class="icon-button"
           type="button"
-          aria-label="Fermer"
+          [attr.aria-label]="'Fermer' | transloco"
           [disabled]="saving()"
           (click)="closeForm()"
         >
@@ -354,16 +382,16 @@
       </header>
       <form class="user-form" (ngSubmit)="saveUser()">
         @if (formError()) {
-          <p class="form-error" role="alert">{{ formError() }}</p>
+          <p class="form-error" role="alert">{{ formError()! | transloco }}</p>
         }
         @if (schoolsError() && !editing()) {
           <p class="form-error" role="alert">
-            {{ schoolsError() }}
-            <button class="inline-retry" type="button" (click)="retrySchools()">Réessayer</button>
+            {{ schoolsError()! | transloco }}
+            <button class="inline-retry" type="button" (click)="retrySchools()">{{ 'Réessayer' | transloco }}</button>
           </p>
         }
         <label>
-          <span>Adresse e-mail <b>*</b></span>
+          <span>{{ 'Adresse e-mail' | transloco }} <b>*</b></span>
           <input
             type="email"
             name="email"
@@ -374,12 +402,12 @@
             placeholder="prenom.nom@ecole.cm"
           />
           @if (!editing()) {
-            <small>Utilisez l’adresse de l’établissement (format prenom.nom@domaine).</small>
+            <small>{{ 'Utilisez l’adresse de l’établissement (format prenom.nom@domaine).' | transloco }}</small>
           }
         </label>
         <div class="form-row">
           <label>
-            <span>Prénom <b>*</b></span>
+            <span>{{ 'Prénom' | transloco }} <b>*</b></span>
             <input
               type="text"
               name="firstName"
@@ -390,7 +418,7 @@
             />
           </label>
           <label>
-            <span>Nom <b>*</b></span>
+            <span>{{ 'Nom' | transloco }} <b>*</b></span>
             <input
               type="text"
               name="lastName"
@@ -403,7 +431,7 @@
         </div>
         @if (!editing()) {
           <label>
-            <span>Rôle attribué <b>*</b></span>
+            <span>{{ 'Rôle attribué' | transloco }} <b>*</b></span>
             <select
               name="roleCode"
               [(ngModel)]="form.roleCode"
@@ -411,18 +439,18 @@
               [disabled]="rolesLoading() || assignableRoles().length === 0"
             >
               <option value="" disabled>
-                {{ rolesLoading() ? 'Chargement des rôles…' : 'Sélectionner un rôle' }}
+                {{ (rolesLoading() ? 'Chargement des rôles…' : 'Sélectionner un rôle') | transloco }}
               </option>
               @for (role of assignableRoles(); track role.code) {
-                <option [value]="role.code">{{ role.name }}</option>
+                <option [value]="role.code">{{ role.name | transloco }}</option>
               }
             </select>
             @if (assignableRoles().length === 0 && !rolesLoading()) {
               <small class="field-error">
-                {{ rolesError() || 'Aucun rôle attribuable n’est disponible pour votre compte.' }}
+                {{ rolesError() || 'Aucun rôle attribuable n’est disponible pour votre compte.' | transloco }}
                 @if (rolesError()) {
                   <button class="inline-retry" type="button" (click)="loadAssignableRoles()">
-                    Réessayer
+                    {{ 'Réessayer' | transloco }}
                   </button>
                 }
               </small>
@@ -431,7 +459,7 @@
           @if (requiresPassword()) {
             <div class="admin-password-fields">
               <label>
-                <span>Mot de passe administrateur <b>*</b></span>
+                <span>{{ 'Mot de passe administrateur' | transloco }} <b>*</b></span>
                 <span class="password-input-wrap">
                   <input
                     [type]="showAdminPassword() ? 'text' : 'password'"
@@ -441,14 +469,12 @@
                     minlength="12"
                     maxlength="128"
                     autocomplete="new-password"
-                    placeholder="12 caractères minimum"
+                    [placeholder]="'12 caractères minimum' | transloco"
                   />
                   <button
                     class="icon-button password-toggle"
                     type="button"
-                    [attr.aria-label]="
-                      showAdminPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
-                    "
+                    [attr.aria-label]="(showAdminPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe') | transloco"
                     [attr.aria-pressed]="showAdminPassword()"
                     (click)="toggleAdminPassword()"
                   >
@@ -469,7 +495,7 @@
                 </span>
               </label>
               <label>
-                <span>Confirmer le mot de passe <b>*</b></span>
+                <span>{{ 'Confirmer le mot de passe' | transloco }} <b>*</b></span>
                 <span class="password-input-wrap">
                   <input
                     [type]="showAdminPasswordConfirm() ? 'text' : 'password'"
@@ -483,11 +509,7 @@
                   <button
                     class="icon-button password-toggle"
                     type="button"
-                    [attr.aria-label]="
-                      showAdminPasswordConfirm()
-                        ? 'Masquer la confirmation'
-                        : 'Afficher la confirmation'
-                    "
+                    [attr.aria-label]="(showAdminPasswordConfirm() ? 'Masquer la confirmation' : 'Afficher la confirmation') | transloco"
                     [attr.aria-pressed]="showAdminPasswordConfirm()"
                     (click)="toggleAdminPasswordConfirm()"
                   >
@@ -509,14 +531,13 @@
               </label>
             </div>
             <p class="form-note">
-              Ce mot de passe sera haché avant son enregistrement et transmis uniquement dans le
-              courriel d’accès administrateur.
+              {{ 'Ce mot de passe sera haché avant son enregistrement et transmis uniquement dans le courriel d’accès administrateur.' | transloco }}
             </p>
           }
         }
         @if (!editing() && canChooseSchool()) {
           <label>
-            <span>Établissement <b>*</b></span>
+            <span>{{ 'Établissement' | transloco }} <b>*</b></span>
             <select
               name="schoolId"
               [(ngModel)]="form.schoolId"
@@ -524,7 +545,7 @@
               [disabled]="schoolsLoading()"
             >
               <option value="" disabled>
-                {{ schoolsLoading() ? 'Chargement…' : 'Sélectionner un établissement' }}
+                {{ (schoolsLoading() ? 'Chargement…' : 'Sélectionner un établissement') | transloco }}
               </option>
               @for (school of schools(); track school.id) {
                 <option [value]="school.id">{{ school.nom }} · {{ school.domaineEmail }}</option>
@@ -534,9 +555,7 @@
         }
         @if (!editing()) {
           <p class="form-note">
-            Un courriel de bienvenue indiquera le rôle, l’établissement et les liens web et mobile.
-            Pour un administrateur, il contiendra aussi le mot de passe initial. Les autres comptes
-            restent en attente jusqu’à leur première connexion.
+            {{ 'Un courriel de bienvenue indiquera le rôle, l’établissement et les liens web et mobile. Pour un administrateur, il contiendra aussi le mot de passe initial. Les autres comptes restent en attente jusqu’à leur première connexion.' | transloco }}
           </p>
         }
         <footer class="dialog-actions">
@@ -546,7 +565,7 @@
             [disabled]="saving()"
             (click)="closeForm()"
           >
-            Annuler
+            {{ 'Annuler' | transloco }}
           </button>
           <button
             class="button button-primary"
@@ -559,7 +578,7 @@
                   (canChooseSchool() && (schoolsLoading() || !!schoolsError()))))
             "
           >
-            {{ saving() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Créer le compte' }}
+            {{ (saving() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Créer le compte') | transloco }}
           </button>
         </footer>
       </form>
@@ -578,13 +597,13 @@
     >
       <header class="dialog-header">
         <div>
-          <p class="users-eyebrow">IMPORT EN LOT</p>
-          <h2 id="user-import-title">Importer des utilisateurs</h2>
+          <p class="users-eyebrow">{{ 'IMPORT EN LOT' | transloco }}</p>
+          <h2 id="user-import-title">{{ 'Importer des utilisateurs' | transloco }}</h2>
         </div>
         <button
           class="icon-button"
           type="button"
-          aria-label="Fermer"
+          [attr.aria-label]="'Fermer' | transloco"
           [disabled]="importing()"
           (click)="closeImport()"
         >
@@ -594,23 +613,22 @@
 
       <div class="import-content">
         <p class="import-intro">
-          Importez jusqu’à 200 comptes depuis un fichier CSV, Excel (.xlsx) ou PDF texte. Chaque
-          ligne doit indiquer son rôle.
+          {{ 'Importez jusqu’à 200 comptes depuis un fichier CSV, Excel (.xlsx) ou PDF texte. Chaque ligne doit indiquer son rôle.' | transloco }}
         </p>
         <button class="template-download" type="button" (click)="downloadImportTemplate()">
-          Télécharger le modèle CSV
+          {{ 'Télécharger le modèle CSV' | transloco }}
         </button>
 
         @if (canChooseSchool()) {
           <label>
-            <span>Établissement des comptes <b>*</b></span>
+            <span>{{ 'Établissement des comptes' | transloco }} <b>*</b></span>
             <select
               [value]="importSchoolId()"
               (change)="importSchoolId.set($any($event.target).value)"
               [disabled]="schoolsLoading()"
             >
               <option value="" disabled>
-                {{ schoolsLoading() ? 'Chargement…' : 'Sélectionner un établissement' }}
+                {{ (schoolsLoading() ? 'Chargement…' : 'Sélectionner un établissement') | transloco }}
               </option>
               @for (school of schools(); track school.id) {
                 <option [value]="school.id">{{ school.nom }}</option>
@@ -620,44 +638,43 @@
         }
 
         <label class="import-file-field">
-          <span>Fichier à importer <b>*</b></span>
+          <span>{{ 'Fichier à importer' | transloco }} <b>*</b></span>
           <input
             type="file"
             accept=".csv,.xlsx,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             (change)="onImportFile($event)"
           />
-          <small>5 Mo maximum. Les PDF scannés sans texte ne sont pas pris en charge.</small>
+          <small>{{ '5 Mo maximum. Les PDF scannés sans texte ne sont pas pris en charge.' | transloco }}</small>
           @if (importFile(); as file) {
             <small class="selected-file"
-              >{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} Ko</small
+              >{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} {{ 'Ko' | transloco }}</small
             >
           }
         </label>
 
         <div class="import-format-note">
-          <strong>Colonnes requises</strong>
+          <strong>{{ 'Colonnes requises' | transloco }}</strong>
           <code>email, firstName, lastName, roleCode, password</code>
           <small
-            >Le mot de passe est obligatoire pour SCHOOL_ADMIN et PLATFORM_ADMIN. Pour les autres
-            rôles, laissez cette cellule vide.</small
+            >{{ 'Le mot de passe est obligatoire pour SCHOOL_ADMIN et PLATFORM_ADMIN. Pour les autres rôles, laissez cette cellule vide.' | transloco }}</small
           >
         </div>
 
         @if (importError()) {
-          <p class="form-error" role="alert">{{ importError() }}</p>
+          <p class="form-error" role="alert">{{ importError()! | transloco }}</p>
         }
 
         @if (importReport(); as report) {
           <section class="import-results" aria-live="polite">
             <div class="import-summary">
-              <strong>Import terminé</strong>
-              <span>{{ report.created }} créé(s)</span>
+              <strong>{{ 'Import terminé' | transloco }}</strong>
+              <span>{{ '{n} créé(s)' | transloco: { n: report.created } }}</span>
               @if (report.failed) {
-                <span class="import-failed-count">{{ report.failed }} erreur(s)</span>
+                <span class="import-failed-count">{{ '{n} erreur(s)' | transloco: { n: report.failed } }}</span>
               }
               @if (report.emailFailed) {
                 <span class="import-email-count"
-                  >{{ report.emailFailed }} courriel(s) non envoyé(s)</span
+                  >{{ '{n} courriel(s) non envoyé(s)' | transloco: { n: report.emailFailed } }}</span
                 >
               }
             </div>
@@ -668,7 +685,7 @@
                   [class.import-result-warning]="result.status === 'CREATED_EMAIL_FAILED'"
                 >
                   <span
-                    >Ligne {{ result.rowNumber }} · {{ result.email || 'adresse manquante' }}</span
+                    >{{ 'Ligne {n}' | transloco: { n: result.rowNumber } }} · {{ result.email || ('adresse manquante' | transloco) }}</span
                   >
                   <small>{{ result.message }}</small>
                 </li>
@@ -685,7 +702,7 @@
           [disabled]="importing()"
           (click)="closeImport()"
         >
-          Fermer
+          {{ 'Fermer' | transloco }}
         </button>
         <button
           class="button button-primary"
@@ -693,7 +710,7 @@
           [disabled]="importing() || (canChooseSchool() && (schoolsLoading() || !!schoolsError()))"
           (click)="submitImport()"
         >
-          {{ importing() ? 'Import en cours…' : 'Importer les utilisateurs' }}
+          {{ (importing() ? 'Import en cours…' : 'Importer les utilisateurs') | transloco }}
         </button>
       </footer>
     </section>
@@ -713,14 +730,10 @@
         target.status === 'ACTIVE' ? '!' : '✓'
       }}</span>
       <h2 id="status-title">
-        {{ target.status === 'ACTIVE' ? 'Suspendre ce compte ?' : 'Activer ce compte ?' }}
+        {{ (target.status === 'ACTIVE' ? 'Suspendre ce compte ?' : 'Activer ce compte ?') | transloco }}
       </h2>
       <p>
-        {{
-          target.status === 'ACTIVE'
-            ? 'L’utilisateur ne pourra plus se connecter. Ses sessions en cours seront révoquées.'
-            : 'L’utilisateur pourra de nouveau accéder à son compte.'
-        }}
+        {{ (target.status === 'ACTIVE' ? 'L’utilisateur ne pourra plus se connecter. Ses sessions en cours seront révoquées.' : 'L’utilisateur pourra de nouveau accéder à son compte.') | transloco }}
       </p>
       <div class="dialog-actions">
         <button
@@ -729,7 +742,7 @@
           [disabled]="statusSaving()"
           (click)="statusTarget.set(null)"
         >
-          Annuler
+          {{ 'Annuler' | transloco }}
         </button>
         <button
           class="button"
@@ -739,13 +752,7 @@
           [disabled]="statusSaving()"
           (click)="confirmStatusChange()"
         >
-          {{
-            statusSaving()
-              ? 'Mise à jour…'
-              : target.status === 'ACTIVE'
-                ? 'Suspendre le compte'
-                : 'Activer le compte'
-          }}
+          {{ (statusSaving() ? 'Mise à jour…' : target.status === 'ACTIVE' ? 'Suspendre le compte' : 'Activer le compte') | transloco }}
         </button>
       </div>
     </section>
@@ -769,14 +776,12 @@
           <path d="M10 11v5M14 11v5" />
         </svg>
       </span>
-      <h2 id="delete-title">Supprimer définitivement ce compte ?</h2>
+      <h2 id="delete-title">{{ 'Supprimer définitivement ce compte ?' | transloco }}</h2>
       <p>
-        Le compte de <strong>{{ target.firstName }} {{ target.lastName }}</strong> sera supprimé,
-        ainsi que ses sessions et affectations de rôles. Cette action est irréversible. Pour
-        conserver son historique, choisissez plutôt « Suspendre ».
+        {{ 'Le compte de' | transloco }} <strong>{{ target.firstName }} {{ target.lastName }}</strong> {{ 'sera supprimé, ainsi que ses sessions et affectations de rôles. Cette action est irréversible. Pour conserver son historique, choisissez plutôt « Suspendre ».' | transloco }}
       </p>
       @if (actionError()) {
-        <p class="form-error" role="alert">{{ actionError() }}</p>
+        <p class="form-error" role="alert">{{ actionError()! | transloco }}</p>
       }
       <div class="dialog-actions">
         <button
@@ -785,7 +790,7 @@
           [disabled]="deleting()"
           (click)="deleteTarget.set(null)"
         >
-          Annuler
+          {{ 'Annuler' | transloco }}
         </button>
         <button
           class="button button-danger"
@@ -793,7 +798,7 @@
           [disabled]="deleting()"
           (click)="confirmDelete()"
         >
-          {{ deleting() ? 'Suppression…' : 'Supprimer définitivement' }}
+          {{ (deleting() ? 'Suppression…' : 'Supprimer définitivement') | transloco }}
         </button>
       </div>
     </section>

@@ -3,18 +3,22 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
+import { Language } from '../../../../core/services/language';
 import { DashboardSummary } from '../../models/dashboard.model';
 import { DashboardService } from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [TranslocoPipe, CommonModule, RouterLink],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css'],
 })
 export class Dashboard {
   private readonly api = inject(DashboardService);
+  private readonly language = inject(Language);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly summary = signal<DashboardSummary | null>(null);
@@ -28,31 +32,50 @@ export class Dashboard {
     if (!data) return [];
     return [
       {
-        label: 'Établissements',
+        label: t('Établissements'),
         value: data.schools.total,
-        detail: `${data.schools.active} actifs · ${data.schools.inactive} inactifs`,
+        detail: t('{active} actif(s) · {inactive} inactif(s)'),
+        params: { active: data.schools.active, inactive: data.schools.inactive },
         color: 'blue',
         icon: 'school',
       },
       {
-        label: 'Utilisateurs',
+        label: t('Utilisateurs'),
         value: data.users.total,
-        detail: 'Comptes enregistrés',
+        detail: t('Comptes enregistrés'),
         color: 'sand',
         icon: 'users',
       },
       {
-        label: 'Utilisateurs actifs',
+        label: t('Utilisateurs actifs'),
         value: data.users.active,
-        detail: 'Comptes au statut actif',
+        detail: t('Comptes au statut actif'),
         color: 'sage',
         icon: 'active',
       },
       {
-        label: 'Invitations en attente',
+        label: t('Espaces documentaires'),
+        value: data.spaces.total,
+        detail: t('Corpus actifs sur la plateforme'),
+        color: 'blue',
+        icon: 'space',
+      },
+      {
+        label: t('Sources documentaires'),
+        value: data.sources.total,
+        detail: t('{errors} en erreur · {pending} à traiter'),
+        params: {
+          errors: data.sources.error,
+          pending: data.sources.processing + data.sources.pending,
+        },
+        color: data.sources.error ? 'coral' : 'sage',
+        icon: 'documents',
+      },
+      {
+        label: t('Invitations en attente'),
         value: data.users.invited,
-        detail: 'Comptes au statut invité',
-        color: 'coral',
+        detail: t('Comptes au statut invité'),
+        color: 'sand',
         icon: 'invite',
       },
     ];
@@ -62,9 +85,9 @@ export class Dashboard {
     const users = this.summary()?.users;
     if (!users) return [];
     return [
-      { label: 'Actifs', value: users.active, color: 'var(--dashboard-sage)' },
-      { label: 'Invités', value: users.invited, color: 'var(--dashboard-sand)' },
-      { label: 'Suspendus', value: users.suspended, color: 'var(--dashboard-coral)' },
+      { label: t('Actifs'), value: users.active, color: 'var(--dashboard-sage)' },
+      { label: t('Invités'), value: users.invited, color: 'var(--dashboard-sand)' },
+      { label: t('Suspendus'), value: users.suspended, color: 'var(--dashboard-coral)' },
     ];
   });
 
@@ -152,15 +175,15 @@ export class Dashboard {
 
   monthLabel(month: string): string {
     const date = new Date(`${month}-01T00:00:00`);
-    return new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(date);
+    return new Intl.DateTimeFormat(this.language.current(), { month: 'short' }).format(date);
   }
 
   private errorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       return error.status === 0
-        ? 'Le serveur est injoignable. Vérifiez votre connexion puis réessayez.'
-        : (error.error?.message ?? 'Une erreur est survenue. Veuillez réessayer.');
+        ? t('Le serveur est injoignable. Vérifiez votre connexion puis réessayez.')
+        : (error.error?.message ?? t('Une erreur est survenue. Veuillez réessayer.'));
     }
-    return 'Une erreur inattendue est survenue.';
+    return t('Une erreur inattendue est survenue.');
   }
 }

@@ -2,12 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { switchMap, of } from 'rxjs';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { t } from '../../../../core/i18n/t';
 import { Etablissement, EtablissementPayload } from '../../models/etablissement.model';
 import { EtablissementsService } from '../../services/etablissements.service';
 
 @Component({
   selector: 'app-etablissement-form',
-  imports: [ReactiveFormsModule],
+  imports: [TranslocoPipe, ReactiveFormsModule],
   templateUrl: './etablissement-form.html',
 })
 export class EtablissementForm implements OnInit {
@@ -126,7 +128,7 @@ export class EtablissementForm implements OnInit {
           this.submitting.set(false);
           const msg = err.error?.message;
           this.errorMessage.set(
-            Array.isArray(msg) ? msg.join(' · ') : (msg ?? "Une erreur est survenue, réessaie."),
+            Array.isArray(msg) ? msg.join(' · ') : (msg ?? t('Une erreur est survenue. Réessayez.')),
           );
         },
       });

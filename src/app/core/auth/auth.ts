@@ -7,16 +7,14 @@ import { Session, SessionUpdate } from '../../shared/models/session';
 import { LogoutReason } from './logout-reason';
 
 const KEY = 'spacehub.session';
-const MAX_TIMEOUT = 2_147_483_647; 
+const MAX_TIMEOUT = 2_147_483_647;
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const;
 
 export interface LogoutOptions {
- 
   reason?: LogoutReason;
-  
+
   notifyServer?: boolean;
 }
-
 
 function tokenExpiry(token: string): number | null {
   try {
@@ -34,7 +32,7 @@ export class Auth {
   private router = inject(Router);
 
   private _session = signal<Session | null>(null);
- 
+
   private remembered = false;
   private expiryTimer?: ReturnType<typeof setTimeout>;
   private inactivityTimer?: ReturnType<typeof setTimeout>;
@@ -73,6 +71,13 @@ export class Auth {
       .pipe(tap((s) => this.startSession(s, rememberMe)));
   }
 
+  resetPassword(token: string, newPassword: string): Observable<{ reset: true }> {
+    return this.http.post<{ reset: true }>(`${environment.apiUrl}/auth/password-reset`, {
+      token,
+      newPassword,
+    });
+  }
+
   /**
    * Déconnexion locale + fermeture de la session côté serveur.
    * Sans effet si personne n'est connecté (plusieurs 401 simultanés ne déclenchent qu'une déconnexion).
@@ -85,7 +90,11 @@ export class Auth {
     if (notifyServer) {
       // Le jeton est passé explicitement : la session locale est effacée juste après
       this.http
-        .post(`${environment.apiUrl}/auth/logout`, {}, { headers: { Authorization: `Bearer ${session.accessToken}` } })
+        .post(
+          `${environment.apiUrl}/auth/logout`,
+          {},
+          { headers: { Authorization: `Bearer ${session.accessToken}` } },
+        )
         .subscribe({ error: () => undefined });
     }
     this.endSession();
@@ -190,9 +199,12 @@ export class Auth {
     const expiry = tokenExpiry(token);
     if (expiry === null) return;
     const delay = Math.min(expiry - Date.now(), MAX_TIMEOUT);
-    this.expiryTimer = setTimeout(() => {
-      if (!this.checkExpiry()) this.scheduleExpiry(token); // délai plafonné : on reprogramme
-    }, Math.max(delay, 0));
+    this.expiryTimer = setTimeout(
+      () => {
+        if (!this.checkExpiry()) this.scheduleExpiry(token); // délai plafonné : on reprogramme
+      },
+      Math.max(delay, 0),
+    );
   }
 
   private scheduleInactivity(): void {
@@ -215,6 +227,9 @@ export class Auth {
     if (event.key !== KEY || event.newValue !== null) return;
     if (!this._session() || !this.remembered) return; // concerne seulement les sessions partagées
     this.endSession();
-    void this.router.navigate(['/login'], { queryParams: { reason: 'other-tab' }, replaceUrl: true });
+    void this.router.navigate(['/login'], {
+      queryParams: { reason: 'other-tab' },
+      replaceUrl: true,
+    });
   }
 }

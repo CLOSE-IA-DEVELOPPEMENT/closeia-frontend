@@ -50,6 +50,13 @@ export class UsersService {
     return this.http.patch<ManagedUser>(`${this.base}/${id}/status`, { status });
   }
 
+  sendAccessEmail(id: string): Observable<{ sent: true }> {
+    return this.http.post<{ sent: true }>(
+      `${environment.apiUrl}/auth/users/${id}/access-email`,
+      {},
+    );
+  }
+
   remove(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }

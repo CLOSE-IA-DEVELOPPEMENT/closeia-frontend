@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { Language } from '../../../../core/services/language';
+import { provideI18n } from '../../../../core/i18n/provide-i18n';
 import { DashboardSummary } from '../../models/dashboard.model';
 import { DashboardService } from '../../services/dashboard.service';
 import { Dashboard } from './dashboard';
@@ -41,12 +43,30 @@ describe('Dashboard', () => {
         },
       ],
     },
+    spaces: { total: 3 },
+    sources: {
+      total: 8,
+      pending: 1,
+      processing: 2,
+      available: 4,
+      error: 1,
+      recentErrors: [
+        {
+          id: 'source-1',
+          spaceId: 'space-1',
+          spaceName: 'Cours',
+          title: 'Cours.pdf',
+          updatedAt: '2026-11-20T08:00:00.000Z',
+        },
+      ],
+    },
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Dashboard],
       providers: [
+        provideI18n(),
         provideRouter([]),
         {
           provide: DashboardService,
@@ -62,6 +82,7 @@ describe('Dashboard', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {
@@ -71,7 +92,21 @@ describe('Dashboard', () => {
   it('renders metrics and recent establishments from the API response', () => {
     expect(fixture.nativeElement.textContent).toContain('14');
     expect(fixture.nativeElement.textContent).toContain('Établissement test');
-    expect(component.metrics().map((metric) => metric.value)).toEqual([2, 14, 10, 3]);
+    expect(component.metrics().map((metric) => metric.value)).toEqual([2, 14, 10, 3, 8, 3]);
+    expect(fixture.nativeElement.textContent).toContain('Cours.pdf');
+    expect(fixture.nativeElement.textContent).toContain('En erreur');
+  });
+
+  it('displays the page in English when the language changes', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined });
+    await TestBed.inject(Language).set('en');
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Dashboard');
+    expect(text).toContain(' active out of ');
+    expect(text).not.toContain('Tableau de bord');
+    expect(text).toContain('Cours.pdf');
+    vi.unstubAllGlobals();
   });
 
   it('builds the registration chart from the returned monthly values', () => {

@@ -1,9 +1,9 @@
 <main class="account-settings">
   <header class="page-header">
     <div>
-      <span class="eyebrow">{{ 'account.profile' | transloco }}</span>
-      <h1>{{ 'account.title' | transloco }}</h1>
-      <p>{{ 'account.subtitle' | transloco }}</p>
+      <span class="eyebrow">{{ 'Profil' | transloco }}</span>
+      <h1>{{ 'Paramètres du compte' | transloco }}</h1>
+      <p>{{ 'Gérez votre profil, la sécurité et l’apparence de votre espace.' | transloco }}</p>
     </div>
   </header>
 
@@ -14,12 +14,12 @@
   }
 
   @if (loading()) {
-    <section class="loading-card" role="status">{{ 'account.loading' | transloco }}</section>
+    <section class="loading-card" role="status">{{ 'Chargement des informations de votre compte…' | transloco }}</section>
   } @else if (loadError()) {
     <section class="loading-card load-error" role="alert">
       <p>{{ loadError() | transloco }}</p>
       <button class="button button-secondary" type="button" (click)="loadProfile()">
-        {{ 'account.retry' | transloco }}
+        {{ 'Réessayer' | transloco }}
       </button>
     </section>
   } @else if (profile(); as account) {
@@ -30,13 +30,13 @@
           <div class="identity-title">
             <h2>{{ account.fullName }}</h2>
             <span class="status-badge" [class.status-invited]="account.status === 'INVITED'" [class.status-suspended]="account.status === 'SUSPENDED'">
-              <i></i>{{ ('account.' + account.status.toLowerCase()) | transloco }}
+              <i></i>{{ statusLabels[account.status] | transloco }}
             </span>
           </div>
           <p>{{ account.email }}</p>
           <div class="role-list">
             @for (role of account.roles; track role.code) {
-              <span class="role-chip">{{ role.name }}</span>
+              <span class="role-chip">{{ role.name | transloco }}</span>
             }
           </div>
         </div>
@@ -44,8 +44,8 @@
       <div class="profile-photo-note">
         <span class="photo-indicator" aria-hidden="true">G</span>
         <div>
-          <strong>{{ (account.isGoogleConnected ? 'account.googlePhoto' : 'account.profilePhoto') | transloco }}</strong>
-          <p>{{ (account.isGoogleConnected ? 'account.googlePhotoHint' : 'account.profileHint') | transloco }}</p>
+          <strong>{{ (account.isGoogleConnected ? 'Photo de profil Google' : 'Photo de profil') | transloco }}</strong>
+          <p>{{ (account.isGoogleConnected ? 'Votre photo est synchronisée depuis votre compte Google Workspace.' : 'Informations personnelles associées à votre compte.') | transloco }}</p>
         </div>
       </div>
     </section>
@@ -56,15 +56,15 @@
           <header class="card-heading">
             <div class="heading-icon icon-blue" aria-hidden="true">01</div>
             <div>
-              <h2>{{ 'account.personalInfo' | transloco }}</h2>
-              <p>{{ 'account.profileHint' | transloco }}</p>
+              <h2>{{ 'Informations personnelles' | transloco }}</h2>
+              <p>{{ 'Informations personnelles associées à votre compte.' | transloco }}</p>
             </div>
           </header>
 
           <form class="settings-form" (ngSubmit)="saveProfile()">
             <div class="field-pair">
               <label class="field">
-                <span>{{ 'account.firstName' | transloco }}</span>
+                <span>{{ 'Prénom' | transloco }}</span>
                 <input
                   type="text"
                   name="firstName"
@@ -75,7 +75,7 @@
                 />
               </label>
               <label class="field">
-                <span>{{ 'account.lastName' | transloco }}</span>
+                <span>{{ 'Nom' | transloco }}</span>
                 <input
                   type="text"
                   name="lastName"
@@ -87,13 +87,13 @@
               </label>
             </div>
             <label class="field">
-              <span>{{ 'account.email' | transloco }}</span>
+              <span>{{ 'Adresse e-mail' | transloco }}</span>
               <input type="email" [value]="account.email" readonly />
-              <small>{{ 'account.emailHint' | transloco }}</small>
+              <small>{{ 'Cette adresse est associée à votre compte Google Workspace.' | transloco }}</small>
             </label>
             <div class="form-actions">
               <button class="button button-primary" type="submit" [disabled]="profileSaving()">
-                {{ (profileSaving() ? 'account.saving' : 'account.saveProfile') | transloco }}
+                {{ (profileSaving() ? 'Enregistrement…' : 'Enregistrer le profil') | transloco }}
               </button>
             </div>
           </form>
@@ -103,27 +103,27 @@
           <header class="card-heading">
             <div class="heading-icon icon-sage" aria-hidden="true">02</div>
             <div>
-              <h2>{{ 'account.accountInfo' | transloco }}</h2>
-              <p>{{ 'account.profile' | transloco }}</p>
+              <h2>{{ 'Informations du compte' | transloco }}</h2>
+              <p>{{ 'Profil' | transloco }}</p>
             </div>
           </header>
           <dl class="details-list">
             <div>
-              <dt>{{ 'account.accountId' | transloco }}</dt>
+              <dt>{{ 'Identifiant' | transloco }}</dt>
               <dd class="account-id">{{ account.id }}</dd>
             </div>
             <div>
-              <dt>{{ 'account.school' | transloco }}</dt>
+              <dt>{{ 'Établissement' | transloco }}</dt>
               <dd>{{ account.school?.name || '—' }}</dd>
             </div>
             <div>
-              <dt>{{ 'account.createdAt' | transloco }}</dt>
+              <dt>{{ 'Compte créé le' | transloco }}</dt>
               <dd>{{ account.createdAt | date: 'dd MMM yyyy' }}</dd>
             </div>
             <div>
-              <dt>{{ 'account.lastLogin' | transloco }}</dt>
+              <dt>{{ 'Dernière connexion' | transloco }}</dt>
               <dd>
-                {{ account.lastLoginAt ? (account.lastLoginAt | date: 'dd MMM yyyy, HH:mm') : ('account.never' | transloco) }}
+                {{ account.lastLoginAt ? (account.lastLoginAt | date: 'dd MMM yyyy, HH:mm') : ('Aucune connexion enregistrée' | transloco) }}
               </dd>
             </div>
           </dl>
@@ -135,15 +135,15 @@
           <header class="card-heading">
             <div class="heading-icon icon-coral" aria-hidden="true">03</div>
             <div>
-              <h2>{{ 'account.security' | transloco }}</h2>
-              <p>{{ 'account.securityHint' | transloco }}</p>
+              <h2>{{ 'Sécurité' | transloco }}</h2>
+              <p>{{ 'Le mot de passe n’est jamais consultable. Vous pouvez le modifier ici.' | transloco }}</p>
             </div>
           </header>
 
           @if (account.hasPassword) {
             <form class="settings-form" (ngSubmit)="changePassword()">
               <label class="field">
-                <span>{{ 'account.currentPassword' | transloco }}</span>
+                <span>{{ 'Mot de passe actuel' | transloco }}</span>
                 <input
                   type="password"
                   name="currentPassword"
@@ -153,7 +153,7 @@
                 />
               </label>
               <label class="field">
-                <span>{{ 'account.newPassword' | transloco }}</span>
+                <span>{{ 'Nouveau mot de passe' | transloco }}</span>
                 <input
                   type="password"
                   name="newPassword"
@@ -163,10 +163,10 @@
                   maxlength="128"
                   required
                 />
-                <small>{{ 'account.passwordHint' | transloco }}</small>
+                <small>{{ '12 caractères minimum.' | transloco }}</small>
               </label>
               <label class="field">
-                <span>{{ 'account.confirmPassword' | transloco }}</span>
+                <span>{{ 'Confirmer le nouveau mot de passe' | transloco }}</span>
                 <input
                   type="password"
                   name="confirmPassword"
@@ -179,7 +179,7 @@
               </label>
               <div class="form-actions">
                 <button class="button button-primary" type="submit" [disabled]="passwordSaving()">
-                  {{ (passwordSaving() ? 'account.updatingPassword' : 'account.updatePassword') | transloco }}
+                  {{ (passwordSaving() ? 'Modification…' : 'Modifier le mot de passe') | transloco }}
                 </button>
               </div>
             </form>
@@ -187,8 +187,8 @@
             <div class="google-security">
               <span class="google-mark" aria-hidden="true">G</span>
               <div>
-                <strong>{{ 'account.googlePassword' | transloco }}</strong>
-                <p>{{ 'account.googlePasswordHint' | transloco }}</p>
+                <strong>{{ 'Authentification Google Workspace' | transloco }}</strong>
+                <p>{{ 'Votre mot de passe est géré par Google. Connectez-vous à votre compte Google pour le modifier.' | transloco }}</p>
               </div>
             </div>
           }
@@ -198,11 +198,11 @@
           <header class="card-heading">
             <div class="heading-icon icon-sand" aria-hidden="true">04</div>
             <div>
-              <h2>{{ 'account.appearance' | transloco }}</h2>
-              <p>{{ 'account.appearanceHint' | transloco }}</p>
+              <h2>{{ 'Apparence' | transloco }}</h2>
+              <p>{{ 'Choisissez un thème ou suivez automatiquement votre appareil.' | transloco }}</p>
             </div>
           </header>
-          <div class="theme-options" role="group" [attr.aria-label]="'account.appearance' | transloco">
+          <div class="theme-options" role="group" [attr.aria-label]="'Apparence' | transloco">
             @for (option of themeOptions; track option.value) {
               <button
                 type="button"
