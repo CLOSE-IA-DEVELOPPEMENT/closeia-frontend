@@ -38,7 +38,8 @@ ul {
 h1 {
   font-size: 1.6rem;
   font-weight: 750;
-  margin: 0.4rem 0 0.2rem;
+  line-height: 1.2;
+  margin: 0;
 }
 
 h2 {
@@ -59,9 +60,37 @@ small {
   font-size: 0.74rem;
 }
 
-header a {
-  color: var(--muted);
-  font-size: 0.8rem;
+header {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.9rem;
+}
+
+.back {
+  align-items: center;
+  background: #c2572f;
+  border-radius: 0.75rem;
+  color: #fff;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 2.75rem;
+  justify-content: center;
+  transition: background 150ms ease;
+  width: 2.75rem;
+}
+
+.back:hover {
+  background: #a94823;
+}
+
+.back svg {
+  fill: none;
+  height: 1.35rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  width: 1.35rem;
 }
 
 .card {
