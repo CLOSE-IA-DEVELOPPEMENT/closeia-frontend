@@ -10,6 +10,7 @@ export interface AssignmentUser {
   firstName: string;
   lastName: string;
   status: 'ACTIVE' | 'INVITED' | 'SUSPENDED';
+  groups?: { id: string; name: string }[];
 }
 
 export interface AssignmentSchool {

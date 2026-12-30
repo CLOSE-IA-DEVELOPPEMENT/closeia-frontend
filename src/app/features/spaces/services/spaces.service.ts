@@ -3,11 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
+  AudienceOptions,
   DocumentGroup,
   DocumentSource,
   DocumentSpace,
   GroupMember,
   GroupMemberImportResult,
+  GroupRef,
   SchoolOption,
   SourceMetadata,
   SpacePayload,
@@ -20,6 +22,10 @@ export class SpacesService {
 
   listSchools(): Observable<SchoolOption[]> {
     return this.http.get<SchoolOption[]>(`${this.base}/spaces/schools`);
+  }
+
+  audience(schoolId: string): Observable<AudienceOptions> {
+    return this.http.get<AudienceOptions>(`${this.base}/spaces/audience`, { params: { schoolId } });
   }
 
   listSpaces(): Observable<DocumentSpace[]> {
@@ -119,6 +125,10 @@ export class SpacesService {
     );
   }
 
+  setUserGroups(userId: string, groupIds: string[]): Observable<GroupRef[]> {
+    return this.http.put<GroupRef[]>(`${this.base}/groups/users/${userId}`, { groupIds });
+  }
+
   removeMember(groupId: string, userId: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/groups/${groupId}/members/${userId}`);
   }
@@ -130,7 +140,10 @@ export class SpacesService {
     if (metadata.author !== undefined) body.append('author', metadata.author);
     if (metadata.documentDate !== undefined) body.append('documentDate', metadata.documentDate);
     if (metadata.tags !== undefined) body.append('tags', JSON.stringify(metadata.tags));
-    if (metadata.groupIds !== undefined) body.append('groupIds', JSON.stringify(metadata.groupIds));
+    for (const key of ['groupIds', 'classNames', 'roleCodes'] as const) {
+      const value = metadata[key];
+      if (value !== undefined) body.append(key, JSON.stringify(value));
+    }
     return this.http.post<DocumentSource>(url, body);
   }
 }

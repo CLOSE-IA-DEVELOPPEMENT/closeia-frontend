@@ -72,11 +72,35 @@ describe('SpaceManagement', () => {
     },
   ];
 
+  const groups: DocumentGroup[] = [
+    {
+      id: 'group-1',
+      schoolId: 'school-1',
+      name: 'L3 Informatique',
+      description: null,
+      isActive: true,
+      memberCount: 2,
+    },
+  ];
+  const created: unknown[] = [];
+  const updated: unknown[] = [];
+
   beforeEach(async () => {
+    created.length = 0;
+    updated.length = 0;
     const service = {
-      listSchools: () => of([]),
+      listSchools: () => of([{ id: 'school-1', name: 'École', code: 'E1' }]),
       listSpaces: () => of(spaces),
-      listGroups: () => of([] as DocumentGroup[]),
+      listGroups: () => of(groups),
+      audience: () => of({ classNames: ['3e A'], roles: [{ code: 'STUDENT', name: 'Étudiant' }] }),
+      createSpace: (payload: unknown) => {
+        created.push(payload);
+        return of(spaces[0]);
+      },
+      updateSource: (_space: string, _source: string, metadata: unknown) => {
+        updated.push(metadata);
+        return of(sources[0]);
+      },
       listSources: (spaceId: string) => of(spaceId === 'space-school' ? sources : []),
     };
     await TestBed.configureTestingModule({
@@ -94,40 +118,73 @@ describe('SpaceManagement', () => {
     fixture.detectChanges();
   });
 
+  const page = () => fixture.nativeElement as HTMLElement;
+  const button = (text: string) =>
+    [...page().querySelectorAll('button')].find((item) => item.textContent?.includes(text))!;
+  const click = (text: string) => {
+    button(text).click();
+    fixture.detectChanges();
+  };
+  const type = (selector: string, value: string) => {
+    const field = page().querySelector<HTMLInputElement>(selector)!;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+
   it('filters spaces by search text and privacy', () => {
-    const search = fixture.nativeElement.querySelector(
-      'input[placeholder="Rechercher un espace, établissement…"]',
-    ) as HTMLInputElement;
-    search.value = 'notes';
-    search.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
+    type('input[type="search"]', 'notes');
+    expect(page().querySelectorAll('.card')).toHaveLength(1);
+    expect(page().textContent).toContain('Notes personnelles');
 
-    expect(fixture.nativeElement.querySelectorAll('.overview-card')).toHaveLength(1);
-    expect(fixture.nativeElement.textContent).toContain('Notes personnelles');
-
-    search.value = '';
-    search.dispatchEvent(new Event('input'));
-    const privacy = fixture.nativeElement.querySelector('.overview-view select') as HTMLSelectElement;
-    privacy.value = 'SCHOOL';
-    privacy.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelectorAll('.overview-card')).toHaveLength(1);
-    expect(fixture.nativeElement.textContent).toContain('Cours de mathématiques');
+    type('input[type="search"]', '');
+    click('École');
+    expect(page().querySelectorAll('.card')).toHaveLength(1);
+    expect(page().textContent).toContain('Cours de mathématiques');
   });
 
-  it('filters document sources by processing status', () => {
-    (fixture.nativeElement.querySelector('.overview-card') as HTMLButtonElement).click();
+  it('filters documents by processing status', () => {
+    click('Cours de mathématiques');
+    click('En erreur');
+    expect(page().textContent).toContain('Géométrie.pdf');
+    expect(page().textContent).not.toContain('Algèbre.pdf');
+  });
+
+  it('requires the owning groups when a space is reserved to groups', async () => {
+    click('Créer un espace');
+    await fixture.whenStable();
+    type('[name="spaceName"]', 'Réseaux');
+    page().querySelectorAll<HTMLInputElement>('input[name="spacePrivacy"]')[1].click();
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    const status = fixture.nativeElement.querySelector(
-      '.source-browser-toolbar select',
-    ) as HTMLSelectElement;
-    status.value = 'ERROR';
-    status.dispatchEvent(new Event('change'));
+    click('Créer l’espace');
+    expect(created).toEqual([]);
+    expect(page().querySelector('.panel-error')?.textContent).toContain('au moins un groupe');
+
+    page().querySelector<HTMLInputElement>('.option input')!.click();
+    click('Créer l’espace');
+    expect(created).toEqual([
+      expect.objectContaining({ name: 'Réseaux', privacy: 'GROUPS', groupIds: ['group-1'] }),
+    ]);
+  });
+
+  it('shares a document with a class only', async () => {
+    click('Cours de mathématiques');
+    click('Modifier et partager');
+    await fixture.whenStable();
+    page().querySelectorAll<HTMLInputElement>('input[name="audience"]')[1].click();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Géométrie.pdf');
-    expect(fixture.nativeElement.textContent).not.toContain('Algèbre.pdf');
+    click('Enregistrer');
+    expect(updated).toEqual([]);
+
+    [...page().querySelectorAll<HTMLLabelElement>('.option')]
+      .find((option) => option.textContent?.includes('3e A'))!
+      .click();
+    click('Enregistrer');
+    expect(updated).toEqual([
+      expect.objectContaining({ groupIds: [], classNames: ['3e A'], roleCodes: [] }),
+    ]);
   });
 });

@@ -99,6 +99,7 @@ export const AUDIT_ACTION_GROUPS: readonly {
       { code: 'groups.delete', label: t('Suppression d’un groupe') },
       { code: 'groups.member_add', label: t('Ajout d’un membre à un groupe') },
       { code: 'groups.member_import', label: t('Import de membres dans un groupe') },
+      { code: 'groups.user_set', label: t('Modification des groupes d’un utilisateur') },
       { code: 'groups.member_remove', label: t('Retrait d’un membre d’un groupe') },
     ],
   },
