@@ -368,6 +368,12 @@
   font-size: 0.85rem;
 }
 
+.handled-badge {
+  color: #248658;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
 .report-reason {
   color: var(--report-ink);
   font-size: 0.73rem;

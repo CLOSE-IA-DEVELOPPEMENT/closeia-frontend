@@ -7,6 +7,9 @@
         {{ 'Consultez les réponses signalées, leur question d’origine et les informations du modèle.' | transloco }}
       </p>
     </div>
+    @if (canFilterSchool()) {
+      <a class="secondary-button" routerLink="/conversations/ai-model">{{ 'Modèle d’IA' | transloco }}</a>
+    }
     <div class="reports-total" aria-live="polite">
       <span class="total-dot" aria-hidden="true"></span>
       <strong>{{ meta().total }}</strong>
@@ -33,6 +36,15 @@
         (ngModelChange)="onSearch($event)"
         [placeholder]="'Question, réponse, utilisateur…' | transloco"
       />
+    </label>
+
+    <label class="filter-control">
+      <span class="sr-only">{{ 'État' | transloco }}</span>
+      <select [value]="status()" (change)="onStatusChange($any($event.target).value)">
+        <option value="pending">{{ 'À traiter' | transloco }}</option>
+        <option value="handled">{{ 'Traités' | transloco }}</option>
+        <option value="">{{ 'Tous les états' | transloco }}</option>
+      </select>
     </label>
 
     <label class="filter-control">
@@ -111,6 +123,9 @@
             <div class="report-main">
               <div class="report-meta">
                 <span class="report-badge"><span aria-hidden="true">!</span> {{ 'Signalée' | transloco }}</span>
+                @if (report.status === 'handled') {
+                  <span class="handled-badge">✓ {{ 'Traité' | transloco }}</span>
+                }
                 <span class="report-reason">{{ reasonLabel(report) | transloco }}</span>
                 <time [attr.datetime]="report.reportedAt">
                   {{ report.reportedAt | date: 'd MMM yyyy · HH:mm' }}
@@ -203,6 +218,11 @@
                   <p class="message-content">{{ report.answer }}</p>
                 </section>
               </div>
+              <app-report-handling
+                [report]="report"
+                [canHandle]="canDismissReports()"
+                (handled)="onHandled()"
+              />
               <footer class="detail-footer">
                 <span>
                   <strong>{{ 'Établissement' | transloco }}</strong>

@@ -97,6 +97,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'conversations/ai-model',
+        canActivate: [permissionGuard('conversations.write')],
+        loadComponent: () =>
+          import('./features/ai-models/pages/ai-model-list/ai-model-list').then(
+            (m) => m.AiModelList,
+          ),
+      },
+      {
         path: 'audit',
         canActivate: [permissionGuard('audit.read')],
         loadComponent: () =>

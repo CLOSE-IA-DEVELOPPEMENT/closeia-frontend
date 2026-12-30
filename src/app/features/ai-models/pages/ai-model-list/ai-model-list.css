@@ -1,0 +1,197 @@
+:host {
+  --ink: #172b42;
+  --muted: #68798d;
+  --line: #e2e8f0;
+  --surface: #fff;
+  --brand: #9d3341;
+  --ok: #248658;
+  color: var(--ink);
+  display: block;
+}
+
+:host-context(.dark) {
+  --ink: #e7eef8;
+  --muted: #9aabc0;
+  --line: #2b3a4e;
+  --surface: #111d2c;
+  --brand: #f3949e;
+  --ok: #73d5ad;
+}
+
+.page,
+ul {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.page {
+  margin: auto;
+  max-width: 960px;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 1.6rem;
+  font-weight: 750;
+  margin: 0.4rem 0 0.2rem;
+}
+
+h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+p {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin: 0.3rem 0 0;
+}
+
+small {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+header a {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  margin: 0;
+  padding: 1rem;
+}
+
+.notice {
+  color: var(--ok);
+}
+
+.error {
+  align-items: center;
+  color: var(--brand);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+dl {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin: 0.9rem 0 0;
+}
+
+dt {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+dd {
+  font-size: 1.4rem;
+  font-weight: 750;
+  margin: 0;
+}
+
+.reached dd,
+.verdict.reached {
+  color: var(--brand);
+}
+
+.verdict {
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 650;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+}
+
+.verdict small {
+  display: block;
+  font-weight: 400;
+}
+
+.model {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.model > div {
+  flex: 1 1 18rem;
+}
+
+.current {
+  border-color: var(--ok);
+}
+
+.badge {
+  color: var(--ok);
+  font-size: 0.74rem;
+  margin-left: 0.4rem;
+}
+
+button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  min-height: 2.45rem;
+  padding: 0.5rem 0.9rem;
+}
+
+button.primary {
+  background: #9d3341;
+  border-color: #9d3341;
+  color: #fff;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #59a3de5c;
+  outline-offset: 2px;
+}
+
+.backdrop {
+  align-items: center;
+  background: rgb(10 20 32 / 56%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem;
+  position: fixed;
+  z-index: 1000;
+}
+
+.backdrop .card {
+  max-width: 28rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

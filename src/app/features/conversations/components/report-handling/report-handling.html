@@ -1,0 +1,89 @@
+<section class="block">
+  <h3>{{ 'Sources citées par l’IA' | transloco }}</h3>
+  @for (source of report().references; track source.marker) {
+    <details>
+      <summary>
+        [{{ source.marker }}] {{ source.documentName }}
+        <small>
+          {{ 'version {version}' | transloco: { version: source.version } }}
+          @if (source.page) {
+            · {{ 'page {page}' | transloco: { page: source.page } }}
+          }
+          @if (source.spaceName) {
+            · {{ source.spaceName }}
+          }
+        </small>
+      </summary>
+      <p>{{ source.excerpt }}</p>
+    </details>
+  } @empty {
+    <p class="muted">{{ 'Aucune source n’a été citée.' | transloco }}</p>
+  }
+</section>
+
+@if (showForm()) {
+  <form class="block" (submit)="$event.preventDefault(); save()">
+    <h3>{{ 'Traiter le signalement' | transloco }}</h3>
+    <fieldset>
+      <legend>{{ 'D’où vient le problème ?' | transloco }}</legend>
+      @for (option of causes; track option.code) {
+        <label class="cause">
+          <input
+            type="radio"
+            [name]="'cause-' + report().id"
+            [value]="option.code"
+            [checked]="cause() === option.code"
+            (change)="cause.set(option.code)"
+          />
+          <span>
+            {{ option.label | transloco }}
+            <small>{{ option.hint | transloco }}</small>
+          </span>
+        </label>
+      }
+    </fieldset>
+    <label class="reply">
+      <span>{{ 'Réponse à l’étudiant' | transloco }}</span>
+      <textarea
+        rows="4"
+        [attr.maxlength]="maxReply"
+        [value]="reply()"
+        (input)="reply.set($any($event.target).value)"
+        [placeholder]="'Donnez la bonne réponse ou expliquez votre décision.' | transloco"
+      ></textarea>
+      <small>{{ reply().length }}/{{ maxReply }}</small>
+    </label>
+    @if (error()) {
+      <p class="error" role="alert">{{ error()! | transloco }}</p>
+    }
+    <div class="actions">
+      @if (editing()) {
+        <button type="button" [disabled]="saving()" (click)="editing.set(false)">
+          {{ 'Annuler' | transloco }}
+        </button>
+      }
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ (saving() ? 'Enregistrement…' : 'Envoyer à l’étudiant') | transloco }}
+      </button>
+    </div>
+  </form>
+} @else if (report().status === 'handled') {
+  <section class="block done">
+    <h3>✓ {{ 'Signalement traité' | transloco }}</h3>
+    @if (causeLabel(); as label) {
+      <p class="muted">{{ label | transloco }}</p>
+    }
+    <p class="answer">{{ report().reply }}</p>
+    <p class="muted">
+      {{ report().handledAt | date: 'd MMM yyyy · HH:mm' }}
+      @if (report().handledBy) {
+        · {{ report().handledBy }}
+      }
+    </p>
+    @if (canHandle()) {
+      <div class="actions">
+        <button type="button" (click)="editing.set(true)">{{ 'Modifier' | transloco }}</button>
+      </div>
+    }
+  </section>
+}

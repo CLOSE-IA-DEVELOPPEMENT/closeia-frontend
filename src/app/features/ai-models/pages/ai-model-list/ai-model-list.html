@@ -1,0 +1,106 @@
+<section class="page">
+  <header>
+    <a routerLink="/conversations">← {{ 'Conversations signalées' | transloco }}</a>
+    <h1>{{ 'Modèle d’IA' | transloco }}</h1>
+    <p>
+      {{ 'Modèle qui rédige les réponses, pour toutes les écoles. L’indexation des documents ne change pas.' | transloco }}
+    </p>
+  </header>
+
+  @if (notice()) {
+    <p class="card notice" role="status">✓ {{ notice()! | transloco }}</p>
+  }
+  @if (error()) {
+    <div class="card error" role="alert">
+      <span>{{ error()! | transloco }}</span>
+      <button type="button" (click)="load()">{{ 'Réessayer' | transloco }}</button>
+    </div>
+  }
+
+  @if (data(); as data) {
+    @if (current(); as inUse) {
+      <section class="card">
+        <h2>{{ 'Critère de changement' | transloco }}</h2>
+        <p>
+          {{ 'Une erreur compte quand un administrateur confirme que le bon passage était cité, mais que la réponse était fausse.' | transloco }}
+        </p>
+        <dl>
+          <div [class.reached]="inUse.errorRate > data.criterion.minRate">
+            <dt>{{ 'Taux d’erreur' | transloco }}</dt>
+            <dd>{{ inUse.errorRate | percent: '1.0-1' }}</dd>
+            <small>{{ 'seuil : plus de {rate} %' | transloco: { rate: data.criterion.minRate * 100 } }}</small>
+          </div>
+          <div [class.reached]="inUse.errors >= data.criterion.minErrors">
+            <dt>{{ 'Erreurs confirmées' | transloco }}</dt>
+            <dd>{{ inUse.errors }}</dd>
+            <small>{{ 'minimum : {n}' | transloco: { n: data.criterion.minErrors } }}</small>
+          </div>
+          <div [class.reached]="inUse.answers >= data.criterion.minAnswers">
+            <dt>{{ 'Réponses données' | transloco }}</dt>
+            <dd>{{ inUse.answers }}</dd>
+            <small>{{ 'minimum : {n}' | transloco: { n: data.criterion.minAnswers } }}</small>
+          </div>
+        </dl>
+        <p class="verdict" [class.reached]="data.changeRecommended">
+          @if (data.changeRecommended) {
+            {{ 'Critère atteint : un changement de modèle est conseillé.' | transloco }}
+          } @else {
+            {{ 'Critère non atteint : gardez le modèle actuel.' | transloco }}
+          }
+          <small>{{ 'Calcul sur les {days} derniers jours.' | transloco: { days: data.criterion.days } }}</small>
+        </p>
+      </section>
+    }
+
+    <ul>
+      @for (model of data.models; track model.id) {
+        <li class="card model" [class.current]="model.id === data.currentId">
+          <div>
+            <h2>
+              {{ model.name }}
+              @if (model.id === data.currentId) {
+                <span class="badge">{{ 'Utilisé' | transloco }}</span>
+              }
+            </h2>
+            <p>{{ model.description | transloco }}</p>
+            <small>
+              {{ '{answers} réponse(s), {errors} erreur(s) confirmée(s)' | transloco: { answers: model.answers, errors: model.errors } }}
+              @if (model.id === data.currentId && data.changedAt) {
+                · {{ 'choisi le' | transloco }} {{ data.changedAt | date: 'd MMM yyyy' }}
+              }
+            </small>
+          </div>
+          @if (model.id !== data.currentId) {
+            <button type="button" [disabled]="!canChoose(model)" (click)="target.set(model)">
+              {{ (model.id === data.defaultId ? 'Revenir à ce modèle' : 'Utiliser ce modèle') | transloco }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    <p class="hint">
+      {{ 'Si le modèle choisi est saturé ou trop lent, le modèle par défaut répond à sa place.' | transloco }}
+    </p>
+  } @else if (!error()) {
+    <p class="card" role="status">{{ 'Chargement…' | transloco }}</p>
+  }
+</section>
+
+@if (target(); as model) {
+  <div class="backdrop">
+    <section class="card" role="alertdialog" aria-modal="true" aria-labelledby="change-model-title">
+      <h2 id="change-model-title">{{ 'Changer de modèle d’IA ?' | transloco }}</h2>
+      <p>
+        {{ '{name} rédigera les prochaines réponses de toutes les écoles.' | transloco: { name: model.name } }}
+      </p>
+      <div class="actions">
+        <button type="button" [disabled]="saving()" (click)="target.set(null)">
+          {{ 'Annuler' | transloco }}
+        </button>
+        <button type="button" class="primary" [disabled]="saving()" (click)="confirm()">
+          {{ (saving() ? 'Enregistrement…' : 'Confirmer') | transloco }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
