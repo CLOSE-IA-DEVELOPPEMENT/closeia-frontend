@@ -9,7 +9,11 @@ import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import { Etablissement } from '../../../etablissements/models/etablissement.model';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
-import { ReportedMessage, ReportedMessagesPeriod } from '../../models/reported-message.model';
+import {
+  REPORT_REASON_LABELS,
+  ReportedMessage,
+  ReportedMessagesPeriod,
+} from '../../models/reported-message.model';
 import { ReportedMessagesService } from '../../services/reported-messages.service';
 
 @Component({
@@ -199,6 +203,10 @@ export class ConversationList {
 
   fullName(report: ReportedMessage): string {
     return `${report.user.firstName} ${report.user.lastName}`.trim() || report.user.email;
+  }
+
+  reasonLabel(report: ReportedMessage): string {
+    return (report.reason && REPORT_REASON_LABELS[report.reason]) || t('Motif non précisé');
   }
 
   private dateRange(): { from?: string; to?: string } {

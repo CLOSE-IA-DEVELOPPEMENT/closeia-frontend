@@ -111,6 +111,7 @@
             <div class="report-main">
               <div class="report-meta">
                 <span class="report-badge"><span aria-hidden="true">!</span> {{ 'Signalée' | transloco }}</span>
+                <span class="report-reason">{{ reasonLabel(report) | transloco }}</span>
                 <time [attr.datetime]="report.reportedAt">
                   {{ report.reportedAt | date: 'd MMM yyyy · HH:mm' }}
                 </time>
@@ -168,6 +169,16 @@
 
           @if (expandedId() === report.id) {
             <div class="report-detail" [id]="'report-detail-' + report.id">
+              <section class="message-panel reason-panel">
+                <div class="message-heading">
+                  <span class="message-icon" aria-hidden="true">!</span>
+                  <div>
+                    <h3>{{ 'Motif du signalement' | transloco }}</h3>
+                    <p>{{ reasonLabel(report) | transloco }}</p>
+                  </div>
+                </div>
+                <p class="message-content">{{ report.comment || ('Aucun commentaire.' | transloco) }}</p>
+              </section>
               <div class="detail-grid">
                 <section class="message-panel question-panel">
                   <div class="message-heading">

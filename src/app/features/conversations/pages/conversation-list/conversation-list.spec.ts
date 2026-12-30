@@ -21,6 +21,8 @@ describe('ConversationList', () => {
     answeredAt: '2026-12-12T10:19:59.000Z',
     modelProvider: 'google',
     modelName: 'gemini-3.8-flash',
+    reason: 'bad_source',
+    comment: 'La page citée ne parle pas de l’examen.',
     conversation: {
       id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
       title: 'Calendrier des examens',
@@ -110,6 +112,28 @@ describe('ConversationList', () => {
     expect(content).toContain(sampleReport.answer);
     expect(content).toContain(sampleReport.modelName);
     expect(content).toContain(sampleReport.user.email);
+  });
+
+  it('shows why the answer was reported', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.report-reason')?.textContent).toContain(
+      'Source incorrecte ou introuvable',
+    );
+
+    page.querySelector<HTMLButtonElement>('.details-button')?.click();
+    fixture.detectChanges();
+
+    expect(page.querySelector('.reason-panel')?.textContent).toContain(sampleReport.comment);
+  });
+
+  it('handles a report sent without a reason or comment', () => {
+    component.items.set([{ ...sampleReport, reason: null, comment: null }]);
+    component.toggleDetails(sampleReport.id);
+    fixture.detectChanges();
+
+    const panel = (fixture.nativeElement as HTMLElement).querySelector('.reason-panel');
+    expect(panel?.textContent).toContain('Motif non précisé');
+    expect(panel?.textContent).toContain('Aucun commentaire.');
   });
 
   it('confirms and dismisses a report while keeping the conversation intact', async () => {
