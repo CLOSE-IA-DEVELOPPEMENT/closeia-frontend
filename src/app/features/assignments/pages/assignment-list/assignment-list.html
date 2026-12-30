@@ -145,6 +145,7 @@
           <tr>
             <th scope="col">{{ 'Utilisateur' | transloco }}</th>
             <th scope="col">{{ 'Rôle attribué' | transloco }}</th>
+            <th scope="col">{{ 'Groupes' | transloco }}</th>
             <th scope="col">{{ 'Établissement' | transloco }}</th>
             <th scope="col">{{ 'Statut du compte' | transloco }}</th>
             <th scope="col">{{ 'Attribué le' | transloco }}</th>
@@ -167,6 +168,25 @@
               </td>
               <td>
                 <span class="assignment-role-chip">{{ assignment.role.name | transloco }}</span>
+              </td>
+              <td>
+                <div class="assignment-groups">
+                  @for (group of assignment.user.groups ?? []; track group.id) {
+                    <span class="assignment-group-chip">{{ group.name }}</span>
+                  } @empty {
+                    <span class="assignment-no-group">{{ 'Aucun groupe' | transloco }}</span>
+                  }
+                  @if (canEditGroups() && assignment.user.status !== 'SUSPENDED') {
+                    <button
+                      class="assignment-group-edit"
+                      type="button"
+                      [attr.aria-label]="'Choisir les groupes de {name}' | transloco: { name: assignment.user.firstName + ' ' + assignment.user.lastName }"
+                      (click)="openGroups(assignment)"
+                    >
+                      {{ 'Modifier' | transloco }}
+                    </button>
+                  }
+                </div>
               </td>
               <td>{{ assignment.school.name }}</td>
               <td>
@@ -221,6 +241,28 @@
             <div>
               <dt>{{ 'Établissement' | transloco }}</dt>
               <dd>{{ assignment.school.name }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'Groupes' | transloco }}</dt>
+              <dd>
+                <div class="assignment-groups">
+                  @for (group of assignment.user.groups ?? []; track group.id) {
+                    <span class="assignment-group-chip">{{ group.name }}</span>
+                  } @empty {
+                    <span class="assignment-no-group">{{ 'Aucun groupe' | transloco }}</span>
+                  }
+                  @if (canEditGroups() && assignment.user.status !== 'SUSPENDED') {
+                    <button
+                      class="assignment-group-edit"
+                      type="button"
+                      [attr.aria-label]="'Choisir les groupes de {name}' | transloco: { name: assignment.user.firstName + ' ' + assignment.user.lastName }"
+                      (click)="openGroups(assignment)"
+                    >
+                      {{ 'Modifier' | transloco }}
+                    </button>
+                  }
+                </div>
+              </dd>
             </div>
             <div>
               <dt>{{ 'Compte' | transloco }}</dt>
@@ -281,6 +323,70 @@
     </footer>
   }
 </section>
+
+@if (groupTarget(); as target) {
+  <div class="assignment-dialog-backdrop" (click)="closeGroups()">
+    <section
+      class="assignment-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="assignment-groups-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="assignment-dialog-header">
+        <h2 id="assignment-groups-title">
+          {{ 'Groupes de {name}' | transloco: { name: target.user.firstName + ' ' + target.user.lastName } }}
+        </h2>
+        <button
+          class="assignment-icon-button"
+          type="button"
+          [attr.aria-label]="'Fermer' | transloco"
+          [disabled]="savingGroups()"
+          (click)="closeGroups()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12" /></svg>
+        </button>
+      </header>
+      <form class="assignment-form" (ngSubmit)="saveGroups()">
+        @if (groupsError()) {
+          <p class="assignment-form-error" role="alert">{{ groupsError()! | transloco }}</p>
+        }
+        <p class="assignment-form-intro">
+          {{ 'Cette personne verra les espaces et les documents réservés aux groupes cochés.' | transloco }}
+        </p>
+        <div class="assignment-group-options">
+          @for (group of groups(); track group.id) {
+            <label class="assignment-group-option">
+              <input
+                type="checkbox"
+                [checked]="groupIds().includes(group.id)"
+                (change)="toggleGroup(group.id)"
+              />
+              <span>{{ group.name }}</span>
+            </label>
+          } @empty {
+            <p class="assignment-form-intro">
+              {{ 'Cet établissement n’a pas encore de groupe. Créez-en un dans l’onglet Groupes.' | transloco }}
+            </p>
+          }
+        </div>
+        <footer class="assignment-groups-footer">
+          <button
+            class="assignment-button assignment-button-secondary"
+            type="button"
+            [disabled]="savingGroups()"
+            (click)="closeGroups()"
+          >
+            {{ 'Annuler' | transloco }}
+          </button>
+          <button class="assignment-button assignment-button-primary" type="submit" [disabled]="savingGroups()">
+            {{ (savingGroups() ? 'Enregistrement…' : 'Enregistrer') | transloco }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
 
 @if (formOpen()) {
   <div class="assignment-dialog-backdrop" (click)="closeForm()">
