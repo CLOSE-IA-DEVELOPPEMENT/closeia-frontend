@@ -132,4 +132,35 @@ describe('UserList', () => {
 
     expect(sendAccessEmail).toHaveBeenCalledWith(user.id);
   });
+
+  it('asks for the class and section only when creating a student', async () => {
+    const create = vi.spyOn(TestBed.inject(UsersService), 'create');
+    component.openCreate();
+    component.form = {
+      ...component.form,
+      email: 'marie.ngo@ecole.cm',
+      firstName: 'Marie',
+      lastName: 'Ngo',
+      schoolId: 'school',
+      roleCode: 'STUDENT',
+    };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[name="className"]')).not.toBeNull();
+
+    component.saveUser();
+    expect(create).not.toHaveBeenCalled();
+    expect(component.formError()).toBe('Indiquez la classe et la section de l’élève.');
+
+    component.form.className = ' 3e A ';
+    component.form.languageSection = 'FRANCOPHONE';
+    component.saveUser();
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ className: '3e A', languageSection: 'FRANCOPHONE' }),
+    );
+
+    component.openCreate();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[name="className"]')).toBeNull();
+  });
 });
