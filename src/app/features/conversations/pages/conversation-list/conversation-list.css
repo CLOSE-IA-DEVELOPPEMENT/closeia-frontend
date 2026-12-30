@@ -368,6 +368,12 @@
   font-size: 0.85rem;
 }
 
+.report-reason {
+  color: var(--report-ink);
+  font-size: 0.73rem;
+  font-weight: 650;
+}
+
 .report-main h2 {
   color: var(--report-ink);
   font-size: 0.92rem;
@@ -474,6 +480,10 @@
   border-radius: 0.75rem;
   min-width: 0;
   padding: 0.85rem;
+}
+
+.reason-panel {
+  margin-bottom: 0.75rem;
 }
 
 .message-heading {
