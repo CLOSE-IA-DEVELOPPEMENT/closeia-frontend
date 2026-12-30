@@ -17,6 +17,12 @@ export const SERVER_TEXTS = [
   t('Élève ou étudiant d’un établissement.'),
   t('Compte valide sans aucun droit documentaire tant qu’un administrateur ne lui en donne pas.'),
   // Messages d'erreur
+  t('La classe et la section ne concernent que les élèves.'),
+  t('La classe est obligatoire pour un élève.'),
+  t('La classe ne doit pas dépasser 50 caractères.'),
+  t('La section d’un élève doit être francophone ou anglophone.'),
+  t('Compte créé et courriel envoyé.'),
+  t('Compte créé, mais courriel de bienvenue non envoyé.'),
   t('Adresse Google non vérifiée.'),
   t('Affectation introuvable.'),
   t('Ajoutez au moins une adresse e-mail sous l’en-tête « email ».'),

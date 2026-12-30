@@ -35,6 +35,14 @@ export interface AuditLogPage {
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
 
+/** Résultat de la vérification des signatures du journal. */
+export interface AuditIntegrity {
+  status: 'INTACT' | 'ALTERED' | 'DISABLED';
+  checked: number;
+  unsigned: number;
+  brokenAt: { id: string; createdAt: string } | null;
+}
+
 /** Actions du catalogue backend (audit.catalog.ts), regroupées pour le filtre. */
 export const AUDIT_ACTION_GROUPS: readonly {
   name: string;

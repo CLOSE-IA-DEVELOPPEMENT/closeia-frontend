@@ -35,6 +35,7 @@ describe('AuditLog', () => {
   let component: AuditLog;
   const list = vi.fn();
   const listSchools = vi.fn();
+  const verifyIntegrity = vi.fn();
   const lastQuery = () => list.mock.lastCall?.[0] as AuditLogQuery;
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
 
@@ -43,7 +44,7 @@ describe('AuditLog', () => {
       imports: [AuditLog],
       providers: [
         provideI18n(),
-        { provide: AuditLogService, useValue: { list } },
+        { provide: AuditLogService, useValue: { list, verifyIntegrity } },
         { provide: EtablissementsService, useValue: { list: listSchools } },
         { provide: Auth, useValue: { user: () => ({ roles: [role] }) } },
       ],
@@ -130,6 +131,44 @@ describe('AuditLog', () => {
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('[aria-label="Établissement"]'),
     ).toBeNull();
+  });
+
+  const integrityButton = () =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Vérifier l’intégrité'),
+    );
+
+  it('tells whether the log is intact', async () => {
+    verifyIntegrity.mockReturnValue(
+      of({ status: 'INTACT', checked: 12, unsigned: 3, brokenAt: null }),
+    );
+    await render();
+    integrityButton()!.click();
+    await fixture.whenStable();
+    expect(text()).toContain('Journal intact');
+    expect(text()).toContain('vérifiées : 12.');
+    expect(text()).toContain('non vérifiables : 3.');
+  });
+
+  it('points to the first suspicious entry', async () => {
+    verifyIntegrity.mockReturnValue(
+      of({
+        status: 'ALTERED',
+        checked: 4,
+        unsigned: 0,
+        brokenAt: { id: 'x', createdAt: '2026-12-29T10:00:00' },
+      }),
+    );
+    await render();
+    integrityButton()!.click();
+    await fixture.whenStable();
+    expect(text()).toContain('Journal altéré');
+    expect(text()).toContain('29/12/2026 10:00:00');
+  });
+
+  it('hides the integrity check from school administrators', async () => {
+    await render('SCHOOL_ADMIN');
+    expect(integrityButton()).toBeUndefined();
   });
 
   it('explains a permission error', async () => {

@@ -187,6 +187,9 @@
                     <span class="muted">{{ 'Aucun rôle' | transloco }}</span>
                   }
                 </div>
+                @if (user.className || user.languageSection) {
+                  <small class="mt-1 block text-xs opacity-75">{{ user.className }}@if (user.languageSection) { · {{ sectionLabel(user.languageSection) | transloco }}}</small>
+                }
               </td>
               <td>
                 <span class="status-badge" [class]="`status-${user.status.toLowerCase()}`">{{ statusLabel(user.status) | transloco }}</span>
@@ -287,6 +290,9 @@
             <div>
               <dt>{{ 'Rôle(s)' | transloco }}</dt>
               <dd>{{ roleNames(user) }}</dd>
+              @if (user.className || user.languageSection) {
+                <dd><small class="mt-1 block text-xs opacity-75">{{ user.className }}@if (user.languageSection) { · {{ sectionLabel(user.languageSection) | transloco }}}</small></dd>
+              }
             </div>
             <div>
               <dt>{{ 'Dernière connexion' | transloco }}</dt>
@@ -535,6 +541,29 @@
             </p>
           }
         }
+        @if (isStudent()) {
+          <div class="form-row">
+            <label>
+              <span>{{ 'Classe' | transloco }} <b>*</b></span>
+              <input
+                type="text"
+                name="className"
+                [(ngModel)]="form.className"
+                required
+                maxlength="50"
+                [placeholder]="'Ex. 3e A ou Form 4' | transloco"
+              />
+            </label>
+            <label>
+              <span>{{ 'Section' | transloco }} <b>*</b></span>
+              <select name="languageSection" [(ngModel)]="form.languageSection" required>
+                <option value="" disabled>{{ 'Sélectionner une section' | transloco }}</option>
+                <option value="FRANCOPHONE">{{ 'Francophone' | transloco }}</option>
+                <option value="ANGLOPHONE">{{ 'Anglophone' | transloco }}</option>
+              </select>
+            </label>
+          </div>
+        }
         @if (!editing() && canChooseSchool()) {
           <label>
             <span>{{ 'Établissement' | transloco }} <b>*</b></span>
@@ -654,10 +683,11 @@
 
         <div class="import-format-note">
           <strong>{{ 'Colonnes requises' | transloco }}</strong>
-          <code>email, firstName, lastName, roleCode, password</code>
+          <code>email, firstName, lastName, roleCode, password, className, languageSection</code>
           <small
             >{{ 'Le mot de passe est obligatoire pour SCHOOL_ADMIN et PLATFORM_ADMIN. Pour les autres rôles, laissez cette cellule vide.' | transloco }}</small
           >
+          <small>{{ 'Pour un élève (STUDENT), className (classe) et languageSection (FRANCOPHONE ou ANGLOPHONE) sont obligatoires.' | transloco }}</small>
         </div>
 
         @if (importError()) {
@@ -687,7 +717,7 @@
                   <span
                     >{{ 'Ligne {n}' | transloco: { n: result.rowNumber } }} · {{ result.email || ('adresse manquante' | transloco) }}</span
                   >
-                  <small>{{ result.message }}</small>
+                  <small>{{ result.message | transloco }}</small>
                 </li>
               }
             </ul>
