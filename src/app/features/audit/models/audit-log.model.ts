@@ -118,6 +118,8 @@ export const AUDIT_ACTION_GROUPS: readonly {
   {
     name: t('Pilotage'),
     actions: [
+      { code: 'reports.handle', label: t('Traitement d’un signalement') },
+      { code: 'ai_models.change', label: t('Changement du modèle d’IA') },
       { code: 'reports.dismiss', label: t('Suppression d’un signalement') },
       { code: 'dashboard.export', label: t('Export du tableau de bord') },
     ],

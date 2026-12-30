@@ -12,7 +12,7 @@ const ROLE_LABELS: Record<string, string> = {
   PLATFORM_ADMIN: t('Administrateur plateforme'),
   SCHOOL_ADMIN: t('Administrateur d’établissement'),
   STAFF: t('Personnel'),
-  STUDENT: t('Élève'),
+  STUDENT: t('Étudiant'),
   GUEST: t('Invité'),
 };
 

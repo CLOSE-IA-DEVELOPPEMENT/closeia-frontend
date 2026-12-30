@@ -1,6 +1,6 @@
 export type UserStatus = 'ACTIVE' | 'INVITED' | 'SUSPENDED';
 
-/** Section linguistique d'un élève. */
+/** Section linguistique d'un étudiant. */
 export type LanguageSection = 'FRANCOPHONE' | 'ANGLOPHONE';
 
 export interface ManagedUser {
@@ -10,7 +10,8 @@ export interface ManagedUser {
   lastName: string;
   avatarUrl: string | null;
   status: UserStatus;
-  /** Renseignées uniquement pour les élèves. */
+  /** Renseignés uniquement pour les étudiants. */
+  matricule?: string | null;
   className?: string | null;
   languageSection?: LanguageSection | null;
   school: { id: string; name: string } | null;
@@ -26,6 +27,7 @@ export interface ManagedUserPayload {
   schoolId: string;
   roleCode: string;
   password?: string;
+  matricule?: string;
   className?: string;
   languageSection?: LanguageSection;
 }
@@ -58,6 +60,7 @@ export interface UserImportReport {
 export interface ManagedUserUpdate {
   firstName: string;
   lastName: string;
+  matricule?: string;
   className?: string;
   languageSection?: LanguageSection;
 }
