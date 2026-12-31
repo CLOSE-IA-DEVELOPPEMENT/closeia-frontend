@@ -969,3 +969,13 @@
     padding-right: 0.5rem;
   }
 }
+
+.role-delete-button {
+  color: #b3372d;
+  margin-left: 0;
+}
+
+.role-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

@@ -188,7 +188,12 @@
                   }
                 </div>
               </td>
-              <td>{{ assignment.school.name }}</td>
+              <td>
+                {{ assignment.school.name }}
+                @if (assignment.user.schoolId && assignment.user.schoolId !== assignment.school.id) {
+                  <br /><span class="assignment-no-group">{{ 'Second établissement' | transloco }}</span>
+                }
+              </td>
               <td>
                 <span
                   class="account-status"
@@ -437,6 +442,15 @@
               }
             </select>
           </label>
+          <label class="assignment-group-option">
+            <input
+              type="checkbox"
+              name="external"
+              [checked]="external()"
+              (change)="onExternalChange($any($event.target).checked)"
+            />
+            <span>{{ 'La personne travaille déjà dans un autre établissement' | transloco }}</span>
+          </label>
         }
         <label>
           <span>{{ 'Utilisateur' | transloco }} <b>*</b></span>
@@ -451,12 +465,12 @@
             </option>
             @for (user of users(); track user.id) {
               <option [value]="user.id">
-                {{ user.firstName }} {{ user.lastName }} · {{ user.email }}{{ user.status === 'INVITED' ? ' · ' + ('En attente' | transloco) : '' }}
+                {{ user.firstName }} {{ user.lastName }} · {{ external() ? user.school?.name : user.email }}{{ user.status === 'INVITED' ? ' · ' + ('En attente' | transloco) : '' }}
               </option>
             }
           </select>
           @if (!usersLoading() && form.schoolId && users().length === 0) {
-            <small>{{ 'Aucun utilisateur actif ou en attente dans cet établissement.' | transloco }}</small>
+            <small>{{ (external() ? 'Aucun membre du personnel dans les autres établissements.' : 'Aucun utilisateur actif ou en attente dans cet établissement.') | transloco }}</small>
           }
         </label>
         <label>
@@ -465,7 +479,7 @@
             <option value="" disabled>
               {{ (rolesLoading() ? 'Chargement…' : 'Sélectionner un rôle') | transloco }}
             </option>
-            @for (role of roles(); track role.code) {
+            @for (role of formRoles(); track role.code) {
               <option [value]="role.code">{{ role.name | transloco }}</option>
             }
           </select>

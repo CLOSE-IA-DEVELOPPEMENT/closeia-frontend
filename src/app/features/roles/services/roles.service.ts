@@ -17,6 +17,10 @@ export class RolesService {
     return this.http.post<ManagedRole>(this.base, payload);
   }
 
+  remove(id: string): Observable<{ id: string; name: string }> {
+    return this.http.delete<{ id: string; name: string }>(`${this.base}/${id}`);
+  }
+
   update(id: string, payload: RoleUpdatePayload): Observable<ManagedRole> {
     return this.http.patch<ManagedRole>(`${this.base}/${id}`, payload);
   }

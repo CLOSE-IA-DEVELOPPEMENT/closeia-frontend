@@ -666,3 +666,12 @@ tbody tr:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+.source-detail {
+  display: block;
+  color: var(--dashboard-coral-ink);
+}
+
+.ai-stat {
+  grid-template-columns: 1fr auto;
+}

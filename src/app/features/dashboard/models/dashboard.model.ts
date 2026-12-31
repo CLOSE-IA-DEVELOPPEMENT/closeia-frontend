@@ -36,6 +36,20 @@ export interface DashboardSummary {
       spaceName: string;
       title: string;
       updatedAt: string;
+      detail?: string | null;
     }[];
+  };
+  /** Chiffres de l'assistant sur les derniers jours. */
+  ai?: {
+    days: number;
+    questions: number;
+    insufficient: number;
+    insufficientRate: number;
+    averageMs: number | null;
+    inputTokens: number;
+    outputTokens: number;
+    modelErrors: number;
+    reports: number;
+    pendingReports: number;
   };
 }

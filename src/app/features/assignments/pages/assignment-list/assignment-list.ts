@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { EMPTY, Subject, debounceTime, distinctUntilChanged, expand, reduce } from 'rxjs';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
@@ -15,6 +15,8 @@ import { Assignment, AssignmentRole, AssignmentsPage } from '../../models/assign
 import { DocumentGroup } from '../../../spaces/models/spaces.model';
 import { SpacesService } from '../../../spaces/services/spaces.service';
 import { AssignmentsService } from '../../services/assignments.service';
+
+const isStudentOrGuest = (code: string): boolean => code === 'STUDENT' || code === 'GUEST';
 
 @Component({
   imports: [TranslocoPipe, DatePipe, FormsModule],
@@ -30,6 +32,7 @@ export class AssignmentList {
   private readonly auth = inject(Auth);
   private readonly destroyRef = inject(DestroyRef);
   private readonly search$ = new Subject<string>();
+  private usersRequest = 0;
 
   readonly items = signal<Assignment[]>([]);
   readonly roles = signal<AssignmentRole[]>([]);
@@ -77,6 +80,12 @@ export class AssignmentList {
   readonly savingGroups = signal(false);
   readonly groupsError = signal<string | null>(null);
   readonly removeTarget = signal<Assignment | null>(null);
+
+  /** Affecter quelqu'un dont le compte appartient à une autre école. */
+  readonly external = signal(false);
+  readonly formRoles = computed(() =>
+    this.roles().filter((role) => !this.external() || !isStudentOrGuest(role.code)),
+  );
 
   form = { userId: '', roleCode: '', schoolId: '' };
 
@@ -161,15 +170,36 @@ export class AssignmentList {
     }
 
     this.usersLoading.set(true);
-    this.usersApi
-      .list({ page: 1, limit: 100, schoolId })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    this.users.set([]);
+    const external = this.external();
+    const requestId = ++this.usersRequest;
+    const page = (n: number) =>
+      this.usersApi.list({ page: n, limit: 100, schoolId: external ? undefined : schoolId });
+    page(1)
+      .pipe(
+        expand(({ meta }) => (meta.page < meta.totalPages ? page(meta.page + 1) : EMPTY)),
+        reduce((all, { data }) => [...all, ...data], [] as ManagedUser[]),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (response) => {
-          this.users.set(response.data.filter((user) => user.status !== 'SUSPENDED'));
+        next: (users) => {
+          // L'école ou le type de personne a changé pendant le chargement.
+          if (requestId !== this.usersRequest) return;
+          this.users.set(
+            users.filter(
+              (user) =>
+                user.status !== 'SUSPENDED' &&
+                (!external ||
+                  (user.school?.id !== schoolId &&
+                    user.roles.some(
+                      ({ code }) => !isStudentOrGuest(code) && code !== 'PLATFORM_ADMIN',
+                    ))),
+            ),
+          );
           this.usersLoading.set(false);
         },
         error: (error: unknown) => {
+          if (requestId !== this.usersRequest) return;
           this.usersLoading.set(false);
           this.formError.set(this.messageFrom(error, t('Impossible de charger les utilisateurs.')));
         },
@@ -196,7 +226,14 @@ export class AssignmentList {
     this.loadUsers();
   }
 
+  onExternalChange(external: boolean): void {
+    this.external.set(external);
+    if (external && isStudentOrGuest(this.form.roleCode)) this.form.roleCode = '';
+    this.onFormSchoolChange();
+  }
+
   openCreate(): void {
+    this.external.set(false);
     this.form = {
       userId: '',
       roleCode: '',
@@ -269,7 +306,7 @@ export class AssignmentList {
     this.savingGroups.set(true);
     this.groupsError.set(null);
     this.spacesApi
-      .setUserGroups(target.user.id, this.groupIds())
+      .setUserGroups(target.user.id, this.groupIds(), target.school.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import {
@@ -105,6 +105,7 @@ const DOCUMENT_SCOPE_OPTIONS: DocumentScopeOption[] = [
 export class RoleList {
   private readonly api = inject(RolesService);
   private readonly auth = inject(Auth);
+  private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly roles = signal<ManagedRole[]>([]);
@@ -114,6 +115,8 @@ export class RoleList {
   readonly saving = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly formError = signal<string | null>(null);
+  readonly deletingId = signal<string | null>(null);
+  readonly deleteError = signal<string | null>(null);
   readonly search = signal('');
   readonly formOpen = signal(false);
   readonly editing = signal<ManagedRole | null>(null);
@@ -257,6 +260,30 @@ export class RoleList {
         this.formError.set(this.messageFrom(error, t('Impossible d’enregistrer ce rôle.')));
       },
     });
+  }
+
+  remove(role: ManagedRole): void {
+    if (this.deletingId() || role.isSystem) return;
+    const question = this.transloco.translate(
+      'Supprimer définitivement le rôle « {name} » ?',
+      { name: role.name },
+    );
+    if (!window.confirm(question)) return;
+    this.deletingId.set(role.id);
+    this.deleteError.set(null);
+    this.api
+      .remove(role.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deletingId.set(null);
+          this.load();
+        },
+        error: (error: unknown) => {
+          this.deletingId.set(null);
+          this.deleteError.set(this.messageFrom(error, t('Impossible de supprimer ce rôle.')));
+        },
+      });
   }
 
   permissionCount(role: ManagedRole): number {

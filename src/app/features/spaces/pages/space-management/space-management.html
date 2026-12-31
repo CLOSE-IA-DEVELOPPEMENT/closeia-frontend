@@ -127,6 +127,11 @@
                     · {{ formatDate(source.documentDate) }}
                   }
                 </small>
+                @if (source.status === 'ERROR') {
+                  <small class="reason">{{
+                    (source.statusDetail || 'L’indexation de ce document a échoué.') | transloco
+                  }}</small>
+                }
                 <div class="chips">
                   @for (group of source.groups; track group.id) {
                     <span class="chip group">
@@ -154,6 +159,11 @@
                 >{{ statusLabel(source.status) | transloco }}</span
               >
               <div class="row-actions">
+                @if (canRetry(source)) {
+                  <button type="button" class="btn" [disabled]="busy()" (click)="retrySource(source)">
+                    {{ (retryingId() === source.id ? 'Indexation…' : 'Réessayer') | transloco }}
+                  </button>
+                }
                 <button type="button" class="btn" (click)="openSource(source)">
                   {{ 'Ouvrir' | transloco }}
                 </button>

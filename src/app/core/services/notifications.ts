@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { t } from '../i18n/t';
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Auth } from '../auth/auth';
 
@@ -11,6 +11,8 @@ export interface AppNotification {
   kind: NotificationKind;
   title: string;
   message: string;
+  /** Page du portail à ouvrir, si l'alerte en concerne une. */
+  link?: string | null;
   createdAt: Date;
   read: boolean;
 }
@@ -23,6 +25,9 @@ interface NotificationListResponse {
   data: NotificationApiItem[];
   unreadCount: number;
 }
+
+/** Fréquence de vérification des nouvelles alertes, quand l'onglet est visible. */
+const REFRESH_MS = 60_000;
 
 const EMPTY: NotificationListResponse = { data: [], unreadCount: 0 };
 
@@ -57,22 +62,34 @@ export class Notifications {
         this.error.set(null);
       }
     });
+
+    const refresh = () => {
+      if (document.visibilityState === 'visible') this.load(true);
+    };
+    const timer = setInterval(refresh, REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    });
   }
 
-  load(): void {
+  /** « silent » : actualisation automatique, sans message si le réseau est coupé. */
+  load(silent = false): void {
     if (!this.activeUserId || this.loading()) return;
     this.loading.set(true);
-    this.error.set(null);
+    if (!silent) this.error.set(null);
     const generation = this.requestGeneration;
     this.http.get<NotificationListResponse>(`${environment.apiUrl}/notifications`).subscribe({
       next: (response) => {
         if (generation !== this.requestGeneration) return;
         this.setResponse(response);
+        this.error.set(null);
         this.loading.set(false);
       },
       error: (error: unknown) => {
         if (generation !== this.requestGeneration) return;
-        this.error.set(this.messageFrom(error));
+        if (!silent) this.error.set(this.messageFrom(error));
         this.loading.set(false);
       },
     });

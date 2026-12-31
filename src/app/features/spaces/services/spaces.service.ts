@@ -69,6 +69,14 @@ export class SpacesService {
     );
   }
 
+  /** Relance l'indexation d'un document en erreur, sans renvoyer le fichier. */
+  retrySource(spaceId: string, sourceId: string): Observable<DocumentSource> {
+    return this.http.post<DocumentSource>(
+      `${this.base}/spaces/${spaceId}/sources/${sourceId}/retry`,
+      {},
+    );
+  }
+
   deleteSource(spaceId: string, sourceId: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/spaces/${spaceId}/sources/${sourceId}`);
   }
@@ -125,8 +133,11 @@ export class SpacesService {
     );
   }
 
-  setUserGroups(userId: string, groupIds: string[]): Observable<GroupRef[]> {
-    return this.http.put<GroupRef[]>(`${this.base}/groups/users/${userId}`, { groupIds });
+  setUserGroups(userId: string, groupIds: string[], schoolId?: string): Observable<GroupRef[]> {
+    return this.http.put<GroupRef[]>(`${this.base}/groups/users/${userId}`, {
+      groupIds,
+      schoolId,
+    });
   }
 
   removeMember(groupId: string, userId: string): Observable<void> {

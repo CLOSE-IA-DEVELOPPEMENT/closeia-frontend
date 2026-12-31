@@ -70,6 +70,10 @@
     <span class="role-result-count">{{ '{n} rôle(s)' | transloco: { n: filteredRoles().length } }}</span>
   </section>
 
+  @if (deleteError()) {
+    <p class="role-form-error" role="alert">{{ deleteError()! | transloco }}</p>
+  }
+
   @if (loadError()) {
     <section class="role-state role-error" role="alert">
       <strong>{{ 'Le chargement des rôles a échoué' | transloco }}</strong>
@@ -126,6 +130,16 @@
                   <path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
                 </svg>
                 {{ 'Modifier' | transloco }}
+              </button>
+              <button
+                class="role-edit-button role-delete-button"
+                type="button"
+                [disabled]="role.assignmentCount > 0 || deletingId() === role.id"
+                [title]="role.assignmentCount > 0 ? ('Retirez d’abord ce rôle aux personnes qui l’ont.' | transloco) : ''"
+                [attr.aria-label]="'Supprimer le rôle {role}' | transloco: { role: (role.name | transloco) }"
+                (click)="remove(role)"
+              >
+                {{ 'Supprimer' | transloco }}
               </button>
             } @else if (role.isSystem) {
               <span

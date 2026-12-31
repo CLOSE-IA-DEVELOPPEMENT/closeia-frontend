@@ -7,6 +7,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { t } from '../../../../core/i18n/t';
 import { Language } from '../../../../core/services/language';
 import { DashboardSummary } from '../../models/dashboard.model';
+import { Auth } from '../../../../core/auth/auth';
+import { SpacesService } from '../../../spaces/services/spaces.service';
 import { DashboardService } from '../../services/dashboard.service';
 
 @Component({
@@ -19,6 +21,8 @@ import { DashboardService } from '../../services/dashboard.service';
 export class Dashboard {
   private readonly api = inject(DashboardService);
   private readonly language = inject(Language);
+  private readonly spaces = inject(SpacesService);
+  private readonly auth = inject(Auth);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly summary = signal<DashboardSummary | null>(null);
@@ -26,6 +30,9 @@ export class Dashboard {
   readonly exporting = signal(false);
   readonly error = signal<string | null>(null);
   readonly exportError = signal<string | null>(null);
+  readonly retryingId = signal<string | null>(null);
+  readonly retryError = signal<string | null>(null);
+  readonly canRetry = computed(() => this.auth.hasPermission('spaces.write'));
 
   readonly metrics = computed(() => {
     const data = this.summary();
@@ -146,6 +153,29 @@ export class Dashboard {
         error: (error: unknown) => {
           this.error.set(this.errorMessage(error));
           this.loading.set(false);
+        },
+      });
+  }
+
+  /** Relance l'indexation d'un document en erreur, puis actualise les chiffres. */
+  retry(source: DashboardSummary['sources']['recentErrors'][number]): void {
+    if (this.retryingId()) return;
+    this.retryingId.set(source.id);
+    this.retryError.set(null);
+    this.spaces
+      .retrySource(source.spaceId, source.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ status, statusDetail }) => {
+          this.retryingId.set(null);
+          if (status === 'ERROR') {
+            this.retryError.set(statusDetail ?? t('L’indexation de ce document a échoué.'));
+          }
+          this.refresh();
+        },
+        error: (error: unknown) => {
+          this.retryingId.set(null);
+          this.retryError.set(this.errorMessage(error));
         },
       });
   }

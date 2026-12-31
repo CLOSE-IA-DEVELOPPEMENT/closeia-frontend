@@ -188,3 +188,11 @@
 .panel-error {
   margin: 0 1.25rem 1rem;
 }
+
+.source .reason {
+  color: #b3372d;
+}
+
+:host-context(.dark) .source .reason {
+  color: #ff9d95;
+}

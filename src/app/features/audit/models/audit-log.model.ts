@@ -19,15 +19,18 @@ export interface AuditLogEntry {
   school: { id: string; name: string | null } | null;
 }
 
-export interface AuditLogQuery {
-  page: number;
-  limit: number;
+export interface AuditLogFilters {
   search?: string;
   action?: string;
   outcome?: AuditOutcome;
   from?: string;
   to?: string;
   schoolId?: string;
+}
+
+export interface AuditLogQuery extends AuditLogFilters {
+  page: number;
+  limit: number;
 }
 
 export interface AuditLogPage {
@@ -55,6 +58,8 @@ export const AUDIT_ACTION_GROUPS: readonly {
       { code: 'auth.logout', label: t('Déconnexion') },
       { code: 'auth.logout_all', label: t('Déconnexion de tous les appareils') },
       { code: 'auth.password_reset', label: t('Réinitialisation du mot de passe') },
+      { code: 'auth.password_forgot', label: t('Demande « Mot de passe oublié »') },
+      { code: 'auth.school_switch', label: t('Changement d’établissement actif') },
       { code: 'auth.password_change', label: t('Changement de mot de passe') },
       { code: 'auth.profile_update', label: t('Modification du profil') },
     ],
@@ -87,6 +92,7 @@ export const AUDIT_ACTION_GROUPS: readonly {
     actions: [
       { code: 'roles.create', label: t('Création d’un rôle') },
       { code: 'roles.update', label: t('Modification d’un rôle') },
+      { code: 'roles.delete', label: t('Suppression d’un rôle') },
       { code: 'assignments.create', label: t('Affectation d’un rôle') },
       { code: 'assignments.delete', label: t('Retrait d’un rôle') },
     ],
@@ -111,6 +117,7 @@ export const AUDIT_ACTION_GROUPS: readonly {
       { code: 'spaces.delete', label: t('Suppression d’un espace') },
       { code: 'sources.create', label: t('Ajout d’une source') },
       { code: 'sources.replace', label: t('Remplacement d’une source') },
+      { code: 'sources.retry', label: t('Relance de l’indexation d’une source') },
       { code: 'sources.update', label: t('Modification d’une source') },
       { code: 'sources.delete', label: t('Suppression d’une source') },
       { code: 'sources.download', label: t('Téléchargement d’une source') },
@@ -122,6 +129,7 @@ export const AUDIT_ACTION_GROUPS: readonly {
       { code: 'reports.handle', label: t('Traitement d’un signalement') },
       { code: 'ai_models.change', label: t('Changement du modèle d’IA') },
       { code: 'reports.dismiss', label: t('Suppression d’un signalement') },
+      { code: 'audit.export', label: t('Export du journal d’audit') },
       { code: 'dashboard.export', label: t('Export du tableau de bord') },
     ],
   },
