@@ -14,6 +14,7 @@ import {
   AUDIT_ACTION_LABELS,
   AuditIntegrity,
   AuditLogEntry,
+  AuditLogFilters,
   AuditOutcome,
   AuditPeriod,
 } from '../../models/audit-log.model';
@@ -49,6 +50,8 @@ export class AuditLog {
   readonly expandedId = signal<string | null>(null);
   readonly integrity = signal<AuditIntegrity | null>(null);
   readonly verifying = signal(false);
+  readonly exporting = signal(false);
+  readonly exportError = signal<string | null>(null);
   readonly integrityError = signal<string | null>(null);
   readonly isPlatformAdmin = computed(
     () => this.auth.user()?.roles.includes('PLATFORM_ADMIN') ?? false,
@@ -81,11 +84,7 @@ export class AuditLog {
       .list({
         page,
         limit: this.meta().limit,
-        search: this.search().trim() || undefined,
-        action: this.action() || undefined,
-        outcome: this.outcome() || undefined,
-        schoolId: this.schoolFilter() || undefined,
-        ...this.dateRange(),
+        ...this.filters(),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -157,6 +156,31 @@ export class AuditLog {
     this.load(page);
   }
 
+  /** Mêmes filtres que la liste affichée, toutes pages confondues. */
+  exportExcel(): void {
+    if (this.invalidRange() || this.exporting()) return;
+    this.exporting.set(true);
+    this.exportError.set(null);
+    this.api
+      .export(this.filters())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (file) => {
+          const url = URL.createObjectURL(file);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'journal-audit-closeia.xlsx';
+          link.click();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.exporting.set(false);
+        },
+        error: () => {
+          this.exportError.set(t('Impossible d’exporter le journal. Réessayez.'));
+          this.exporting.set(false);
+        },
+      });
+  }
+
   verifyIntegrity(): void {
     this.verifying.set(true);
     this.integrity.set(null);
@@ -196,6 +220,16 @@ export class AuditLog {
         next: (response) => this.schools.set(response.data),
         error: () => this.schoolsError.set(t('Impossible de charger les établissements.')),
       });
+  }
+
+  private filters(): AuditLogFilters {
+    return {
+      search: this.search().trim() || undefined,
+      action: this.action() || undefined,
+      outcome: this.outcome() || undefined,
+      schoolId: this.schoolFilter() || undefined,
+      ...this.dateRange(),
+    };
   }
 
   private dateRange(): { from?: string; to?: string } {

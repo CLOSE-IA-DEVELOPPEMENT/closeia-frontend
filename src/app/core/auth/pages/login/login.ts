@@ -37,6 +37,7 @@ export class Login {
 
   loading = signal(false);
   googleLoading = signal(false);
+  sendingReset = signal(false);
   showPassword = signal(false);
   passwordLoginExpanded = signal(false);
   error = signal<string | null>(null);
@@ -111,9 +112,29 @@ export class Login {
 
   onForgotPassword() {
     this.resetMessages();
-    this.info.set(
-      t('La réinitialisation du mot de passe est effectuée par un administrateur. Écrivez à {email}.'),
-    );
+    const email = this.form.controls.email;
+    if (email.invalid) {
+      email.markAsTouched();
+      this.error.set(t('Écrivez votre adresse e-mail ci-dessus, puis cliquez à nouveau sur « Mot de passe oublié ? ».'));
+      return;
+    }
+    this.sendingReset.set(true);
+    this.auth.requestPasswordReset(email.value.trim().toLowerCase()).subscribe({
+      next: () => {
+        this.sendingReset.set(false);
+        this.info.set(
+          t('Si un compte administrateur existe avec cette adresse, un lien valable 30 minutes vient de lui être envoyé. Pensez à regarder dans les spams.'),
+        );
+      },
+      error: (e: ApiError) => {
+        this.sendingReset.set(false);
+        this.error.set(
+          e.status === 429
+            ? t('Trop de demandes. Réessayez dans une minute.')
+            : t('Le lien n’a pas pu être demandé. Réessayez.'),
+        );
+      },
+    });
   }
 
   onContact() {

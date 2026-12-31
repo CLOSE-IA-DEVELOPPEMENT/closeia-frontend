@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Auth } from '../../../auth/auth';
 import { t } from '../../../i18n/t';
 import { Language, type LangCode } from '../../../services/language';
+import type { UserSchool } from '../../../../shared/models/session';
 import { Avatar } from '../../../../shared/ui/avatar/avatar';
 import { Icon } from '../../../../shared/ui/icon/icon';
 import { ShellState } from '../../shell-state';
@@ -73,6 +74,37 @@ const ROLE_LABELS: Record<string, string> = {
               <span class="flex-1">{{ 'Mon compte et préférences' | transloco }}</span>
             </a>
           </div>
+
+          <!-- Établissement actif : seulement pour qui en administre plusieurs -->
+          @if (schools().length > 1) {
+            <div class="border-t border-line p-2" role="group" [attr.aria-label]="'Changer d’établissement' | transloco">
+              <p class="px-3 pt-1 pb-1.5 text-[12px] font-semibold text-muted">
+                {{ 'Changer d’établissement' | transloco }}
+              </p>
+              @for (school of schools(); track school.id) {
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[14px] transition-colors hover:bg-raised disabled:cursor-default"
+                  [class]="school.current ? 'font-semibold text-brand-ink' : 'text-ink'"
+                  [attr.aria-checked]="school.current"
+                  [disabled]="school.current || switching()"
+                  (click)="switchSchool(school.id)"
+                >
+                  <app-icon name="school" [size]="18" class="text-muted" />
+                  <span class="min-w-0 flex-1 truncate">{{ school.name }}</span>
+                  @if (school.current) {
+                    <app-icon name="check" [size]="16" />
+                  }
+                </button>
+              }
+              @if (switchFailed()) {
+                <p class="px-3 py-1 text-[12.5px] text-coral" role="alert">
+                  {{ 'Impossible de changer d’établissement. Réessayez.' | transloco }}
+                </p>
+              }
+            </div>
+          }
 
           <!-- Langue -->
           <div class="border-t border-line p-2">
@@ -144,8 +176,31 @@ export class UserMenu {
   protected readonly langOpen = signal(false);
   protected readonly roleKey = computed(() => ROLE_LABELS[this.user()?.roles[0] ?? 'GUEST'] ?? this.user()!.roles[0]);
 
+  protected readonly schools = signal<UserSchool[]>([]);
+  protected readonly switching = signal(false);
+  protected readonly switchFailed = signal(false);
+
+  protected switchSchool(id: string): void {
+    this.switching.set(true);
+    this.switchFailed.set(false);
+    this.auth.switchSchool(id).subscribe({
+      // Rechargement complet : aucune donnée de l'école précédente ne doit rester à l'écran.
+      next: () => window.location.assign('/dashboard'),
+      error: () => {
+        this.switching.set(false);
+        this.switchFailed.set(true);
+      },
+    });
+  }
+
   protected toggle(): void {
     this.langOpen.set(false);
+    if (!this.open()) {
+      this.auth.listSchools().subscribe({
+        next: (schools) => this.schools.set(schools),
+        error: () => this.schools.set([]),
+      });
+    }
     this.state.toggleMenu('user');
   }
 

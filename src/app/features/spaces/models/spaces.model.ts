@@ -72,6 +72,8 @@ export interface DocumentSource {
   documentDate: string | null;
   tags: string[];
   status: SourceStatus;
+  /** Raison de l'échec, si le statut est ERROR. */
+  statusDetail?: string | null;
   originalName: string;
   mimeType: string;
   sizeBytes: string;

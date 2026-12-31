@@ -165,7 +165,7 @@
             </span>
             <span class="text-[13px] text-[#6D4C41]">{{ 'Se souvenir de moi' | transloco }}</span>
           </label>
-          <button type="button" class="link-btn border-none bg-transparent p-0 text-[13px] font-medium text-[#B85000] cursor-pointer" (click)="onForgotPassword()">{{ 'Mot de passe oublié ?' | transloco }}</button>
+          <button type="button" class="link-btn border-none bg-transparent p-0 text-[13px] font-medium text-[#B85000] cursor-pointer" [disabled]="sendingReset()" (click)="onForgotPassword()">{{ 'Mot de passe oublié ?' | transloco }}</button>
         </div>
 
         <button type="submit" class="btn-primary mt-1 flex w-full items-center justify-center gap-2 rounded-full border-none bg-[#6A0D1A] px-6 py-3.5 text-[15px] font-semibold text-white cursor-pointer" [disabled]="loading() || googleLoading()">

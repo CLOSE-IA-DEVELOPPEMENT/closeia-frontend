@@ -3,8 +3,11 @@ import {
   OnInit,
   WritableSignal,
   computed,
+  effect,
   inject,
+  input,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -58,6 +61,9 @@ export class SpaceManagement implements OnInit {
   private readonly service = inject(SpacesService);
   protected readonly auth = inject(Auth);
 
+  /** « ?space=… » : espace à ouvrir, par exemple depuis une alerte. */
+  readonly space = input<string>();
+
   protected readonly activeTab = signal<ManagementTab>('spaces');
   protected readonly spaces = signal<DocumentSpace[]>([]);
   protected readonly groups = signal<DocumentGroup[]>([]);
@@ -81,6 +87,7 @@ export class SpaceManagement implements OnInit {
   protected readonly sourceSearch = signal('');
   protected readonly sourceStatusFilter = signal<SourceStatus | 'ALL'>('ALL');
   protected readonly busy = signal(false);
+  protected readonly retryingId = signal<string | null>(null);
   protected readonly error = signal('');
   protected readonly notice = signal('');
   protected readonly selectedSpace = computed(
@@ -177,9 +184,18 @@ export class SpaceManagement implements OnInit {
   protected selectedFile: File | null = null;
   protected editedSource: DocumentSource | null = null;
 
+  constructor() {
+    effect(() => {
+      const id = this.space();
+      untracked(() => {
+        if (id) this.activeTab.set('spaces');
+        this.loadSpaces(id);
+      });
+    });
+  }
+
   ngOnInit(): void {
     this.loadSchools();
-    this.loadSpaces();
     if (this.auth.hasPermission('groups.read')) this.loadGroups();
   }
 
@@ -384,7 +400,7 @@ export class SpaceManagement implements OnInit {
           source.status === 'AVAILABLE'
             ? t('Source importée et indexée. Elle est maintenant disponible dans les recherches.')
             : source.status === 'ERROR'
-              ? t('Source importée, mais son indexation a échoué. Vérifiez le statut et les journaux du service.')
+              ? t('Document importé, mais l’assistant ne peut pas encore le lire. La raison est indiquée sous son titre.')
               : t('Source importée. Son traitement documentaire est en cours.'),
         );
         this.selectedFile = null;
@@ -435,6 +451,38 @@ export class SpaceManagement implements OnInit {
         this.loadSources(space.id);
       },
       error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  /** En erreur, ou bloqué « en traitement » depuis plus de cinq minutes. */
+  protected canRetry(source: DocumentSource): boolean {
+    if (source.status === 'AVAILABLE' || !this.canWrite()) return false;
+    return (
+      source.status === 'ERROR' || Date.now() - new Date(source.updatedAt).getTime() > 5 * 60_000
+    );
+  }
+
+  protected retrySource(source: DocumentSource): void {
+    const space = this.selectedSpace();
+    if (!space || this.busy()) return;
+    this.clearMessages();
+    this.busy.set(true);
+    this.retryingId.set(source.id);
+    this.service.retrySource(space.id, source.id).subscribe({
+      next: (updated) => {
+        this.busy.set(false);
+        this.retryingId.set(null);
+        if (updated.status === 'AVAILABLE') {
+          this.notice.set(t('Document indexé. L’assistant peut maintenant l’utiliser.'));
+        } else {
+          this.error.set(t('Le document n’a toujours pas pu être indexé. La raison est indiquée sous son titre.'));
+        }
+        this.loadSources(space.id);
+      },
+      error: (error: unknown) => {
+        this.retryingId.set(null);
+        this.fail(error);
+      },
     });
   }
 
