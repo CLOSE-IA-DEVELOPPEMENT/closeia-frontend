@@ -133,7 +133,7 @@ describe('UserList', () => {
     expect(sendAccessEmail).toHaveBeenCalledWith(user.id);
   });
 
-  it('asks for the class and section only when creating a student', async () => {
+  it('asks for the student number, class and section only when creating a student', async () => {
     const create = vi.spyOn(TestBed.inject(UsersService), 'create');
     component.openCreate();
     component.form = {
@@ -148,15 +148,26 @@ describe('UserList', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[name="className"]')).not.toBeNull();
 
+    expect(fixture.nativeElement.querySelector('[name="matricule"]')).not.toBeNull();
+
     component.saveUser();
     expect(create).not.toHaveBeenCalled();
-    expect(component.formError()).toBe('Indiquez la classe et la section de l’élève.');
+    expect(component.formError()).toBe('Indiquez le matricule de l’étudiant.');
+
+    component.form.matricule = ' 24g001 ';
+    component.saveUser();
+    expect(create).not.toHaveBeenCalled();
+    expect(component.formError()).toBe('Indiquez la classe et la section de l’étudiant.');
 
     component.form.className = ' 3e A ';
     component.form.languageSection = 'FRANCOPHONE';
     component.saveUser();
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ className: '3e A', languageSection: 'FRANCOPHONE' }),
+      expect.objectContaining({
+        matricule: '24G001',
+        className: '3e A',
+        languageSection: 'FRANCOPHONE',
+      }),
     );
 
     component.openCreate();

@@ -1,15 +1,25 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  WritableSignal,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
+import { Icon, IconName } from '../../../../shared/ui/icon/icon';
+import { GroupManagement } from '../../components/group-management/group-management';
 import {
+  AudienceOptions,
   DocumentGroup,
   DocumentSource,
   DocumentSpace,
-  GroupMember,
-  GroupMemberImportResult,
   SchoolOption,
   SourceMetadata,
   SourceStatus,
@@ -18,52 +28,70 @@ import {
 import { SpacesService } from '../../services/spaces.service';
 
 type ManagementTab = 'spaces' | 'groups';
+type Panel = 'create' | 'settings' | 'upload' | 'edit';
+
+/** Rôles par défaut, avant la réponse du serveur. */
+const ROLE_NAMES: Record<string, string> = {
+  STUDENT: t('Étudiant'),
+  STAFF: t('Personnel'),
+  GUEST: t('Invité'),
+};
+
+const emptySpace = () => ({
+  name: '',
+  description: '',
+  language: 'fr',
+  privacy: 'SCHOOL' as SpacePrivacy,
+  schoolId: '',
+});
+const emptySource = () => ({ title: '', author: '', documentDate: '', tags: '' });
 
 @Component({
   selector: 'app-space-management',
-  imports: [TranslocoPipe, CommonModule, FormsModule],
+  imports: [TranslocoPipe, FormsModule, Icon, GroupManagement],
   templateUrl: './space-management.html',
-  styleUrl: './space-management.css',
+  styleUrls: ['../../styles/common.css', './space-management.css'],
+  host: {
+    '(document:keydown.escape)': 'closePanel()',
+    '(document:click)': 'closeMenus($event)',
+  },
 })
 export class SpaceManagement implements OnInit {
   private readonly transloco = inject(TranslocoService);
   private readonly service = inject(SpacesService);
   protected readonly auth = inject(Auth);
 
+  /** « ?space=… » : espace à ouvrir, par exemple depuis une alerte. */
+  readonly space = input<string>();
+
   protected readonly activeTab = signal<ManagementTab>('spaces');
   protected readonly spaces = signal<DocumentSpace[]>([]);
   protected readonly groups = signal<DocumentGroup[]>([]);
   protected readonly schools = signal<SchoolOption[]>([]);
   protected readonly sources = signal<DocumentSource[]>([]);
-  protected readonly members = signal<GroupMember[]>([]);
-  protected readonly candidates = signal<GroupMember[]>([]);
   protected readonly selectedSpaceId = signal<string | null>(null);
-  protected readonly selectedGroupId = signal<string | null>(null);
-  protected readonly creatingSpace = signal(false);
-  protected readonly creatingGroup = signal(false);
-  protected readonly uploadOpen = signal(false);
-  protected readonly spaceSettingsOpen = signal(false);
-  protected readonly groupSettingsOpen = signal(false);
-  protected readonly addMemberOpen = signal(false);
-  protected readonly memberImportOpen = signal(false);
-  protected readonly memberImportFile = signal<File | null>(null);
-  protected readonly memberImportResult = signal<GroupMemberImportResult | null>(null);
+  /** Formulaire ouvert dans le panneau latéral. */
+  protected readonly panel = signal<Panel | null>(null);
+  /** Groupes auxquels appartient l'espace en cours de création ou de modification. */
+  protected readonly spaceGroupIds = signal<string[]>([]);
+  /** false : tous ceux qui voient l'espace ; true : seulement les destinataires choisis. */
+  protected readonly restricted = signal(false);
+  protected readonly sourceClassNames = signal<string[]>([]);
+  protected readonly sourceRoleCodes = signal<string[]>([]);
+  protected readonly audience = signal<AudienceOptions>({ classNames: [], roles: [] });
   protected readonly sourceGroupIds = signal<string[]>([]);
   protected readonly expandedHistoryId = signal<string | null>(null);
   protected readonly sourceHistories = signal<Record<string, DocumentSource[]>>({});
   protected readonly spaceSearch = signal('');
   protected readonly spacePrivacyFilter = signal<SpacePrivacy | 'ALL'>('ALL');
-  protected readonly groupSearch = signal('');
   protected readonly sourceSearch = signal('');
   protected readonly sourceStatusFilter = signal<SourceStatus | 'ALL'>('ALL');
   protected readonly busy = signal(false);
+  protected readonly retryingId = signal<string | null>(null);
   protected readonly error = signal('');
   protected readonly notice = signal('');
   protected readonly selectedSpace = computed(
     () => this.spaces().find((space) => space.id === this.selectedSpaceId()) ?? null,
-  );
-  protected readonly selectedGroup = computed(
-    () => this.groups().find((group) => group.id === this.selectedGroupId()) ?? null,
   );
   protected readonly filteredSpaces = computed(() => {
     const term = this.spaceSearch().trim().toLocaleLowerCase('fr');
@@ -77,12 +105,6 @@ export class SpaceManagement implements OnInit {
       return matchesTerm && (privacy === 'ALL' || space.privacy === privacy);
     });
   });
-  protected readonly filteredGroups = computed(() => {
-    const term = this.groupSearch().trim().toLocaleLowerCase('fr');
-    return this.groups().filter((group) =>
-      !term || `${group.name} ${group.description ?? ''}`.toLocaleLowerCase('fr').includes(term),
-    );
-  });
   protected readonly filteredSources = computed(() => {
     const term = this.sourceSearch().trim().toLocaleLowerCase('fr');
     const status = this.sourceStatusFilter();
@@ -92,7 +114,9 @@ export class SpaceManagement implements OnInit {
         `${source.title} ${source.originalName} ${source.author ?? ''} ${source.tags.join(' ')}`
           .toLocaleLowerCase('fr')
           .includes(term);
-      return matchesTerm && (status === 'ALL' || source.status === status);
+      // « En traitement » regroupe l'attente et l'indexation, comme le compteur affiché.
+      const shown = source.status === 'PENDING' ? 'PROCESSING' : source.status;
+      return matchesTerm && (status === 'ALL' || shown === status);
     });
   });
   protected readonly sourceStatusCounts = computed(() => {
@@ -105,212 +129,226 @@ export class SpaceManagement implements OnInit {
     for (const source of this.sources()) counts[source.status] += 1;
     return counts;
   });
-  protected readonly groupMemberTotal = computed(() =>
-    this.groups().reduce((total, group) => total + group.memberCount, 0),
-  );
-  protected readonly sourceTotals = computed(() =>
-    this.spaces().reduce(
-      (totals, space) => ({
-        documents: totals.documents + (space.documentCount ?? 0),
-        processing: totals.processing + (space.processingCount ?? 0),
-      }),
-      { documents: 0, processing: 0 },
-    ),
-  );
+  protected readonly statusFilters = computed(() => {
+    const counts = this.sourceStatusCounts();
+    const filters: { value: SourceStatus | 'ALL'; label: string; count: number }[] = [
+      { value: 'ALL', label: t('Tous'), count: this.sources().length },
+      { value: 'AVAILABLE', label: t('Disponibles'), count: counts.AVAILABLE },
+      { value: 'PROCESSING', label: t('En traitement'), count: counts.PENDING + counts.PROCESSING },
+      { value: 'ERROR', label: t('En erreur'), count: counts.ERROR },
+    ];
+    return filters.filter(({ value, count }) => value === 'ALL' || count > 0);
+  });
+  protected readonly canWrite = computed(() => this.auth.hasPermission('spaces.write'));
+  /** Groupes proposés pour un document : ceux de l'espace s'il est réservé à des groupes. */
+  protected readonly sourceGroupOptions = computed(() => {
+    const space = this.selectedSpace();
+    if (!space) return [];
+    return this.groups().filter(
+      (group) =>
+        group.schoolId === space.schoolId &&
+        (space.privacy !== 'GROUPS' || (space.groupIds ?? []).includes(group.id)),
+    );
+  });
 
-  protected newSpace = {
-    name: '',
-    description: '',
-    language: 'fr',
-    privacy: 'PRIVATE' as SpacePrivacy,
-    schoolId: '',
-  };
-  protected newGroup = { name: '', description: '', schoolId: '' };
-  protected groupEdit = { name: '', description: '' };
-  protected upload = { title: '', author: '', documentDate: '', tags: '' };
+  protected readonly privacyFilters: readonly { value: SpacePrivacy | 'ALL'; label: string }[] = [
+    { value: 'ALL', label: t('Tous') },
+    { value: 'SCHOOL', label: t('École') },
+    { value: 'GROUPS', label: t('Groupes') },
+    { value: 'PRIVATE', label: t('Privés') },
+  ];
+  protected readonly privacyChoices: readonly {
+    value: SpacePrivacy;
+    label: string;
+    hint: string;
+  }[] = [
+    {
+      value: 'SCHOOL',
+      label: t('Toute l’école'),
+      hint: t('Les étudiants et le personnel de l’établissement.'),
+    },
+    {
+      value: 'GROUPS',
+      label: t('Des groupes précis'),
+      hint: t('Seulement les membres des groupes que vous choisissez.'),
+    },
+    {
+      value: 'PRIVATE',
+      label: t('Privé'),
+      hint: t('Seulement les administrateurs. Aucun étudiant ne le voit.'),
+    },
+  ];
+
+  protected spaceForm = emptySpace();
+  protected sourceForm = emptySource();
   protected selectedFile: File | null = null;
-  protected editingSourceId: string | null = null;
-  protected sourceEdit = { title: '', author: '', documentDate: '', tags: '' };
-  protected candidateUserId = '';
+  protected editedSource: DocumentSource | null = null;
+
+  constructor() {
+    effect(() => {
+      const id = this.space();
+      untracked(() => {
+        if (id) this.activeTab.set('spaces');
+        this.loadSpaces(id);
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.loadSchools();
-    this.loadSpaces();
     if (this.auth.hasPermission('groups.read')) this.loadGroups();
   }
 
   protected setTab(tab: ManagementTab): void {
     this.activeTab.set(tab);
-    this.selectedSpaceId.set(null);
-    this.selectedGroupId.set(null);
-    this.creatingSpace.set(false);
-    this.creatingGroup.set(false);
-    this.clearMessages();
+    this.backToOverview();
   }
 
   protected backToOverview(): void {
     this.selectedSpaceId.set(null);
-    this.selectedGroupId.set(null);
-    this.creatingSpace.set(false);
-    this.creatingGroup.set(false);
-    this.uploadOpen.set(false);
-    this.spaceSettingsOpen.set(false);
-    this.groupSettingsOpen.set(false);
-    this.addMemberOpen.set(false);
+    this.panel.set(null);
     this.clearMessages();
   }
 
-  protected toggleCreateSpace(): void {
-    this.creatingSpace.update((open) => !open);
-    this.selectedSpaceId.set(null);
-    this.sources.set([]);
-    this.clearMessages();
+  protected closePanel(): void {
+    if (!this.busy()) this.panel.set(null);
   }
 
-  protected toggleCreateGroup(): void {
-    this.creatingGroup.update((open) => !open);
-    this.selectedGroupId.set(null);
-    this.members.set([]);
-    this.candidates.set([]);
-    this.clearMessages();
-  }
-
-  protected toggleUpload(): void {
-    this.uploadOpen.update((open) => !open);
-  }
-
-  protected toggleSpaceSettings(): void {
-    this.spaceSettingsOpen.update((open) => !open);
-  }
-
-  protected toggleGroupSettings(): void {
-    this.groupSettingsOpen.update((open) => !open);
-  }
-
-  protected toggleAddMember(): void {
-    this.addMemberOpen.update((open) => !open);
-  }
-
-  protected toggleMemberImport(): void {
-    this.memberImportOpen.update((open) => !open);
-    this.memberImportFile.set(null);
-    this.clearMessages();
-  }
-
-  protected onMemberImportFileSelected(event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) return;
-    const file = input.files?.[0] ?? null;
-    if (file && (!file.name.toLocaleLowerCase('en').endsWith('.xlsx') || file.size > 5 * 1024 * 1024)) {
-      this.memberImportFile.set(null);
-      input.value = '';
-      this.error.set(t('Choisissez un fichier .xlsx de 5 Mo maximum.'));
-      return;
-    }
-    this.memberImportFile.set(file);
-    this.clearMessages();
-  }
-
-  protected downloadMembersTemplate(): void {
-    this.clearMessages();
-    this.service.downloadMembersTemplate().subscribe({
-      next: (file) => {
-        const url = URL.createObjectURL(file);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'modele-membres-groupe.xlsx';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      },
-      error: (error: unknown) => this.fail(error),
+  /** Referme les menus « … » quand on clique ailleurs, ou sur l'une de leurs actions. */
+  protected closeMenus(event: Event): void {
+    const target = event.target as Element;
+    document.querySelectorAll('app-space-management details.menu[open]').forEach((menu) => {
+      if (!menu.querySelector('summary')?.contains(target)) menu.removeAttribute('open');
     });
   }
 
-  protected importMembers(): void {
-    const group = this.selectedGroup();
-    const file = this.memberImportFile();
-    if (!group || !file) {
-      this.error.set(t('Sélectionnez le fichier Excel à importer.'));
-      return;
-    }
-    this.clearMessages();
-    this.busy.set(true);
-    this.service.importMembers(group.id, file).subscribe({
-      next: (result) => {
-        this.memberImportResult.set(result);
-        this.memberImportFile.set(null);
-        this.notice.set(this.transloco.translate('{n} membre(s) ajouté(s).', { n: result.addedCount }));
-        this.busy.set(false);
-        this.loadMembers(group.id);
-        this.loadCandidates(group.id);
-        this.loadGroups(group.id);
-      },
-      error: (error: unknown) => this.fail(error),
-    });
+  protected openCreateSpace(): void {
+    this.spaceForm = emptySpace();
+    if (this.schools().length === 1) this.spaceForm.schoolId = this.schools()[0].id;
+    this.spaceGroupIds.set([]);
+    this.openPanel('create');
+  }
+
+  protected openSpaceSettings(space: DocumentSpace): void {
+    this.spaceForm = {
+      name: space.name,
+      description: space.description ?? '',
+      language: space.language,
+      privacy: space.privacy,
+      schoolId: space.schoolId,
+    };
+    this.spaceGroupIds.set(space.groupIds ?? []);
+    this.openPanel('settings');
+  }
+
+  protected openUpload(space: DocumentSpace): void {
+    this.sourceForm = emptySource();
+    this.selectedFile = null;
+    this.setAudience([], [], []);
+    this.loadAudience(space.schoolId);
+    this.openPanel('upload');
+  }
+
+  protected openSourceEdit(space: DocumentSpace, source: DocumentSource): void {
+    this.editedSource = source;
+    this.sourceForm = {
+      title: source.title,
+      author: source.author ?? '',
+      documentDate: source.documentDate ?? '',
+      tags: source.tags.join(', '),
+    };
+    this.setAudience(
+      source.groups.map((group) => group.id),
+      source.classNames ?? [],
+      source.roleCodes ?? [],
+    );
+    this.loadAudience(space.schoolId);
+    this.openPanel('edit');
+  }
+
+  /** Groupes de l'établissement choisi dans le formulaire d'espace. */
+  protected formGroups(): DocumentGroup[] {
+    return this.groups().filter((group) => group.schoolId === this.spaceForm.schoolId);
+  }
+
+  protected onFormSchoolChange(): void {
+    this.spaceGroupIds.set([]);
+  }
+
+  protected toggle(list: WritableSignal<string[]>, value: string): void {
+    list.update((values) =>
+      values.includes(value) ? values.filter((item) => item !== value) : [...values, value],
+    );
+  }
+
+  /** Classes connues de l'école, plus celles déjà choisies qui n'ont plus d'étudiant. */
+  protected classOptions(): string[] {
+    return [...new Set([...this.audience().classNames, ...this.sourceClassNames()])];
+  }
+
+  protected roleName(code: string): string {
+    return this.audience().roles.find((role) => role.code === code)?.name ?? ROLE_NAMES[code] ?? code;
+  }
+
+  protected privacyIcon(privacy: SpacePrivacy): IconName {
+    return privacy === 'SCHOOL' ? 'school' : privacy === 'GROUPS' ? 'users' : 'shield';
+  }
+
+  protected privacyLabel(privacy: SpacePrivacy): string {
+    return privacy === 'SCHOOL'
+      ? t('Toute l’école')
+      : privacy === 'GROUPS'
+        ? t('Groupes')
+        : t('Privé');
+  }
+
+  /** Noms des groupes auxquels appartient l'espace. */
+  protected ownerGroups(space: DocumentSpace): string[] {
+    const ids = new Set(space.groupIds ?? []);
+    return (space.groups ?? []).filter((group) => ids.has(group.id)).map((group) => group.name);
   }
 
   protected selectSpace(space: DocumentSpace): void {
-    this.creatingSpace.set(false);
-    this.uploadOpen.set(false);
-    this.spaceSettingsOpen.set(false);
+    this.sources.set([]);
+    this.sourceSearch.set('');
+    this.sourceStatusFilter.set('ALL');
+    this.expandedHistoryId.set(null);
     this.selectedSpaceId.set(space.id);
     this.clearMessages();
     this.loadSources(space.id);
   }
 
-  protected selectGroup(group: DocumentGroup): void {
-    const changedGroup = this.selectedGroupId() !== group.id;
-    this.creatingGroup.set(false);
-    this.groupSettingsOpen.set(false);
-    this.addMemberOpen.set(false);
-    if (changedGroup) {
-      this.memberImportOpen.set(false);
-      this.memberImportFile.set(null);
-      this.memberImportResult.set(null);
+  protected saveSpace(): void {
+    const editing = this.panel() === 'settings' ? this.selectedSpace() : null;
+    const { name, description, language, privacy, schoolId } = this.spaceForm;
+    if (name.trim().length < 2) {
+      this.error.set(t('Donnez un nom à l’espace.'));
+      return;
     }
-    this.selectedGroupId.set(group.id);
-    this.groupEdit = { name: group.name, description: group.description ?? '' };
-    this.clearMessages();
-    this.loadMembers(group.id);
-    this.loadCandidates(group.id);
-  }
-
-  protected createSpace(): void {
+    if (!editing && this.schools().length > 1 && !schoolId) {
+      this.error.set(t('Choisissez un établissement.'));
+      return;
+    }
+    if (privacy === 'GROUPS' && !this.spaceGroupIds().length) {
+      this.error.set(t('Choisissez au moins un groupe auquel appartient cet espace.'));
+      return;
+    }
+    const payload = {
+      name: name.trim(),
+      description: description.trim(),
+      language,
+      privacy,
+      groupIds: privacy === 'GROUPS' ? this.spaceGroupIds() : [],
+    };
     this.clearMessages();
     this.busy.set(true);
-    this.service.createSpace({
-      name: this.newSpace.name.trim(),
-      description: this.newSpace.description.trim() || undefined,
-      language: this.newSpace.language,
-      privacy: this.newSpace.privacy,
-      schoolId: this.newSpace.schoolId || undefined,
-    }).subscribe({
+    const request = editing
+      ? this.service.updateSpace(editing.id, payload)
+      : this.service.createSpace({ ...payload, schoolId: schoolId || undefined });
+    request.subscribe({
       next: (space) => {
-        this.newSpace = { name: '', description: '', language: 'fr', privacy: 'PRIVATE', schoolId: '' };
-        this.creatingSpace.set(false);
-        this.notice.set(t('Espace créé.'));
-        this.busy.set(false);
-        this.loadSpaces(space.id);
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  protected updateSpace(): void {
-    const space = this.selectedSpace();
-    if (!space) return;
-    this.clearMessages();
-    this.busy.set(true);
-    this.service.updateSpace(space.id, {
-      name: space.name,
-      description: space.description ?? '',
-      language: space.language,
-      privacy: space.privacy,
-    }).subscribe({
-      next: () => {
-        this.notice.set(t('Paramètres de l’espace enregistrés.'));
+        this.panel.set(null);
+        this.notice.set(editing ? t('Paramètres de l’espace enregistrés.') : t('Espace créé.'));
         this.busy.set(false);
         this.loadSpaces(space.id);
       },
@@ -327,7 +365,7 @@ export class SpaceManagement implements OnInit {
         this.notice.set(t('Espace supprimé logiquement.'));
         this.selectedSpaceId.set(null);
         this.sources.set([]);
-        this.uploadOpen.set(false);
+        this.panel.set(null);
         this.busy.set(false);
         this.loadSpaces();
       },
@@ -346,15 +384,6 @@ export class SpaceManagement implements OnInit {
     }
   }
 
-  protected toggleSourceGroup(groupId: string, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) return;
-    const selected = new Set(this.sourceGroupIds());
-    if (input.checked) selected.add(groupId);
-    else selected.delete(groupId);
-    this.sourceGroupIds.set([...selected]);
-  }
-
   protected uploadSource(): void {
     const space = this.selectedSpace();
     const file = this.selectedFile;
@@ -362,21 +391,20 @@ export class SpaceManagement implements OnInit {
       this.error.set(t('Choisissez un fichier à importer.'));
       return;
     }
+    if (!this.audienceIsValid()) return;
     this.clearMessages();
     this.busy.set(true);
-    this.service.uploadSource(space.id, file, this.sourceMetadata()).subscribe({
+    this.service.uploadSource(space.id, file, this.sourceMetadata(space)).subscribe({
       next: (source) => {
         this.notice.set(
           source.status === 'AVAILABLE'
             ? t('Source importée et indexée. Elle est maintenant disponible dans les recherches.')
             : source.status === 'ERROR'
-              ? t('Source importée, mais son indexation a échoué. Vérifiez le statut et les journaux du service.')
+              ? t('Document importé, mais l’assistant ne peut pas encore le lire. La raison est indiquée sous son titre.')
               : t('Source importée. Son traitement documentaire est en cours.'),
         );
-        this.upload = { title: '', author: '', documentDate: '', tags: '' };
         this.selectedFile = null;
-        this.sourceGroupIds.set([]);
-        this.uploadOpen.set(false);
+        this.panel.set(null);
         this.busy.set(false);
         this.loadSources(space.id);
       },
@@ -384,28 +412,18 @@ export class SpaceManagement implements OnInit {
     });
   }
 
-  protected beginSourceEdit(source: DocumentSource): void {
-    this.editingSourceId = source.id;
-    this.sourceEdit = {
-      title: source.title,
-      author: source.author ?? '',
-      documentDate: source.documentDate ?? '',
-      tags: source.tags.join(', '),
-    };
-    this.sourceGroupIds.set(source.groups.map((group) => group.id));
-  }
-
-  protected saveSource(source: DocumentSource): void {
+  protected saveSource(): void {
     const space = this.selectedSpace();
-    if (!space) return;
+    const source = this.editedSource;
+    if (!space || !source || !this.audienceIsValid()) return;
     this.clearMessages();
     this.busy.set(true);
-    this.service.updateSource(space.id, source.id, this.sourceMetadata(this.sourceEdit)).subscribe({
+    this.service.updateSource(space.id, source.id, this.sourceMetadata(space)).subscribe({
       next: () => {
-        this.notice.set(t('Métadonnées de la source mises à jour.'));
-        this.editingSourceId = null;
+        this.notice.set(t('Document mis à jour.'));
+        this.panel.set(null);
         this.busy.set(false);
-        this.loadSources(space.id);
+        this.loadSpaces(space.id);
       },
       error: (error: unknown) => this.fail(error),
     });
@@ -426,7 +444,6 @@ export class SpaceManagement implements OnInit {
       author: source.author ?? undefined,
       documentDate: source.documentDate ?? undefined,
       tags: source.tags,
-      groupIds: source.groups.map((group) => group.id),
     }).subscribe({
       next: (updated) => {
         this.notice.set(this.transloco.translate('Version {n} importée. La version précédente est conservée.', { n: updated.version }));
@@ -434,6 +451,38 @@ export class SpaceManagement implements OnInit {
         this.loadSources(space.id);
       },
       error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  /** En erreur, ou bloqué « en traitement » depuis plus de cinq minutes. */
+  protected canRetry(source: DocumentSource): boolean {
+    if (source.status === 'AVAILABLE' || !this.canWrite()) return false;
+    return (
+      source.status === 'ERROR' || Date.now() - new Date(source.updatedAt).getTime() > 5 * 60_000
+    );
+  }
+
+  protected retrySource(source: DocumentSource): void {
+    const space = this.selectedSpace();
+    if (!space || this.busy()) return;
+    this.clearMessages();
+    this.busy.set(true);
+    this.retryingId.set(source.id);
+    this.service.retrySource(space.id, source.id).subscribe({
+      next: (updated) => {
+        this.busy.set(false);
+        this.retryingId.set(null);
+        if (updated.status === 'AVAILABLE') {
+          this.notice.set(t('Document indexé. L’assistant peut maintenant l’utiliser.'));
+        } else {
+          this.error.set(t('Le document n’a toujours pas pu être indexé. La raison est indiquée sous son titre.'));
+        }
+        this.loadSources(space.id);
+      },
+      error: (error: unknown) => {
+        this.retryingId.set(null);
+        this.fail(error);
+      },
     });
   }
 
@@ -494,95 +543,6 @@ export class SpaceManagement implements OnInit {
     });
   }
 
-  protected createGroup(): void {
-    this.clearMessages();
-    this.busy.set(true);
-    this.service.createGroup({
-      name: this.newGroup.name.trim(),
-      description: this.newGroup.description.trim() || undefined,
-      schoolId: this.newGroup.schoolId || undefined,
-    }).subscribe({
-      next: (group) => {
-        this.notice.set(t('Groupe créé.'));
-        this.newGroup = { name: '', description: '', schoolId: '' };
-        this.creatingGroup.set(false);
-        this.busy.set(false);
-        this.loadGroups(group.id);
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  protected saveGroup(): void {
-    const group = this.selectedGroup();
-    if (!group) return;
-    this.clearMessages();
-    this.busy.set(true);
-    this.service.updateGroup(group.id, {
-      name: this.groupEdit.name.trim(),
-      description: this.groupEdit.description.trim(),
-    }).subscribe({
-      next: () => {
-        this.notice.set(t('Groupe mis à jour.'));
-        this.busy.set(false);
-        this.loadGroups(group.id);
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  protected deleteGroup(group: DocumentGroup): void {
-    if (!window.confirm(this.transloco.translate('Désactiver le groupe « {name} » ?', { name: group.name }))) return;
-    this.clearMessages();
-    this.busy.set(true);
-    this.service.deactivateGroup(group.id).subscribe({
-      next: () => {
-        this.notice.set(t('Groupe désactivé.'));
-        this.selectedGroupId.set(null);
-        this.members.set([]);
-        this.candidates.set([]);
-        this.busy.set(false);
-        this.loadGroups();
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  protected addCandidate(): void {
-    const group = this.selectedGroup();
-    if (!group || !this.candidateUserId) return;
-    this.clearMessages();
-    this.busy.set(true);
-    this.service.addMember(group.id, this.candidateUserId).subscribe({
-      next: (members) => {
-        this.members.set(members);
-        this.candidateUserId = '';
-        this.notice.set(t('Membre ajouté au groupe.'));
-        this.busy.set(false);
-        this.loadCandidates(group.id);
-        this.loadGroups(group.id);
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  protected removeMember(member: GroupMember): void {
-    const group = this.selectedGroup();
-    if (!group) return;
-    this.clearMessages();
-    this.busy.set(true);
-    this.service.removeMember(group.id, member.id).subscribe({
-      next: () => {
-        this.notice.set(t('Membre retiré du groupe.'));
-        this.busy.set(false);
-        this.loadMembers(group.id);
-        this.loadCandidates(group.id);
-        this.loadGroups(group.id);
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
   protected statusLabel(status: string): string {
     return ({
       PENDING: t('En attente'),
@@ -590,6 +550,12 @@ export class SpaceManagement implements OnInit {
       AVAILABLE: t('Disponible'),
       ERROR: t('Erreur'),
     } as Record<string, string>)[status] ?? status;
+  }
+
+  protected formatDate(date: string): string {
+    return new Intl.DateTimeFormat(this.transloco.getActiveLang(), { dateStyle: 'medium' }).format(
+      new Date(date),
+    );
   }
 
   protected formatBytes(raw: string): string {
@@ -600,14 +566,49 @@ export class SpaceManagement implements OnInit {
       : `${(bytes / (1024 * 1024)).toFixed(1)} ${this.transloco.translate('Mo')}`;
   }
 
-  private sourceMetadata(edit = this.upload): SourceMetadata {
-    const tags = edit.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
+  private openPanel(panel: Panel): void {
+    this.clearMessages();
+    this.panel.set(panel);
+  }
+
+  private setAudience(groupIds: string[], classNames: string[], roleCodes: string[]): void {
+    this.sourceGroupIds.set(groupIds);
+    this.sourceClassNames.set(classNames);
+    this.sourceRoleCodes.set(roleCodes);
+    this.restricted.set(groupIds.length + classNames.length + roleCodes.length > 0);
+  }
+
+  private audienceIsValid(): boolean {
+    const chosen =
+      this.sourceGroupIds().length + this.sourceClassNames().length + this.sourceRoleCodes().length;
+    if (!this.restricted() || chosen > 0 || this.selectedSpace()?.privacy === 'PRIVATE') return true;
+    this.error.set(t('Choisissez au moins un groupe, une classe ou un rôle.'));
+    return false;
+  }
+
+  private loadAudience(schoolId: string): void {
+    this.service.audience(schoolId).subscribe({
+      next: (audience) => this.audience.set(audience),
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  private sourceMetadata(space: DocumentSpace): SourceMetadata {
+    const { title, author, documentDate, tags } = this.sourceForm;
+    const shared = this.restricted() && space.privacy !== 'PRIVATE';
     return {
-      title: edit.title.trim() || undefined,
-      author: edit.author.trim() || undefined,
-      documentDate: edit.documentDate || undefined,
-      tags,
-      groupIds: this.auth.hasPermission('groups.read') ? this.sourceGroupIds() : undefined,
+      title: title.trim() || undefined,
+      author: author.trim(),
+      documentDate: documentDate || undefined,
+      tags: tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+      // Sans le droit de lire les groupes, on ne touche pas à ceux déjà choisis.
+      groupIds: !this.auth.hasPermission('groups.read')
+        ? undefined
+        : shared
+          ? this.sourceGroupIds()
+          : [],
+      classNames: shared ? this.sourceClassNames() : [],
+      roleCodes: shared ? this.sourceRoleCodes() : [],
     };
   }
 
@@ -615,10 +616,6 @@ export class SpaceManagement implements OnInit {
     this.service.listSchools().subscribe({
       next: (schools) => {
         this.schools.set(schools);
-        if (schools.length === 1) {
-          this.newSpace.schoolId = schools[0].id;
-          this.newGroup.schoolId = schools[0].id;
-        }
       },
       error: (error: unknown) => this.fail(error),
     });
@@ -638,23 +635,9 @@ export class SpaceManagement implements OnInit {
     });
   }
 
-  private loadGroups(selectId?: string): void {
-    if (!this.auth.hasPermission('groups.read')) {
-      this.groups.set([]);
-      return;
-    }
+  protected loadGroups(): void {
     this.service.listGroups().subscribe({
-      next: (groups) => {
-        this.groups.set(groups);
-        const selected = selectId ?? this.selectedGroupId();
-        const nextId = selected && groups.some((group) => group.id === selected) ? selected : null;
-        this.selectedGroupId.set(nextId);
-        if (nextId) this.selectGroup(groups.find((group) => group.id === nextId)!);
-        else {
-          this.members.set([]);
-          this.candidates.set([]);
-        }
-      },
+      next: (groups) => this.groups.set(groups),
       error: (error: unknown) => this.fail(error),
     });
   }
@@ -664,27 +647,6 @@ export class SpaceManagement implements OnInit {
     this.sourceHistories.set({});
     this.service.listSources(spaceId).subscribe({
       next: (sources) => this.sources.set(sources),
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  private loadMembers(groupId: string): void {
-    this.service.listMembers(groupId).subscribe({
-      next: (members) => this.members.set(members),
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  private loadCandidates(groupId: string): void {
-    if (!this.auth.hasPermission('groups.write')) {
-      this.candidates.set([]);
-      return;
-    }
-    this.service.listCandidates(groupId).subscribe({
-      next: (candidates) => {
-        this.candidates.set(candidates);
-        this.candidateUserId = candidates[0]?.id ?? '';
-      },
       error: (error: unknown) => this.fail(error),
     });
   }

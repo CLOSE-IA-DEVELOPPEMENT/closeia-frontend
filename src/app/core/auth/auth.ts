@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { finalize, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Session, SessionUpdate } from '../../shared/models/session';
+import { AuthUser, Session, SessionUpdate, UserSchool } from '../../shared/models/session';
 import { LogoutReason } from './logout-reason';
 
 const KEY = 'spacehub.session';
@@ -69,6 +69,24 @@ export class Auth {
     return this.http
       .post<Session>(`${environment.apiUrl}/auth/google/code`, { code, client: 'web', rememberMe })
       .pipe(tap((s) => this.startSession(s, rememberMe)));
+  }
+
+  /** La réponse est la même, que le compte existe ou non. */
+  requestPasswordReset(email: string): Observable<{ requested: true }> {
+    return this.http.post<{ requested: true }>(`${environment.apiUrl}/auth/password-forgot`, {
+      email,
+    });
+  }
+
+  listSchools(): Observable<UserSchool[]> {
+    return this.http.get<UserSchool[]>(`${environment.apiUrl}/auth/schools`);
+  }
+
+  /** Les droits changent avec l'école : la session est remplacée. */
+  switchSchool(schoolId: string): Observable<AuthUser> {
+    return this.http
+      .put<AuthUser>(`${environment.apiUrl}/auth/school`, { schoolId })
+      .pipe(tap((user) => this.updateUser(user)));
   }
 
   resetPassword(token: string, newPassword: string): Observable<{ reset: true }> {

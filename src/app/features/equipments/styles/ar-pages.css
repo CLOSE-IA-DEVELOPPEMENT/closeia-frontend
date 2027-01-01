@@ -1,0 +1,102 @@
+/* Mise en page commune aux équipements et aux lieux ; le reste vient de spaces/styles/common.css. */
+.page {
+  display: grid;
+  gap: 1.1rem;
+  margin: auto;
+  max-width: 1280px;
+}
+
+.page-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.page-head > div {
+  flex: 1 1 20rem;
+}
+
+.page-head h1 {
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.page-head p {
+  color: var(--muted);
+  font-size: 0.87rem;
+  margin-top: 0.2rem;
+  max-width: 44rem;
+}
+
+.card {
+  cursor: default;
+}
+
+.confirm {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.confirm > span {
+  color: var(--ink);
+  flex: 1 1 auto;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.panel-error {
+  margin: 0 1.25rem 1rem;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+/* Étiquette QR */
+.modal {
+  display: grid;
+  padding: 1rem;
+  place-items: center;
+}
+
+.qr {
+  background: var(--surface);
+  border-radius: 1.1rem;
+  box-shadow: 0 24px 60px rgb(10 20 32 / 30%);
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  max-height: 100%;
+  max-width: 24rem;
+  overflow-y: auto;
+  padding: 1.5rem;
+  text-align: center;
+  width: 100%;
+}
+
+.qr h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.qr p {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+/* Fond blanc même en thème sombre : sinon le code n'est pas lisible par la caméra. */
+.qr img {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  width: 15rem;
+}

@@ -85,11 +85,12 @@ export class UserList {
     roleCode: '',
     password: '',
     passwordConfirm: '',
+    matricule: '',
     className: '',
     languageSection: '' as LanguageSection | '',
   };
 
-  /** La classe et la section ne sont demandées que pour un élève. */
+  /** Le matricule, la classe et la section ne sont demandés que pour un étudiant. */
   isStudent(): boolean {
     const editing = this.editing();
     return editing
@@ -228,6 +229,7 @@ export class UserList {
         '',
       password: '',
       passwordConfirm: '',
+      matricule: '',
       className: '',
       languageSection: '',
     };
@@ -247,6 +249,7 @@ export class UserList {
       roleCode: user.roles[0]?.code ?? '',
       password: '',
       passwordConfirm: '',
+      matricule: user.matricule ?? '',
       className: user.className ?? '',
       languageSection: user.languageSection ?? '',
     };
@@ -287,15 +290,22 @@ export class UserList {
       this.formError.set(t('Sélectionnez un rôle pour ce nouvel utilisateur.'));
       return;
     }
+    const matricule = this.form.matricule.trim().toUpperCase();
     const className = this.form.className.trim();
     const languageSection = this.form.languageSection;
-    // Un ancien compte élève sans classe ni section reste modifiable.
-    if (this.isStudent() && (!editing || className || languageSection) && (!className || !languageSection)) {
-      this.formError.set(t('Indiquez la classe et la section de l’élève.'));
+    if (this.isStudent() && !matricule && (!editing || editing.matricule)) {
+      this.formError.set(t('Indiquez le matricule de l’étudiant.'));
+      return;
+    }
+    // Un ancien compte étudiant sans classe ni section reste modifiable.
+    if (this.isStudent() && (!editing || matricule || className || languageSection) && (!className || !languageSection)) {
+      this.formError.set(t('Indiquez la classe et la section de l’étudiant.'));
       return;
     }
     const studentInfo =
-      this.isStudent() && className && languageSection ? { className, languageSection } : {};
+      this.isStudent() && className && languageSection 
+        ? { ...(matricule ? { matricule } : {}), className, languageSection }
+        : {};
     if (!editing && this.requiresPassword()) {
       if (this.form.password.length < 12) {
         this.formError.set(t('Le mot de passe administrateur doit contenir au moins 12 caractères.'));
@@ -412,7 +422,7 @@ export class UserList {
   }
 
   downloadImportTemplate(): void {
-    const content = 'email,firstName,lastName,roleCode,password,className,languageSection\n';
+    const content = 'email,firstName,lastName,roleCode,password,matricule,className,languageSection\n';
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

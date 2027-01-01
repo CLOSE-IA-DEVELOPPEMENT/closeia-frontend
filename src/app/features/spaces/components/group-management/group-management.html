@@ -1,0 +1,259 @@
+@if (notice()) {
+  <p class="message ok" role="status">{{ notice()! | transloco }}</p>
+}
+@if (error() && !panel()) {
+  <p class="message bad" role="alert">{{ error()! | transloco }}</p>
+}
+
+@if (selected(); as group) {
+  <div class="detail-head">
+    <button type="button" class="back" [attr.aria-label]="'Retour aux groupes' | transloco" (click)="back()">
+      <app-icon name="arrowLeft" [size]="20" />
+    </button>
+    <div class="copy">
+      <h2>{{ group.name }}</h2>
+      @if (group.description) {
+        <p>{{ group.description }}</p>
+      }
+      <div class="chips">
+        <span class="chip">
+          {{ (group.memberCount === 1 ? '{n} membre' : '{n} membres') | transloco: { n: group.memberCount } }}
+        </span>
+      </div>
+    </div>
+    @if (canWrite()) {
+      <div class="actions">
+        <button type="button" class="btn" (click)="openForm(group)">
+          <app-icon name="edit" [size]="16" /> {{ 'Modifier' | transloco }}
+        </button>
+        <button type="button" class="btn" (click)="openImport()">
+          <app-icon name="upload" [size]="16" /> {{ 'Importer depuis Excel' | transloco }}
+        </button>
+        <button type="button" class="btn primary" (click)="openAdd()">
+          <app-icon name="plus" [size]="18" /> {{ 'Ajouter des membres' | transloco }}
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (members().length) {
+    <ul class="list">
+      @for (member of members(); track member.id) {
+        <li class="row">
+          <span class="avatar" aria-hidden="true">{{ initials(member) }}</span>
+          <span class="copy">
+            <strong>{{ member.firstName }} {{ member.lastName }}</strong>
+            <small>{{ member.email }}</small>
+          </span>
+          @if (member.status === 'INVITED') {
+            <span class="chip wait">{{ 'Pas encore connecté' | transloco }}</span>
+          }
+          @if (canWrite()) {
+            <button type="button" class="btn danger" [disabled]="busy()" (click)="remove(member)">
+              {{ 'Retirer' | transloco }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="empty">
+      <span class="tile"><app-icon name="users" [size]="22" /></span>
+      <h3>{{ 'Aucun membre pour le moment' | transloco }}</h3>
+      <p>{{ 'Ajoutez les personnes qui doivent voir les espaces et les documents de ce groupe.' | transloco }}</p>
+    </div>
+  }
+} @else if (groups().length) {
+  <div class="toolbar">
+    <label class="search">
+      <app-icon name="search" [size]="17" />
+      <input
+        type="search"
+        [attr.aria-label]="'Rechercher un groupe' | transloco"
+        [placeholder]="'Rechercher un groupe…' | transloco"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </label>
+    @if (canWrite()) {
+      <button type="button" class="btn primary" (click)="openForm(null)">
+        <app-icon name="plus" [size]="18" /> {{ 'Créer un groupe' | transloco }}
+      </button>
+    }
+  </div>
+  <div class="grid">
+    @for (group of filtered(); track group.id) {
+      <button type="button" class="card" (click)="select(group)">
+        <span class="card-title">
+          <span class="tile groups"><app-icon name="users" [size]="20" /></span>
+          <h3>{{ group.name }}</h3>
+        </span>
+        <span class="desc">{{ group.description || ('Aucune description.' | transloco) }}</span>
+        <footer>
+          {{ (group.memberCount === 1 ? '{n} membre' : '{n} membres') | transloco: { n: group.memberCount } }}
+        </footer>
+      </button>
+    }
+  </div>
+  @if (!filtered().length) {
+    <p class="empty muted" role="status">
+      {{ 'Aucun groupe ne correspond à votre recherche.' | transloco }}
+    </p>
+  }
+} @else {
+  <div class="empty">
+    <span class="tile"><app-icon name="users" [size]="22" /></span>
+    <h3>{{ 'Aucun groupe pour le moment' | transloco }}</h3>
+    <p>{{ 'Un groupe réunit des personnes, par exemple « L3 Informatique », pour leur ouvrir des espaces.' | transloco }}</p>
+    @if (canWrite()) {
+      <button type="button" class="btn primary" (click)="openForm(null)">
+        {{ 'Créer un groupe' | transloco }}
+      </button>
+    }
+  </div>
+}
+
+@if (panel(); as open) {
+  <div class="backdrop" (click)="closePanel()">
+    <form
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="group-panel-title"
+      (click)="$event.stopPropagation()"
+      (ngSubmit)="submit()"
+    >
+      <header>
+        <h2 id="group-panel-title">
+          @switch (open) {
+            @case ('create') { {{ 'Créer un groupe' | transloco }} }
+            @case ('edit') { {{ 'Modifier le groupe' | transloco }} }
+            @case ('add') { {{ 'Ajouter des membres' | transloco }} }
+            @case ('import') { {{ 'Importer depuis Excel' | transloco }} }
+          }
+        </h2>
+        <button type="button" class="btn icon" [attr.aria-label]="'Fermer' | transloco" (click)="closePanel()">
+          <app-icon name="x" [size]="18" />
+        </button>
+      </header>
+
+      <div class="body">
+        @switch (open) {
+          @case ('add') {
+            <label class="search">
+              <app-icon name="search" [size]="17" />
+              <input
+                type="search"
+                [attr.aria-label]="'Rechercher une personne' | transloco"
+                [placeholder]="'Nom ou adresse e-mail…' | transloco"
+                [value]="candidateSearch()"
+                (input)="candidateSearch.set($any($event.target).value)"
+              />
+            </label>
+            <ul class="list">
+              @for (user of shownCandidates(); track user.id) {
+                <li class="row">
+                  <span class="copy">
+                    <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+                    <small>{{ user.email }}</small>
+                  </span>
+                  <button type="button" class="btn" [disabled]="busy()" (click)="add(user)">
+                    {{ 'Ajouter' | transloco }}
+                  </button>
+                </li>
+              } @empty {
+                <li class="row muted">{{ 'Aucune personne à ajouter.' | transloco }}</li>
+              }
+            </ul>
+            <p class="hint">
+              {{ 'Les personnes pas encore connectées peuvent aussi être ajoutées.' | transloco }}
+            </p>
+          }
+          @case ('import') {
+            <p class="hint">
+              {{ 'Une adresse e-mail par ligne, dans une colonne « email ». Seuls les comptes de cet établissement sont ajoutés ; aucun compte n’est créé.' | transloco }}
+            </p>
+            <button type="button" class="btn" (click)="downloadTemplate()">
+              {{ 'Télécharger le modèle Excel' | transloco }}
+            </button>
+            <label class="field">
+              {{ 'Fichier Excel (.xlsx)' | transloco }}
+              <input type="file" accept=".xlsx" (change)="onFile($event)" />
+            </label>
+            @if (importResult(); as result) {
+              <p class="message ok" role="status">
+                {{ '{added} ajouté(s), {already} déjà membre(s), {ignored} à vérifier.' | transloco: { added: result.addedCount, already: result.alreadyMemberCount, ignored: result.ignoredCount } }}
+              </p>
+              @if (result.issues.length) {
+                <ul class="issues">
+                  @for (issue of result.issues.slice(0, 20); track issue.row) {
+                    <li>
+                      {{ 'Ligne {n}' | transloco: { n: issue.row } }} · {{ issue.email }} :
+                      {{ issue.reason | transloco }}
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          }
+          @default {
+            @if (open === 'create' && schools().length > 1) {
+              <label class="field">
+                {{ 'Établissement' | transloco }}
+                <select name="groupSchool" [(ngModel)]="form.schoolId">
+                  <option value="" disabled>{{ 'Choisir un établissement' | transloco }}</option>
+                  @for (school of schools(); track school.id) {
+                    <option [value]="school.id">{{ school.name }}</option>
+                  }
+                </select>
+              </label>
+            }
+            <label class="field">
+              {{ 'Nom du groupe' | transloco }}
+              <input
+                name="groupName"
+                maxlength="120"
+                autocomplete="off"
+                [(ngModel)]="form.name"
+                [placeholder]="'Ex. L3 Informatique' | transloco"
+              />
+            </label>
+            <label class="field">
+              {{ 'Description' | transloco }}
+              <textarea
+                name="groupDescription"
+                rows="3"
+                [(ngModel)]="form.description"
+                [placeholder]="'À qui s’adresse ce groupe ?' | transloco"
+              ></textarea>
+            </label>
+            @if (open === 'edit' && selected(); as group) {
+              <div class="danger-zone">
+                <p class="hint">
+                  {{ 'Désactiver le groupe retire à ses membres l’accès aux espaces et documents qui lui sont réservés.' | transloco }}
+                </p>
+                <button type="button" class="btn danger" [disabled]="busy()" (click)="deactivate(group)">
+                  <app-icon name="trash" [size]="16" /> {{ 'Désactiver le groupe' | transloco }}
+                </button>
+              </div>
+            }
+          }
+        }
+      </div>
+
+      @if (error()) {
+        <p class="message bad panel-error" role="alert">{{ error()! | transloco }}</p>
+      }
+      <footer>
+        <button type="button" class="btn" [disabled]="busy()" (click)="closePanel()">
+          {{ (open === 'add' || importResult() ? 'Terminé' : 'Annuler') | transloco }}
+        </button>
+        @if (open !== 'add') {
+          <button type="submit" class="btn primary" [disabled]="busy() || (open === 'import' && !file())">
+            {{ (busy() ? 'Enregistrement…' : open === 'import' ? 'Importer' : open === 'create' ? 'Créer le groupe' : 'Enregistrer') | transloco }}
+          </button>
+        }
+      </footer>
+    </form>
+  </div>
+}

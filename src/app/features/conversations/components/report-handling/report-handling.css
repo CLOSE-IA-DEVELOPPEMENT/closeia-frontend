@@ -1,0 +1,145 @@
+/* Les couleurs --report-* viennent de la page des signalements. */
+:host {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.block {
+  background: var(--report-soft);
+  border: 1px solid var(--report-line);
+  border-radius: 0.75rem;
+  color: var(--report-ink);
+  font-size: 0.82rem;
+  min-width: 0;
+  padding: 0.85rem;
+}
+
+h3 {
+  font-size: 0.82rem;
+  margin: 0 0 0.6rem;
+}
+
+p {
+  line-height: 1.6;
+  margin: 0.4rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+small,
+.muted {
+  color: var(--report-muted);
+  font-size: 0.74rem;
+}
+
+details + details {
+  border-top: 1px solid var(--report-line);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+fieldset {
+  border: 0;
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.cause {
+  align-items: flex-start;
+  cursor: pointer;
+  display: flex;
+  gap: 0.55rem;
+}
+
+.cause input {
+  margin-top: 0.2rem;
+}
+
+.cause small {
+  display: block;
+}
+
+.reply {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+
+textarea {
+  background: var(--report-surface);
+  border: 1px solid var(--report-line);
+  border-radius: 0.6rem;
+  color: inherit;
+  font: inherit;
+  padding: 0.6rem 0.7rem;
+  resize: vertical;
+  width: 100%;
+}
+
+.reply small {
+  text-align: right;
+}
+
+.answer {
+  white-space: pre-wrap;
+}
+
+.done h3 {
+  color: #248658;
+}
+
+.error {
+  color: var(--report-brand);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+button {
+  background: var(--report-surface);
+  border: 1px solid var(--report-line);
+  border-radius: 0.6rem;
+  color: var(--report-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  min-height: 2.45rem;
+  padding: 0.5rem 0.9rem;
+}
+
+button.primary {
+  background: #9d3341;
+  border-color: #9d3341;
+  color: #fff;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #59a3de5c;
+  outline-offset: 2px;
+}

@@ -3,17 +3,24 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { t } from '../../../../core/i18n/t';
 import { Auth } from '../../../../core/auth/auth';
 import { Etablissement } from '../../../etablissements/models/etablissement.model';
 import { EtablissementsService } from '../../../etablissements/services/etablissements.service';
-import { ReportedMessage, ReportedMessagesPeriod } from '../../models/reported-message.model';
+import {
+  REPORT_REASON_LABELS,
+  ReportedMessage,
+  ReportedMessagesPeriod,
+  ReportStatus,
+} from '../../models/reported-message.model';
+import { ReportHandling } from '../../components/report-handling/report-handling';
 import { ReportedMessagesService } from '../../services/reported-messages.service';
 
 @Component({
-  imports: [TranslocoPipe, DatePipe, FormsModule],
+  imports: [TranslocoPipe, DatePipe, FormsModule, RouterLink, ReportHandling],
   selector: 'app-conversation-list',
   styleUrl: './conversation-list.css',
   templateUrl: './conversation-list.html',
@@ -33,6 +40,7 @@ export class ConversationList {
   readonly schoolsError = signal<string | null>(null);
   readonly search = signal('');
   readonly period = signal<ReportedMessagesPeriod>('WEEK');
+  readonly status = signal<ReportStatus | ''>('pending');
   readonly fromDate = signal('');
   readonly toDate = signal('');
   readonly schoolFilter = signal('');
@@ -72,6 +80,7 @@ export class ConversationList {
         page,
         limit: this.meta().limit,
         search: this.search() || undefined,
+        status: this.status() || undefined,
         from: range.from,
         to: range.to,
         schoolId: this.canFilterSchool() ? this.schoolFilter() || undefined : undefined,
@@ -120,6 +129,12 @@ export class ConversationList {
     this.load(1);
   }
 
+  onStatusChange(value: string): void {
+    if (!['', 'pending', 'handled'].includes(value)) return;
+    this.status.set(value as ReportStatus | '');
+    this.load(1);
+  }
+
   onFromDateChange(value: string): void {
     this.fromDate.set(value);
     if (this.toDate()) this.load(1);
@@ -137,6 +152,14 @@ export class ConversationList {
 
   toggleDetails(id: string): void {
     this.expandedId.update((current) => (current === id ? null : id));
+  }
+
+  onHandled(): void {
+    this.notice.set(t('Le signalement est traité. L’étudiant voit votre réponse dans l’application.'));
+    this.expandedId.set(null);
+    // Le dernier signalement « à traiter » d'une page la vide : on revient à la précédente.
+    const lastOnPage = this.status() === 'pending' && this.items().length === 1;
+    this.load(lastOnPage ? Math.max(1, this.meta().page - 1) : this.meta().page);
   }
 
   requestDelete(report: ReportedMessage): void {
@@ -191,6 +214,7 @@ export class ConversationList {
     this.search$.next('');
     this.search.set('');
     this.period.set('WEEK');
+    this.status.set('pending');
     this.fromDate.set('');
     this.toDate.set('');
     this.schoolFilter.set('');
@@ -199,6 +223,10 @@ export class ConversationList {
 
   fullName(report: ReportedMessage): string {
     return `${report.user.firstName} ${report.user.lastName}`.trim() || report.user.email;
+  }
+
+  reasonLabel(report: ReportedMessage): string {
+    return (report.reason && REPORT_REASON_LABELS[report.reason]) || t('Motif non précisé');
   }
 
   private dateRange(): { from?: string; to?: string } {

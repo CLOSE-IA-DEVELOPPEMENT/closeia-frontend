@@ -96,7 +96,16 @@ describe('EquipmentManagement', () => {
     await render();
     expect(api.list).toHaveBeenCalledWith('a');
     expect(text()).toContain('Vidéoprojecteur');
-    expect(text()).toContain('2 étape(s) · 1 document(s)');
+    expect(text()).toContain('2 étape(s)');
+    expect(text()).toContain('1 document(s)');
+  });
+
+  it('filters the equipments by name or location', async () => {
+    await render();
+    component.search.set('salle 3');
+    expect(component.filteredEquipments()).toHaveLength(1);
+    component.search.set('imprimante');
+    expect(component.filteredEquipments()).toHaveLength(0);
   });
 
   it('asks for a space first', async () => {

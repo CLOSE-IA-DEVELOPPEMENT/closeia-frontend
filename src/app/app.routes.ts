@@ -91,6 +91,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'places',
+        canActivate: [permissionGuard('spaces.write')],
+        loadComponent: () =>
+          import('./features/equipments/pages/place-management/place-management').then(
+            (m) => m.PlaceManagement,
+          ),
+      },
+      {
         path: 'documents/upload',
         loadComponent: () =>
           import('./features/documents/pages/document-upload/document-upload').then(
@@ -102,6 +110,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/conversations/pages/conversation-list/conversation-list').then(
             (m) => m.ConversationList,
+          ),
+      },
+      {
+        path: 'conversations/ai-model',
+        canActivate: [permissionGuard('conversations.write')],
+        loadComponent: () =>
+          import('./features/ai-models/pages/ai-model-list/ai-model-list').then(
+            (m) => m.AiModelList,
           ),
       },
       {

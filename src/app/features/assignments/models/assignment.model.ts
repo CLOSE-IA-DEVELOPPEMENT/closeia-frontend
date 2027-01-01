@@ -10,6 +10,9 @@ export interface AssignmentUser {
   firstName: string;
   lastName: string;
   status: 'ACTIVE' | 'INVITED' | 'SUSPENDED';
+  /** École du compte ; différente de celle de l'affectation pour un personnel partagé. */
+  schoolId?: string | null;
+  groups?: { id: string; name: string }[];
 }
 
 export interface AssignmentSchool {

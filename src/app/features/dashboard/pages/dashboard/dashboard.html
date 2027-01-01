@@ -109,20 +109,40 @@
           <strong>{{ data.sources.error | number }}</strong>
         </div>
       </div>
+      @if (retryError()) {
+        <div class="notice notice-error" role="alert">{{ retryError()! | transloco }}</div>
+      }
       @if (data.sources.recentErrors.length) {
         <div class="source-errors" role="region" [attr.aria-label]="'Derniers documents en erreur' | transloco">
           <h3>{{ 'À vérifier' | transloco }}</h3>
           <div class="table-scroll">
             <table>
               <thead>
-                <tr><th>{{ 'Document' | transloco }}</th><th>{{ 'Espace' | transloco }}</th><th>{{ 'Dernière mise à jour' | transloco }}</th></tr>
+                <tr><th>{{ 'Document' | transloco }}</th><th>{{ 'Espace' | transloco }}</th><th>{{ 'Dernière mise à jour' | transloco }}</th>@if (canRetry()) {<th><span class="sr-only">{{ 'Actions' | transloco }}</span></th>}</tr>
               </thead>
               <tbody>
                 @for (source of data.sources.recentErrors; track source.id) {
                   <tr>
-                    <td>{{ source.title }}</td>
+                    <td>
+                      {{ source.title }}
+                      @if (source.detail) {
+                        <small class="source-detail">{{ source.detail | transloco }}</small>
+                      }
+                    </td>
                     <td>{{ source.spaceName }}</td>
                     <td>{{ source.updatedAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+                    @if (canRetry()) {
+                      <td>
+                        <button
+                          class="button button-secondary"
+                          type="button"
+                          [disabled]="retryingId() !== null"
+                          (click)="retry(source)"
+                        >
+                          {{ (retryingId() === source.id ? 'Indexation…' : 'Réessayer') | transloco }}
+                        </button>
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>
@@ -133,6 +153,49 @@
         <p class="source-no-errors" role="status">{{ 'Aucune erreur d’indexation récente.' | transloco }}</p>
       }
     </section>
+
+    @if (data.ai; as ai) {
+      <section class="panel source-health-panel" aria-labelledby="ai-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="ai-title">{{ 'Qualité de l’assistant' | transloco }}</h2>
+            <p>{{ '{n} derniers jours' | transloco: { n: ai.days } }}</p>
+          </div>
+          <a class="text-link" routerLink="/conversations">
+            {{ 'Voir les signalements' | transloco }} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="source-health-grid">
+          <div class="source-health-stat ai-stat">
+            <span>{{ 'Questions posées' | transloco }}</span>
+            <strong>{{ ai.questions | number }}</strong>
+          </div>
+          <div class="source-health-stat ai-stat">
+            <span>{{ 'Restées sans réponse' | transloco }}</span>
+            <strong>{{ ai.questions ? (ai.insufficientRate | percent: '1.0-1') : '—' }}</strong>
+          </div>
+          <div class="source-health-stat ai-stat">
+            <span>{{ 'Temps de réponse moyen' | transloco }}</span>
+            <strong>{{ ai.averageMs === null ? '—' : (ai.averageMs / 1000 | number: '1.1-1') + ' s' }}</strong>
+          </div>
+          <div class="source-health-stat ai-stat">
+            <span>{{ 'Signalements à traiter' | transloco }}</span>
+            <strong>{{ ai.pendingReports | number }}</strong>
+          </div>
+          <div class="source-health-stat ai-stat">
+            <span>{{ 'Erreurs du modèle confirmées' | transloco }}</span>
+            <strong>{{ ai.modelErrors | number }}</strong>
+          </div>
+          <div class="source-health-stat ai-stat">
+            <span>{{ 'Tokens utilisés' | transloco }}</span>
+            <strong>{{ ai.inputTokens + ai.outputTokens | number }}</strong>
+          </div>
+        </div>
+        <p class="source-no-errors">
+          {{ 'Une question reste sans réponse quand aucun document accessible n’y répond. Coût : 0 €, les modèles proposés sont gratuits.' | transloco }}
+        </p>
+      </section>
+    }
 
     <section class="charts-grid" [attr.aria-label]="'Statistiques détaillées' | transloco">
       <article class="panel trend-panel">

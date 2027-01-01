@@ -4,10 +4,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { t } from '../../../../core/i18n/t';
+import { Icon } from '../../../../shared/ui/icon/icon';
 import { DocumentSource, DocumentSpace } from '../../../spaces/models/spaces.model';
 import { SpacesService } from '../../../spaces/services/spaces.service';
 import { Equipment, EquipmentPayload } from '../../models/equipment.model';
 import { EquipmentsService } from '../../services/equipments.service';
+import { printLabel } from '../../utils/print-label';
 
 interface EquipmentDraft extends EquipmentPayload {
   /** Vide pour une nouvelle fiche. */
@@ -15,9 +17,14 @@ interface EquipmentDraft extends EquipmentPayload {
 }
 
 @Component({
-  imports: [FormsModule, TranslocoPipe],
+  imports: [FormsModule, Icon, TranslocoPipe],
+  host: { '(document:keydown.escape)': 'closeQr()' },
   selector: 'app-equipment-management',
-  styleUrl: './equipment-management.css',
+  styleUrls: [
+    '../../../spaces/styles/common.css',
+    '../../styles/ar-pages.css',
+    './equipment-management.css',
+  ],
   templateUrl: './equipment-management.html',
 })
 export class EquipmentManagement {
@@ -38,6 +45,13 @@ export class EquipmentManagement {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
+  readonly search = signal('');
+  readonly filteredEquipments = computed(() => {
+    const query = this.search().trim().toLocaleLowerCase();
+    return this.equipments().filter(({ name, location, description }) =>
+      [name, location, description].some((text) => text?.toLocaleLowerCase().includes(query)),
+    );
+  });
   /** Documents que les étapes peuvent citer comme preuve. */
   readonly linkedSources = computed(() => {
     const keys = this.draft()?.sourceKeys ?? [];
@@ -67,6 +81,7 @@ export class EquipmentManagement {
     this.spaceId.set(spaceId);
     this.equipments.set([]);
     this.sources.set([]);
+    this.search.set('');
     this.confirmDeleteId.set(null);
     this.closeQr();
     this.clearMessages();
@@ -265,27 +280,12 @@ export class EquipmentManagement {
     this.qr.set(null);
   }
 
-  /** Imprime seulement l'étiquette, dans une fenêtre à part. */
   printQr(): void {
     const qr = this.qr();
     if (!qr) return;
-    const popup = window.open('', '_blank', 'width=600,height=700');
-    if (!popup) {
+    if (!printLabel(qr.equipment.name, qr.equipment.location, qr.url)) {
       this.error.set(t('Autorisez les fenêtres pop-up pour imprimer le QR code.'));
-      return;
     }
-    const { document } = popup;
-    document.title = qr.equipment.name;
-    document.body.style.cssText = 'font-family:sans-serif;margin:2rem;text-align:center';
-    const image = document.createElement('img');
-    const name = document.createElement('h1');
-    const location = document.createElement('p');
-    name.textContent = qr.equipment.name;
-    location.textContent = qr.equipment.location;
-    image.style.width = '8cm';
-    image.onload = () => popup.print();
-    image.src = qr.url;
-    document.body.append(name, image, location);
   }
 
   private openDraft(draft: EquipmentDraft): void {

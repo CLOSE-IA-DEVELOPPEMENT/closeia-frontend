@@ -1,7 +1,12 @@
 import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Language } from '../../../services/language';
-import { Notifications, type NotificationKind } from '../../../services/notifications';
+import {
+  Notifications,
+  type AppNotification,
+  type NotificationKind,
+} from '../../../services/notifications';
 import { Icon } from '../../../../shared/ui/icon/icon';
 import type { IconName } from '../../../../shared/ui/icon/icon';
 import { TimeAgoPipe } from '../../../../shared/pipes/time-ago-pipe';
@@ -28,8 +33,10 @@ import { ShellState } from '../../shell-state';
         <app-icon name="bell" />
         @if (notifications.unreadCount() > 0) {
           <span
-            class="absolute top-2 right-2.5 h-2.5 w-2.5 rounded-full bg-coral ring-2 ring-surface"
-          ></span>
+            class="absolute top-0.5 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-coral px-1 text-[10.5px] font-bold text-white ring-2 ring-surface"
+            aria-hidden="true"
+            >{{ badge() }}</span
+          >
         }
       </button>
 
@@ -74,14 +81,14 @@ import { ShellState } from '../../shell-state';
                 class="shrink-0 font-semibold underline"
                 (click)="notifications.load()"
               >
-                Réessayer
+                {{ 'Réessayer' | transloco }}
               </button>
             </div>
           }
 
           @if (notifications.loading() && notifications.items().length === 0) {
             <div class="px-4 py-8 text-center text-[13px] text-muted" role="status">
-              Chargement des notifications…
+              {{ 'Chargement des notifications…' | transloco }}
             </div>
           } @else if (notifications.items().length > 0) {
             <ul class="max-h-[min(60vh,400px)] divide-y divide-line overflow-y-auto">
@@ -91,7 +98,7 @@ import { ShellState } from '../../shell-state';
                     type="button"
                     class="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-raised"
                     [class]="n.read ? '' : 'bg-brand-soft/40'"
-                    (click)="notifications.markRead(n.id)"
+                    (click)="openNotification(n)"
                   >
                     <span
                       class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl"
@@ -152,6 +159,7 @@ export class NotificationMenu {
   protected readonly state = inject(ShellState);
   protected readonly notifications = inject(Notifications);
   protected readonly lang = inject(Language);
+  private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
 
@@ -168,6 +176,19 @@ export class NotificationMenu {
     warning: { icon: 'alert', box: 'bg-sand/30 text-sand-ink' },
     danger: { icon: 'alert', box: 'bg-coral/15 text-coral' },
   };
+
+  protected readonly badge = computed(() => {
+    const count = this.notifications.unreadCount();
+    return count > 9 ? '9+' : `${count}`;
+  });
+
+  /** Marque l'alerte comme lue et ouvre la page concernée. */
+  protected openNotification({ id, link }: AppNotification): void {
+    this.notifications.markRead(id);
+    if (!link?.startsWith('/')) return;
+    this.state.closeMenus();
+    void this.router.navigateByUrl(link);
+  }
 
   protected toggle(): void {
     const wasOpen = this.open();

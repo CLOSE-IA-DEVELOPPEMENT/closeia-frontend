@@ -7,6 +7,14 @@ export interface SchoolOption {
   code: string;
 }
 
+export type GroupRef = { id: string; name: string };
+
+/** Destinataires proposés pour un document. */
+export interface AudienceOptions {
+  classNames: string[];
+  roles: { code: string; name: string }[];
+}
+
 export interface DocumentSpace {
   id: string;
   schoolId: string;
@@ -17,6 +25,10 @@ export interface DocumentSpace {
   privacy: SpacePrivacy;
   documentCount?: number;
   processingCount?: number;
+  /** Groupes qui donnent accès à l'espace ou à l'un de ses documents. */
+  groups?: GroupRef[];
+  /** Groupes auxquels appartient l'espace (confidentialité « Groupes »). */
+  groupIds?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -60,10 +72,14 @@ export interface DocumentSource {
   documentDate: string | null;
   tags: string[];
   status: SourceStatus;
+  /** Raison de l'échec, si le statut est ERROR. */
+  statusDetail?: string | null;
   originalName: string;
   mimeType: string;
   sizeBytes: string;
-  groups: Pick<DocumentGroup, 'id' | 'name'>[];
+  groups: GroupRef[];
+  classNames?: string[];
+  roleCodes?: string[];
   updatedAt: string;
 }
 
@@ -73,6 +89,7 @@ export interface SpacePayload {
   language: string;
   privacy: SpacePrivacy;
   schoolId?: string;
+  groupIds?: string[];
 }
 
 export interface SourceMetadata {
@@ -81,4 +98,6 @@ export interface SourceMetadata {
   documentDate?: string;
   tags?: string[];
   groupIds?: string[];
+  classNames?: string[];
+  roleCodes?: string[];
 }
