@@ -1,0 +1,75 @@
+<svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="'Plan des lieux' | transloco">
+  @for (x of lines().vertical; track x) {
+    <line
+      class="grid-line"
+      [attr.x1]="x"
+      [attr.x2]="x"
+      [attr.y1]="frame().top"
+      [attr.y2]="frame().top + frame().size"
+    />
+  }
+  @for (y of lines().horizontal; track y) {
+    <line
+      class="grid-line"
+      [attr.y1]="y"
+      [attr.y2]="y"
+      [attr.x1]="frame().left"
+      [attr.x2]="frame().left + frame().size"
+    />
+  }
+
+  <rect
+    class="entrance"
+    [attr.x]="-frame().size * 0.018"
+    [attr.y]="-frame().size * 0.018"
+    [attr.width]="frame().size * 0.036"
+    [attr.height]="frame().size * 0.036"
+    [attr.rx]="frame().size * 0.008"
+  />
+  <text
+    class="label muted"
+    x="0"
+    [attr.y]="frame().size * 0.062"
+    [attr.font-size]="frame().size * 0.032"
+  >
+    {{ 'Entrée' | transloco }}
+  </text>
+
+  @for (point of points(); track point.id) {
+    <g [class.active]="point.id === activeId()">
+      <title>{{ point.name }}</title>
+      <line
+        class="path"
+        x1="0"
+        y1="0"
+        [attr.x2]="point.x"
+        [attr.y2]="-point.y"
+        [attr.stroke-dasharray]="frame().size * 0.012"
+      />
+      <circle
+        class="halo"
+        [attr.cx]="point.x"
+        [attr.cy]="-point.y"
+        [attr.r]="frame().size * 0.034"
+      />
+      <circle
+        class="dot"
+        [attr.cx]="point.x"
+        [attr.cy]="-point.y"
+        [attr.r]="frame().size * 0.016"
+      />
+      <text
+        class="label"
+        [attr.x]="point.x"
+        [attr.y]="-point.y - frame().size * 0.045"
+        [attr.font-size]="frame().size * 0.034"
+      >
+        {{ shortName(point.name) }}
+      </text>
+    </g>
+  }
+</svg>
+<div class="legend">
+  <span>↑ {{ 'Nord' | transloco }}</span>
+  <span>{{ '1 carreau = {n} m' | transloco: { n: frame().cell } }}</span>
+</div>

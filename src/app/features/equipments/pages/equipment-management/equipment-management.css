@@ -1,0 +1,128 @@
+.space-filter {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  color: var(--muted);
+  display: flex;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0 0.8rem;
+}
+
+.space-filter select {
+  background: var(--surface);
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  max-width: 20rem;
+  min-height: 2.6rem;
+  min-width: 0;
+  outline: 0;
+}
+
+.space-filter:focus-within {
+  border-color: #59a3de;
+  box-shadow: 0 0 0 3px #59a3de40;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+}
+
+.card-title > div {
+  min-width: 0;
+}
+
+.card-title small {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-size: 0.79rem;
+  gap: 0.3rem;
+  margin-top: 0.1rem;
+}
+
+.card footer {
+  flex-wrap: nowrap;
+}
+
+.card footer .btn:first-child {
+  margin-right: auto;
+}
+
+/* Formulaire : plus large, une fiche a beaucoup d'étapes */
+.drawer {
+  width: 46rem;
+}
+
+.section {
+  border-top: 1px solid var(--line);
+  gap: 0.75rem;
+  padding-top: 1.1rem;
+}
+
+.section > h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.section > h3 + .hint {
+  margin-top: -0.5rem;
+}
+
+.step {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+}
+
+.step > header {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.step > header strong {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.step > header .btn.icon {
+  min-height: 2.25rem;
+  width: 2.25rem;
+}
+
+.number {
+  align-items: center;
+  background: #286fc0;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 700;
+  height: 1.8rem;
+  justify-content: center;
+  width: 1.8rem;
+}
+
+.proof {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+.proof.with-page {
+  grid-template-columns: 1fr 6.5rem;
+}
+
+.add {
+  border-style: dashed;
+  color: var(--blue);
+  width: 100%;
+}

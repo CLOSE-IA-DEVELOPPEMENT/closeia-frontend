@@ -124,6 +124,17 @@ export const AUDIT_ACTION_GROUPS: readonly {
     ],
   },
   {
+    name: t('Assistance AR'),
+    actions: [
+      { code: 'equipments.create', label: t('Création d’un équipement') },
+      { code: 'equipments.update', label: t('Modification d’un équipement') },
+      { code: 'equipments.delete', label: t('Suppression d’un équipement') },
+      { code: 'interventions.complete', label: t('Intervention terminée') },
+      { code: 'ar_places.create', label: t('Création d’un lieu AR') },
+      { code: 'ar_places.delete', label: t('Suppression d’un lieu AR') },
+    ],
+  },
+  {
     name: t('Pilotage'),
     actions: [
       { code: 'reports.handle', label: t('Traitement d’un signalement') },

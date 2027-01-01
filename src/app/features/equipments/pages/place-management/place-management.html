@@ -1,0 +1,301 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ 'Lieux AR' | transloco }}</h1>
+      <p>
+        {{
+          'Ajoutez les salles et bureaux, puis collez leur QR code devant la porte. L’application mobile guide ensuite les visiteurs avec des flèches.'
+            | transloco
+        }}
+      </p>
+    </div>
+    <button class="btn primary" type="button" (click)="startCreate()">
+      <app-icon name="plus" [size]="18" /> {{ 'Nouveau lieu' | transloco }}
+    </button>
+  </header>
+
+  @if (notice()) {
+    <p class="message ok" role="status">{{ notice() | transloco }}</p>
+  }
+  @if (error() && !draft()) {
+    <p class="message bad" role="alert">{{ error() | transloco }}</p>
+  }
+
+  @if (loading()) {
+    <p class="empty muted" role="status">{{ 'Chargement…' | transloco }}</p>
+  } @else if (places().length) {
+    <div class="layout">
+      <div class="main">
+        <div class="toolbar">
+          <label class="search">
+            <app-icon name="search" [size]="17" />
+            <input
+              type="search"
+              [attr.aria-label]="'Rechercher un lieu' | transloco"
+              [placeholder]="'Rechercher un lieu…' | transloco"
+              [value]="search()"
+              (input)="search.set($any($event.target).value)"
+            />
+          </label>
+          @if (floors().length > 1) {
+            <div class="segments" role="group" [attr.aria-label]="'Filtrer par étage' | transloco">
+              <button
+                type="button"
+                [attr.aria-pressed]="floor() === null"
+                (click)="floor.set(null)"
+              >
+                {{ 'Tous' | transloco }}
+              </button>
+              @for (level of floors(); track level) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="floor() === level"
+                  (click)="floor.set(level)"
+                >
+                  {{
+                    (level === 0 ? 'Rez-de-chaussée' : 'Étage {n}') | transloco: { n: level }
+                  }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <ul class="list">
+          @for (place of filteredPlaces(); track place.id) {
+            <li>
+              <div
+                class="row"
+                [class.on]="activeId() === place.id"
+                (mouseenter)="activeId.set(place.id)"
+                (mouseleave)="activeId.set(null)"
+                (focusin)="activeId.set(place.id)"
+                (focusout)="activeId.set(null)"
+              >
+                <span class="tile"><app-icon name="mapPin" [size]="20" /></span>
+                <div class="copy">
+                  <strong>{{ place.name }}</strong>
+                  @if (place.description) {
+                    <small>{{ place.description }}</small>
+                  }
+                  <div class="chips">
+                    <span class="chip group">{{
+                      (place.floor === 0 ? 'Rez-de-chaussée' : 'Étage {n}')
+                        | transloco: { n: place.floor }
+                    }}</span>
+                    @if (place.x !== 0) {
+                      <span class="chip">{{
+                        (place.x > 0 ? '{n} m à l’est' : '{n} m à l’ouest')
+                          | transloco: { n: abs(place.x) }
+                      }}</span>
+                    }
+                    @if (place.y !== 0) {
+                      <span class="chip">{{
+                        (place.y > 0 ? '{n} m au nord' : '{n} m au sud')
+                          | transloco: { n: abs(place.y) }
+                      }}</span>
+                    }
+                  </div>
+                </div>
+                @if (confirmDeleteId() === place.id) {
+                  <div class="confirm">
+                    <span>{{ 'Supprimer ce lieu ?' | transloco }}</span>
+                    <button class="btn" type="button" (click)="confirmDeleteId.set(null)">
+                      {{ 'Annuler' | transloco }}
+                    </button>
+                    <button
+                      class="btn danger"
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="remove(place)"
+                    >
+                      {{ 'Oui, supprimer' | transloco }}
+                    </button>
+                  </div>
+                } @else {
+                  <div class="row-actions">
+                    <button class="btn" type="button" [disabled]="busy()" (click)="showQr(place)">
+                      <app-icon name="qrCode" [size]="17" /> {{ 'QR code' | transloco }}
+                    </button>
+                    <button
+                      class="btn icon danger"
+                      type="button"
+                      [title]="'Supprimer' | transloco"
+                      (click)="confirmDeleteId.set(place.id)"
+                    >
+                      <app-icon name="trash" [size]="17" />
+                      <span class="sr-only">{{ 'Supprimer' | transloco }}</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            </li>
+          } @empty {
+            <li class="row muted" role="status">
+              {{ 'Aucun lieu ne correspond à votre recherche.' | transloco }}
+            </li>
+          }
+        </ul>
+      </div>
+      <app-place-plan class="plan" [points]="filteredPlaces()" [activeId]="activeId()" />
+    </div>
+  } @else if (!error()) {
+    <div class="empty">
+      <span class="tile"><app-icon name="mapPin" [size]="22" /></span>
+      <h3>{{ 'Aucun lieu pour le moment.' | transloco }}</h3>
+      <p>
+        {{
+          'Commencez par l’entrée principale, puis ajoutez le secrétariat, la bibliothèque ou les salles.'
+            | transloco
+        }}
+      </p>
+      <button class="btn primary" type="button" (click)="startCreate()">
+        {{ 'Nouveau lieu' | transloco }}
+      </button>
+    </div>
+  }
+</section>
+
+@if (qr(); as code) {
+  <div class="backdrop modal" (click)="closeQr()">
+    <div
+      class="qr"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="qr-title">{{ code.place.name }}</h2>
+      <img [src]="code.url" [alt]="'QR code du lieu' | transloco" />
+      <p>{{ 'Collez-le devant le lieu, à hauteur des yeux.' | transloco }}</p>
+      <div class="actions">
+        <button class="btn" type="button" (click)="closeQr()">{{ 'Fermer' | transloco }}</button>
+        <button class="btn primary" type="button" (click)="printQr()">
+          <app-icon name="printer" [size]="17" /> {{ 'Imprimer' | transloco }}
+        </button>
+      </div>
+      @if (error()) {
+        <p class="message bad" role="alert">{{ error() | transloco }}</p>
+      }
+    </div>
+  </div>
+}
+
+@if (draft(); as form) {
+  <div class="backdrop">
+    <form
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="place-title"
+      (ngSubmit)="save()"
+    >
+      <header>
+        <h2 id="place-title">{{ 'Nouveau lieu' | transloco }}</h2>
+        <button
+          type="button"
+          class="btn icon"
+          [attr.aria-label]="'Fermer' | transloco"
+          (click)="cancel()"
+        >
+          <app-icon name="x" [size]="18" />
+        </button>
+      </header>
+
+      <div class="body">
+        <label class="field">
+          {{ 'Nom du lieu' | transloco }}
+          <input
+            name="name"
+            maxlength="120"
+            autocomplete="off"
+            [placeholder]="'Ex. Bibliothèque' | transloco"
+            [ngModel]="form.name"
+            (ngModelChange)="patch({ name: $event })"
+          />
+        </label>
+        <label class="field">
+          {{ 'Description (facultative)' | transloco }}
+          <textarea
+            name="description"
+            rows="2"
+            maxlength="1000"
+            [ngModel]="form.description"
+            (ngModelChange)="patch({ description: $event })"
+          ></textarea>
+        </label>
+        <label class="field">
+          {{ 'Étage (0 = rez-de-chaussée)' | transloco }}
+          <input
+            name="floor"
+            type="number"
+            min="-10"
+            max="100"
+            step="1"
+            [ngModel]="form.floor"
+            (ngModelChange)="patch({ floor: $event })"
+          />
+        </label>
+
+        <div>
+          <p class="distance-title">{{ 'Distance depuis l’entrée, en mètres' | transloco }}</p>
+          <div class="pair">
+            <div class="distance field">
+              <input
+                name="x"
+                type="number"
+                min="0"
+                step="any"
+                [attr.aria-label]="'Mètres vers l’est ou l’ouest' | transloco"
+                [ngModel]="form.eastWest"
+                (ngModelChange)="patch({ eastWest: $event })"
+              />
+              <select
+                name="west"
+                [attr.aria-label]="'Direction : est ou ouest' | transloco"
+                [ngModel]="form.west"
+                (ngModelChange)="patch({ west: $event })"
+              >
+                <option [ngValue]="false">{{ 'vers l’est' | transloco }}</option>
+                <option [ngValue]="true">{{ 'vers l’ouest' | transloco }}</option>
+              </select>
+            </div>
+            <div class="distance field">
+              <input
+                name="y"
+                type="number"
+                min="0"
+                step="any"
+                [attr.aria-label]="'Mètres vers le nord ou le sud' | transloco"
+                [ngModel]="form.northSouth"
+                (ngModelChange)="patch({ northSouth: $event })"
+              />
+              <select
+                name="south"
+                [attr.aria-label]="'Direction : nord ou sud' | transloco"
+                [ngModel]="form.south"
+                (ngModelChange)="patch({ south: $event })"
+              >
+                <option [ngValue]="false">{{ 'vers le nord' | transloco }}</option>
+                <option [ngValue]="true">{{ 'vers le sud' | transloco }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <app-place-plan class="preview" [points]="previewPoints()" activeId="draft" />
+      </div>
+
+      @if (error()) {
+        <p class="message bad panel-error" role="alert">{{ error() | transloco }}</p>
+      }
+      <footer>
+        <button class="btn" type="button" [disabled]="busy()" (click)="cancel()">
+          {{ 'Annuler' | transloco }}
+        </button>
+        <button class="btn primary" type="submit" [disabled]="busy()">
+          {{ (busy() ? 'Enregistrement…' : 'Enregistrer') | transloco }}
+        </button>
+      </footer>
+    </form>
+  </div>
+}

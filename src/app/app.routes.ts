@@ -83,6 +83,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'equipments',
+        canActivate: [permissionGuard('spaces.write')],
+        loadComponent: () =>
+          import('./features/equipments/pages/equipment-management/equipment-management').then(
+            (m) => m.EquipmentManagement,
+          ),
+      },
+      {
+        path: 'places',
+        canActivate: [permissionGuard('spaces.write')],
+        loadComponent: () =>
+          import('./features/equipments/pages/place-management/place-management').then(
+            (m) => m.PlaceManagement,
+          ),
+      },
+      {
         path: 'documents/upload',
         loadComponent: () =>
           import('./features/documents/pages/document-upload/document-upload').then(

@@ -1,0 +1,81 @@
+/* Les couleurs viennent de la page qui affiche le plan. */
+:host {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  display: block;
+  overflow: hidden;
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+line {
+  vector-effect: non-scaling-stroke;
+}
+
+.grid-line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.path {
+  stroke: var(--blue);
+  stroke-opacity: 0.35;
+  stroke-width: 1.5;
+}
+
+.entrance {
+  fill: #f77f00;
+}
+
+.dot {
+  fill: var(--blue);
+}
+
+.halo {
+  fill: var(--blue);
+  fill-opacity: 0.16;
+}
+
+.label {
+  fill: var(--ink);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--soft);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+  text-anchor: middle;
+  vector-effect: non-scaling-stroke;
+}
+
+.label.muted {
+  fill: var(--muted);
+}
+
+.active .dot {
+  fill: #f77f00;
+}
+
+.active .halo {
+  fill: #f77f00;
+  fill-opacity: 0.28;
+}
+
+.active .path {
+  stroke: #f77f00;
+  stroke-opacity: 1;
+}
+
+.legend {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  display: flex;
+  font-size: 0.77rem;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+}

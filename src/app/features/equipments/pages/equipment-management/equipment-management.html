@@ -1,0 +1,379 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ 'Équipements AR' | transloco }}</h1>
+      <p>
+        {{
+          'Décrivez un objet réel, liez ses documents, puis collez son QR code dessus. L’application mobile affiche ses étapes.'
+            | transloco
+        }}
+      </p>
+    </div>
+    @if (spaceId()) {
+      <button class="btn primary" type="button" (click)="startCreate()">
+        <app-icon name="plus" [size]="18" /> {{ 'Nouvel équipement' | transloco }}
+      </button>
+    }
+  </header>
+
+  @if (notice()) {
+    <p class="message ok" role="status">{{ notice() | transloco }}</p>
+  }
+  @if (error() && !draft()) {
+    <p class="message bad" role="alert">{{ error() | transloco }}</p>
+  }
+
+  @if (spaces().length > 0) {
+    <div class="toolbar">
+      <label class="search">
+        <app-icon name="search" [size]="17" />
+        <input
+          type="search"
+          [attr.aria-label]="'Rechercher un équipement' | transloco"
+          [placeholder]="'Rechercher un équipement…' | transloco"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+      </label>
+      <label class="space-filter">
+        <app-icon name="folder" [size]="17" />
+        <select
+          name="space"
+          [attr.aria-label]="'Espace documentaire' | transloco"
+          [ngModel]="spaceId()"
+          (ngModelChange)="selectSpace($event)"
+        >
+          @for (space of spaces(); track space.id) {
+            <option [value]="space.id">
+              {{ space.name }}{{ space.school ? ' · ' + space.school.name : '' }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="empty muted" role="status">{{ 'Chargement…' | transloco }}</p>
+  } @else if (spaces().length === 0) {
+    <div class="empty">
+      <span class="tile"><app-icon name="folder" [size]="22" /></span>
+      <p>
+        {{ 'Créez d’abord un espace documentaire pour y ajouter des équipements.' | transloco }}
+      </p>
+    </div>
+  } @else if (equipments().length) {
+    <div class="grid">
+      @for (equipment of filteredEquipments(); track equipment.id) {
+        <article class="card">
+          <div class="card-title">
+            <span class="tile"><app-icon name="scan" [size]="21" /></span>
+            <div>
+              <h3>{{ equipment.name }}</h3>
+              @if (equipment.location) {
+                <small><app-icon name="mapPin" [size]="13" /> {{ equipment.location }}</small>
+              }
+            </div>
+          </div>
+          <p class="desc">{{ equipment.description || ('Aucune description.' | transloco) }}</p>
+          <div class="chips">
+            <span class="chip group">
+              <app-icon name="clipboard" [size]="13" />
+              {{ '{n} étape(s)' | transloco: { n: equipment.steps.length } }}
+            </span>
+            <span class="chip" [class.wait]="!equipment.documents.length">
+              <app-icon name="file" [size]="13" />
+              {{ '{n} document(s)' | transloco: { n: equipment.documents.length } }}
+            </span>
+          </div>
+          <footer>
+            @if (confirmDeleteId() === equipment.id) {
+              <div class="confirm">
+                <span>{{ 'Supprimer cette fiche ?' | transloco }}</span>
+                <button class="btn" type="button" (click)="confirmDeleteId.set(null)">
+                  {{ 'Annuler' | transloco }}
+                </button>
+                <button
+                  class="btn danger"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="remove(equipment)"
+                >
+                  {{ 'Oui, supprimer' | transloco }}
+                </button>
+              </div>
+            } @else {
+              <button class="btn" type="button" [disabled]="busy()" (click)="showQr(equipment)">
+                <app-icon name="qrCode" [size]="17" /> {{ 'QR code' | transloco }}
+              </button>
+              <button class="btn" type="button" (click)="startEdit(equipment)">
+                <app-icon name="edit" [size]="16" /> {{ 'Modifier' | transloco }}
+              </button>
+              <button
+                class="btn icon danger"
+                type="button"
+                [title]="'Supprimer' | transloco"
+                (click)="confirmDeleteId.set(equipment.id)"
+              >
+                <app-icon name="trash" [size]="17" />
+                <span class="sr-only">{{ 'Supprimer' | transloco }}</span>
+              </button>
+            }
+          </footer>
+        </article>
+      }
+    </div>
+    @if (!filteredEquipments().length) {
+      <p class="empty muted" role="status">
+        {{ 'Aucun équipement ne correspond à votre recherche.' | transloco }}
+      </p>
+    }
+  } @else if (!error()) {
+    <div class="empty">
+      <span class="tile"><app-icon name="scan" [size]="22" /></span>
+      <h3>{{ 'Aucun équipement dans cet espace.' | transloco }}</h3>
+      <p>
+        {{
+          'Ajoutez par exemple un vidéoprojecteur ou une imprimante, avec les étapes pour s’en servir.'
+            | transloco
+        }}
+      </p>
+      <button class="btn primary" type="button" (click)="startCreate()">
+        {{ 'Nouvel équipement' | transloco }}
+      </button>
+    </div>
+  }
+</section>
+
+@if (qr(); as code) {
+  <div class="backdrop modal" (click)="closeQr()">
+    <div
+      class="qr"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="qr-title">{{ code.equipment.name }}</h2>
+      <img [src]="code.url" [alt]="'QR code de l’équipement' | transloco" />
+      <p>{{ 'Collez-le sur l’objet, bien à plat et bien éclairé.' | transloco }}</p>
+      <div class="actions">
+        <button class="btn" type="button" (click)="closeQr()">{{ 'Fermer' | transloco }}</button>
+        <button class="btn primary" type="button" (click)="printQr()">
+          <app-icon name="printer" [size]="17" /> {{ 'Imprimer' | transloco }}
+        </button>
+      </div>
+      @if (error()) {
+        <p class="message bad" role="alert">{{ error() | transloco }}</p>
+      }
+    </div>
+  </div>
+}
+
+@if (draft(); as form) {
+  <div class="backdrop">
+    <form
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="equipment-title"
+      (ngSubmit)="save()"
+    >
+      <header>
+        <h2 id="equipment-title">
+          {{ (form.id ? 'Modifier la fiche' : 'Nouvelle fiche') | transloco }}
+        </h2>
+        <button
+          type="button"
+          class="btn icon"
+          [attr.aria-label]="'Fermer' | transloco"
+          (click)="cancel()"
+        >
+          <app-icon name="x" [size]="18" />
+        </button>
+      </header>
+
+      <div class="body">
+        <div class="pair">
+          <label class="field">
+            {{ 'Nom de l’équipement' | transloco }}
+            <input
+              name="name"
+              maxlength="160"
+              autocomplete="off"
+              [placeholder]="'Ex. Vidéoprojecteur' | transloco"
+              [(ngModel)]="form.name"
+            />
+          </label>
+          <label class="field">
+            {{ 'Emplacement (facultatif)' | transloco }}
+            <input
+              name="location"
+              maxlength="160"
+              autocomplete="off"
+              [placeholder]="'Ex. Salle 12' | transloco"
+              [(ngModel)]="form.location"
+            />
+          </label>
+        </div>
+        <label class="field">
+          {{ 'Description (facultative)' | transloco }}
+          <textarea
+            name="description"
+            rows="2"
+            maxlength="2000"
+            [(ngModel)]="form.description"
+          ></textarea>
+        </label>
+
+        <fieldset class="section" aria-labelledby="documents-title">
+          <h3 id="documents-title">{{ 'Documents liés' | transloco }}</h3>
+          <p class="hint">
+            {{ 'L’assistant répond uniquement à partir de ces documents.' | transloco }}
+          </p>
+          <div class="options">
+            @for (source of sources(); track source.sourceKey) {
+              <label class="option" [class.on]="form.sourceKeys.includes(source.sourceKey)">
+                <input
+                  type="checkbox"
+                  [name]="'source-' + source.sourceKey"
+                  [ngModel]="form.sourceKeys.includes(source.sourceKey)"
+                  [disabled]="
+                    !form.sourceKeys.includes(source.sourceKey) &&
+                    form.sourceKeys.length >= maxDocuments
+                  "
+                  (ngModelChange)="toggleSource(source.sourceKey)"
+                />
+                {{ source.title }}
+                @if (source.status !== 'AVAILABLE') {
+                  <span class="chip wait">{{
+                    'Pas encore lisible par l’assistant' | transloco
+                  }}</span>
+                }
+              </label>
+            } @empty {
+              <p class="hint">{{ 'Cet espace ne contient aucun document.' | transloco }}</p>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="section" aria-labelledby="steps-title">
+          <h3 id="steps-title">{{ 'Étapes de la procédure' | transloco }}</h3>
+          @for (
+            step of form.steps;
+            track step;
+            let i = $index;
+            let first = $first;
+            let last = $last
+          ) {
+            <div class="step">
+              <header>
+                <span class="number" aria-hidden="true">{{ i + 1 }}</span>
+                <strong>{{ 'Étape {n}' | transloco: { n: i + 1 } }}</strong>
+                <button
+                  class="btn icon"
+                  type="button"
+                  [disabled]="first"
+                  [title]="'Monter l’étape' | transloco"
+                  [attr.aria-label]="'Monter l’étape' | transloco"
+                  (click)="moveStep(i, -1)"
+                >
+                  <app-icon name="chevronUp" [size]="17" />
+                </button>
+                <button
+                  class="btn icon"
+                  type="button"
+                  [disabled]="last"
+                  [title]="'Descendre l’étape' | transloco"
+                  [attr.aria-label]="'Descendre l’étape' | transloco"
+                  (click)="moveStep(i, 1)"
+                >
+                  <app-icon name="chevronDown" [size]="17" />
+                </button>
+                <button
+                  class="btn icon danger"
+                  type="button"
+                  [title]="'Retirer' | transloco"
+                  [attr.aria-label]="'Retirer' | transloco"
+                  (click)="removeStep(i)"
+                >
+                  <app-icon name="trash" [size]="16" />
+                </button>
+              </header>
+              <label class="field">
+                {{ 'Titre' | transloco }}
+                <input
+                  maxlength="120"
+                  autocomplete="off"
+                  [placeholder]="'Ex. Allumer l’appareil' | transloco"
+                  [ngModelOptions]="{ standalone: true }"
+                  [(ngModel)]="step.title"
+                />
+              </label>
+              <label class="field">
+                {{ 'Consigne' | transloco }}
+                <textarea
+                  rows="2"
+                  maxlength="600"
+                  [placeholder]="'Ce que la personne doit faire, en une ou deux phrases' | transloco"
+                  [ngModelOptions]="{ standalone: true }"
+                  [(ngModel)]="step.instruction"
+                ></textarea>
+              </label>
+              <label class="field">
+                {{ 'Avertissement de sécurité (facultatif)' | transloco }}
+                <input
+                  maxlength="300"
+                  autocomplete="off"
+                  [ngModelOptions]="{ standalone: true }"
+                  [(ngModel)]="step.warning"
+                />
+              </label>
+              <div class="proof" [class.with-page]="step.sourceKey">
+                <label class="field">
+                  {{ 'Document de preuve (facultatif)' | transloco }}
+                  <select [ngModelOptions]="{ standalone: true }" [(ngModel)]="step.sourceKey">
+                    <option [ngValue]="null">{{ 'Aucun' | transloco }}</option>
+                    @for (source of linkedSources(); track source.sourceKey) {
+                      <option [ngValue]="source.sourceKey">{{ source.title }}</option>
+                    }
+                  </select>
+                </label>
+                @if (step.sourceKey) {
+                  <label class="field">
+                    {{ 'Page' | transloco }}
+                    <input
+                      type="number"
+                      min="1"
+                      max="10000"
+                      step="1"
+                      [ngModelOptions]="{ standalone: true }"
+                      [(ngModel)]="step.page"
+                    />
+                  </label>
+                }
+              </div>
+            </div>
+          }
+          @if (form.steps.length < maxSteps) {
+            <button class="btn add" type="button" (click)="addStep()">
+              <app-icon name="plus" [size]="17" /> {{ 'Ajouter une étape' | transloco }}
+            </button>
+          }
+        </fieldset>
+      </div>
+
+      @if (error()) {
+        <p class="message bad panel-error" role="alert">{{ error() | transloco }}</p>
+      }
+      <footer>
+        <button class="btn" type="button" [disabled]="busy()" (click)="cancel()">
+          {{ 'Annuler' | transloco }}
+        </button>
+        <button class="btn primary" type="submit" [disabled]="busy()">
+          {{ (busy() ? 'Enregistrement…' : 'Enregistrer') | transloco }}
+        </button>
+      </footer>
+    </form>
+  </div>
+}
