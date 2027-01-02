@@ -1,69 +1,117 @@
-<main class="account-settings">
+<div class="account-settings">
   <header class="page-header">
-    <div>
-      <span class="eyebrow">{{ 'Profil' | transloco }}</span>
-      <h1>{{ 'Paramètres du compte' | transloco }}</h1>
-      <p>{{ 'Gérez votre profil, la sécurité et l’apparence de votre espace.' | transloco }}</p>
-    </div>
+    <h1>{{ 'Paramètres du compte' | transloco }}</h1>
+    <p>{{ 'Gérez votre profil, la sécurité et l’apparence de votre espace.' | transloco }}</p>
   </header>
 
-  @if (message(); as currentMessage) {
-    <div class="feedback" [class.feedback-error]="currentMessage.type === 'error'" role="status">
-      {{ currentMessage.text | transloco }}
-    </div>
-  }
-
   @if (loading()) {
-    <section class="loading-card" role="status">{{ 'Chargement des informations de votre compte…' | transloco }}</section>
+    <section class="panel state" role="status">
+      {{ 'Chargement des informations de votre compte…' | transloco }}
+    </section>
   } @else if (loadError()) {
-    <section class="loading-card load-error" role="alert">
-      <p>{{ loadError() | transloco }}</p>
-      <button class="button button-secondary" type="button" (click)="loadProfile()">
+    <section class="panel state" role="alert">
+      <p>{{ loadError()! | transloco }}</p>
+      <button class="btn" type="button" (click)="loadProfile()">
         {{ 'Réessayer' | transloco }}
       </button>
     </section>
   } @else if (profile(); as account) {
-    <section class="profile-banner">
-      <div class="profile-identity">
-        <app-avatar [name]="account.fullName" [src]="account.avatarUrl" [size]="76" />
-        <div class="identity-copy">
-          <div class="identity-title">
-            <h2>{{ account.fullName }}</h2>
-            <span class="status-badge" [class.status-invited]="account.status === 'INVITED'" [class.status-suspended]="account.status === 'SUSPENDED'">
-              <i></i>{{ statusLabels[account.status] | transloco }}
-            </span>
-          </div>
-          <p>{{ account.email }}</p>
-          <div class="role-list">
-            @for (role of account.roles; track role.code) {
-              <span class="role-chip">{{ role.name | transloco }}</span>
-            }
-          </div>
+    <div class="layout">
+      <!-- Carte du profil -->
+      <aside class="panel profile-card">
+        <div class="photo">
+          <app-avatar [name]="account.fullName" [src]="account.avatarUrl" [size]="112" />
+          <button
+            class="photo-edit"
+            type="button"
+            [disabled]="photoSaving()"
+            [attr.aria-label]="'Changer la photo' | transloco"
+            [title]="'Changer la photo' | transloco"
+            (click)="photoInput.click()"
+          >
+            <app-icon name="camera" [size]="18" />
+          </button>
         </div>
-      </div>
-      <div class="profile-photo-note">
-        <span class="photo-indicator" aria-hidden="true">G</span>
-        <div>
-          <strong>{{ (account.isGoogleConnected ? 'Photo de profil Google' : 'Photo de profil') | transloco }}</strong>
-          <p>{{ (account.isGoogleConnected ? 'Votre photo est synchronisée depuis votre compte Google Workspace.' : 'Informations personnelles associées à votre compte.') | transloco }}</p>
+        <h2>{{ account.fullName }}</h2>
+        <p class="email">{{ account.email }}</p>
+        <div class="chips">
+          <span
+            class="chip"
+            [class.ok]="account.status === 'ACTIVE'"
+            [class.wait]="account.status === 'INVITED'"
+            [class.bad]="account.status === 'SUSPENDED'"
+            >{{ statusLabels[account.status] | transloco }}</span
+          >
+          @for (role of account.roles; track role.code) {
+            <span class="chip group">{{ role.name | transloco }}</span>
+          }
         </div>
-      </div>
-    </section>
 
-    <div class="settings-grid">
-      <div class="settings-column">
-        <section class="settings-card">
-          <header class="card-heading">
-            <div class="heading-icon icon-blue" aria-hidden="true">01</div>
+        <div class="photo-actions">
+          <input
+            #photoInput
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            (change)="choosePhoto(photoInput)"
+          />
+          <button
+            class="btn"
+            type="button"
+            [disabled]="photoSaving()"
+            (click)="photoInput.click()"
+          >
+            {{ (photoSaving() ? 'Enregistrement…' : 'Changer la photo') | transloco }}
+          </button>
+          @if (hasOwnPhoto(account)) {
+            <button
+              class="btn danger"
+              type="button"
+              [disabled]="photoSaving()"
+              (click)="removePhoto()"
+            >
+              {{ 'Retirer' | transloco }}
+            </button>
+          }
+        </div>
+        <p class="hint">{{ 'JPEG, PNG ou WEBP. La photo est recadrée au centre.' | transloco }}</p>
+
+        <dl>
+          <div>
+            <dt>{{ 'Établissement' | transloco }}</dt>
+            <dd>{{ account.school?.name || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Compte créé le' | transloco }}</dt>
+            <dd>{{ formatDate(account.createdAt) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Dernière connexion' | transloco }}</dt>
+            <dd>
+              {{
+                account.lastLoginAt
+                  ? formatDate(account.lastLoginAt, true)
+                  : ('Aucune connexion enregistrée' | transloco)
+              }}
+            </dd>
+          </div>
+        </dl>
+      </aside>
+
+      <div class="sections">
+        <!-- Informations personnelles -->
+        <section class="panel" aria-labelledby="profile-title">
+          <header class="section-head">
+            <span class="tile"><app-icon name="user" /></span>
             <div>
-              <h2>{{ 'Informations personnelles' | transloco }}</h2>
-              <p>{{ 'Informations personnelles associées à votre compte.' | transloco }}</p>
+              <h2 id="profile-title">{{ 'Informations personnelles' | transloco }}</h2>
+              <p>{{ 'Votre nom tel que les autres personnes le voient.' | transloco }}</p>
             </div>
           </header>
 
-          <form class="settings-form" (ngSubmit)="saveProfile()">
-            <div class="field-pair">
-              <label class="field">
+          <form (ngSubmit)="saveProfile()">
+            <div class="pair">
+              <label class="input">
                 <span>{{ 'Prénom' | transloco }}</span>
                 <input
                   type="text"
@@ -74,7 +122,7 @@
                   required
                 />
               </label>
-              <label class="field">
+              <label class="input">
                 <span>{{ 'Nom' | transloco }}</span>
                 <input
                   type="text"
@@ -86,139 +134,149 @@
                 />
               </label>
             </div>
-            <label class="field">
+            <label class="input">
               <span>{{ 'Adresse e-mail' | transloco }}</span>
               <input type="email" [value]="account.email" readonly />
-              <small>{{ 'Cette adresse est associée à votre compte Google Workspace.' | transloco }}</small>
+              <small>{{
+                (account.isGoogleConnected
+                  ? 'Cette adresse est associée à votre compte Google Workspace.'
+                  : 'Cette adresse sert à vous connecter et ne peut pas être modifiée ici.'
+                ) | transloco
+              }}</small>
             </label>
             <div class="form-actions">
-              <button class="button button-primary" type="submit" [disabled]="profileSaving()">
+              <button
+                class="btn primary"
+                type="submit"
+                [disabled]="profileSaving() || !profileChanged(account)"
+              >
                 {{ (profileSaving() ? 'Enregistrement…' : 'Enregistrer le profil') | transloco }}
               </button>
             </div>
           </form>
         </section>
 
-        <section class="settings-card">
-          <header class="card-heading">
-            <div class="heading-icon icon-sage" aria-hidden="true">02</div>
+        <!-- Sécurité -->
+        <section class="panel" aria-labelledby="security-title">
+          <header class="section-head">
+            <span class="tile"><app-icon name="lock" /></span>
             <div>
-              <h2>{{ 'Informations du compte' | transloco }}</h2>
-              <p>{{ 'Profil' | transloco }}</p>
+              <h2 id="security-title">{{ 'Sécurité' | transloco }}</h2>
+              <p>
+                {{ 'Après un changement, vos autres appareils seront déconnectés.' | transloco }}
+              </p>
             </div>
-          </header>
-          <dl class="details-list">
-            <div>
-              <dt>{{ 'Identifiant' | transloco }}</dt>
-              <dd class="account-id">{{ account.id }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'Établissement' | transloco }}</dt>
-              <dd>{{ account.school?.name || '—' }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'Compte créé le' | transloco }}</dt>
-              <dd>{{ account.createdAt | date: 'dd MMM yyyy' }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'Dernière connexion' | transloco }}</dt>
-              <dd>
-                {{ account.lastLoginAt ? (account.lastLoginAt | date: 'dd MMM yyyy, HH:mm') : ('Aucune connexion enregistrée' | transloco) }}
-              </dd>
-            </div>
-          </dl>
-        </section>
-      </div>
-
-      <div class="settings-column">
-        <section class="settings-card">
-          <header class="card-heading">
-            <div class="heading-icon icon-coral" aria-hidden="true">03</div>
-            <div>
-              <h2>{{ 'Sécurité' | transloco }}</h2>
-              <p>{{ 'Le mot de passe n’est jamais consultable. Vous pouvez le modifier ici.' | transloco }}</p>
-            </div>
+            @if (account.hasPassword) {
+              <button
+                class="btn"
+                type="button"
+                [attr.aria-pressed]="passwordsVisible()"
+                (click)="passwordsVisible.set(!passwordsVisible())"
+              >
+                <app-icon [name]="passwordsVisible() ? 'eyeOff' : 'eye'" [size]="17" />
+                {{ (passwordsVisible() ? 'Masquer' : 'Afficher') | transloco }}
+              </button>
+            }
           </header>
 
           @if (account.hasPassword) {
-            <form class="settings-form" (ngSubmit)="changePassword()">
-              <label class="field">
+            <form (ngSubmit)="changePassword()">
+              <label class="input">
                 <span>{{ 'Mot de passe actuel' | transloco }}</span>
                 <input
-                  type="password"
+                  [type]="passwordsVisible() ? 'text' : 'password'"
                   name="currentPassword"
                   [(ngModel)]="passwordForm.currentPassword"
                   autocomplete="current-password"
                   required
                 />
               </label>
-              <label class="field">
-                <span>{{ 'Nouveau mot de passe' | transloco }}</span>
-                <input
-                  type="password"
-                  name="newPassword"
-                  [(ngModel)]="passwordForm.newPassword"
-                  autocomplete="new-password"
-                  minlength="12"
-                  maxlength="128"
-                  required
-                />
-                <small>{{ '12 caractères minimum.' | transloco }}</small>
-              </label>
-              <label class="field">
-                <span>{{ 'Confirmer le nouveau mot de passe' | transloco }}</span>
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  [(ngModel)]="passwordForm.confirmPassword"
-                  autocomplete="new-password"
-                  minlength="12"
-                  maxlength="128"
-                  required
-                />
-              </label>
+              <div class="pair">
+                <label class="input">
+                  <span>{{ 'Nouveau mot de passe' | transloco }}</span>
+                  <input
+                    [type]="passwordsVisible() ? 'text' : 'password'"
+                    name="newPassword"
+                    [(ngModel)]="passwordForm.newPassword"
+                    autocomplete="new-password"
+                    aria-describedby="password-rules"
+                    maxlength="128"
+                    required
+                  />
+                </label>
+                <label class="input">
+                  <span>{{ 'Confirmer le nouveau mot de passe' | transloco }}</span>
+                  <input
+                    [type]="passwordsVisible() ? 'text' : 'password'"
+                    name="confirmPassword"
+                    [(ngModel)]="passwordForm.confirmPassword"
+                    autocomplete="new-password"
+                    aria-describedby="password-rules"
+                    maxlength="128"
+                    required
+                  />
+                </label>
+              </div>
+              <ul class="rules" id="password-rules">
+                <li [class.done]="passwordForm.newPassword.length >= minPasswordLength">
+                  <app-icon name="checkCircle" [size]="16" />
+                  {{ '12 caractères minimum.' | transloco }}
+                </li>
+                <li [class.done]="passwordsMatch()">
+                  <app-icon name="checkCircle" [size]="16" />
+                  {{ 'Les deux mots de passe sont identiques.' | transloco }}
+                </li>
+              </ul>
               <div class="form-actions">
-                <button class="button button-primary" type="submit" [disabled]="passwordSaving()">
+                <button
+                  class="btn primary"
+                  type="submit"
+                  [disabled]="
+                    passwordSaving() ||
+                    !passwordForm.currentPassword ||
+                    passwordForm.newPassword.length < minPasswordLength ||
+                    !passwordsMatch()
+                  "
+                >
                   {{ (passwordSaving() ? 'Modification…' : 'Modifier le mot de passe') | transloco }}
                 </button>
               </div>
             </form>
           } @else {
-            <div class="google-security">
-              <span class="google-mark" aria-hidden="true">G</span>
-              <div>
-                <strong>{{ 'Authentification Google Workspace' | transloco }}</strong>
-                <p>{{ 'Votre mot de passe est géré par Google. Connectez-vous à votre compte Google pour le modifier.' | transloco }}</p>
-              </div>
-            </div>
+            <p class="note">
+              <strong>{{ 'Authentification Google Workspace' | transloco }}</strong>
+              {{ 'Votre mot de passe est géré par Google. Connectez-vous à votre compte Google pour le modifier.' | transloco }}
+            </p>
           }
         </section>
 
-        <section class="settings-card">
-          <header class="card-heading">
-            <div class="heading-icon icon-sand" aria-hidden="true">04</div>
+        <!-- Apparence -->
+        <section class="panel" aria-labelledby="theme-title">
+          <header class="section-head">
+            <span class="tile"><app-icon name="sun" /></span>
             <div>
-              <h2>{{ 'Apparence' | transloco }}</h2>
+              <h2 id="theme-title">{{ 'Apparence' | transloco }}</h2>
               <p>{{ 'Choisissez un thème ou suivez automatiquement votre appareil.' | transloco }}</p>
             </div>
           </header>
-          <div class="theme-options" role="group" [attr.aria-label]="'Apparence' | transloco">
+          <div class="themes" role="group" aria-labelledby="theme-title">
             @for (option of themeOptions; track option.value) {
               <button
                 type="button"
-                class="theme-option"
-                [class.theme-option-selected]="theme.preference() === option.value"
+                class="theme"
                 [attr.aria-pressed]="theme.preference() === option.value"
                 (click)="chooseTheme(option.value)"
               >
-                <span class="theme-icon" aria-hidden="true">{{ option.icon }}</span>
-                <span class="theme-copy">
+                <span class="preview" [class]="option.value" aria-hidden="true">
+                  <i></i><b></b>
+                </span>
+                <span class="theme-name">
                   <strong>{{ option.titleKey | transloco }}</strong>
-                  <small>{{ option.hintKey | transloco }}</small>
+                  @if (theme.preference() === option.value) {
+                    <app-icon name="checkCircle" [size]="18" />
+                  }
                 </span>
-                <span class="theme-check" aria-hidden="true">
-                  @if (theme.preference() === option.value) { ✓ }
-                </span>
+                <small>{{ option.hintKey | transloco }}</small>
               </button>
             }
           </div>
@@ -226,4 +284,20 @@
       </div>
     </div>
   }
-</main>
+
+  <div class="toast-area" aria-live="polite">
+    @if (message(); as current) {
+      <div class="toast" [class.error]="current.type === 'error'">
+        <app-icon [name]="current.type === 'error' ? 'alert' : 'checkCircle'" />
+        <span>{{ current.text | transloco }}</span>
+        <button
+          type="button"
+          [attr.aria-label]="'Fermer' | transloco"
+          (click)="message.set(null)"
+        >
+          <app-icon name="x" [size]="17" />
+        </button>
+      </div>
+    }
+  </div>
+</div>

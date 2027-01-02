@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Component, computed, effect, input, signal } from '@angular/core';
 
 @Component({
@@ -10,7 +11,7 @@ import { Component, computed, effect, input, signal } from '@angular/core';
   },
   template: `
     @if (src() && !failed()) {
-      <img [src]="src()" alt="" class="h-full w-full object-cover" referrerpolicy="no-referrer" (error)="failed.set(true)" />
+      <img [src]="address()" alt="" class="h-full w-full object-cover" referrerpolicy="no-referrer" (error)="failed.set(true)" />
     } @else {
       {{ initials() }}
     }
@@ -20,6 +21,11 @@ export class Avatar {
   readonly name = input('');
   readonly src = input<string | null | undefined>();
   readonly size = input(36);
+
+  /** Une photo importée est lue sur l'API du portail, y compris en développement (autre port). */
+  protected readonly address = computed(() =>
+    this.src()?.replace(/^.*\/api(?=\/auth\/photos\/)/, environment.apiUrl),
+  );
 
   protected readonly failed = signal(false);
 
