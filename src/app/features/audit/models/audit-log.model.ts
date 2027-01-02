@@ -62,6 +62,8 @@ export const AUDIT_ACTION_GROUPS: readonly {
       { code: 'auth.school_switch', label: t('Changement d’établissement actif') },
       { code: 'auth.password_change', label: t('Changement de mot de passe') },
       { code: 'auth.profile_update', label: t('Modification du profil') },
+      { code: 'auth.photo_update', label: t('Changement de la photo de profil') },
+      { code: 'auth.photo_delete', label: t('Retrait de la photo de profil') },
     ],
   },
   {
@@ -122,6 +124,10 @@ export const AUDIT_ACTION_GROUPS: readonly {
       { code: 'sources.delete', label: t('Suppression d’une source') },
       { code: 'sources.download', label: t('Téléchargement d’une source') },
     ],
+  },
+  {
+    name: t('Sécurité'),
+    actions: [{ code: 'files.infected', label: t('Fichier infecté bloqué') }],
   },
   {
     name: t('Assistance AR'),

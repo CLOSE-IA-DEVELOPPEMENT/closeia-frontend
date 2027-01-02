@@ -22,6 +22,16 @@ export class AccountService {
     return this.http.patch<AccountProfile>(`${this.base}/profile`, payload);
   }
 
+  updatePhoto(photo: Blob): Observable<AccountProfile> {
+    const body = new FormData();
+    body.append('photo', photo, 'photo.jpg');
+    return this.http.post<AccountProfile>(`${this.base}/profile/photo`, body);
+  }
+
+  removePhoto(): Observable<AccountProfile> {
+    return this.http.delete<AccountProfile>(`${this.base}/profile/photo`);
+  }
+
   updatePassword(payload: AccountPasswordUpdate): Observable<AccountPasswordSession> {
     return this.http.patch<AccountPasswordSession>(`${this.base}/password`, payload);
   }

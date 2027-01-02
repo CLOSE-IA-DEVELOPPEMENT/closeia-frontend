@@ -30,6 +30,7 @@ describe('AccountSettings', () => {
     updateProfile: vi.fn((payload: { firstName: string; lastName: string }) =>
       of({ ...profile, ...payload, fullName: `${payload.firstName} ${payload.lastName}` }),
     ),
+    removePhoto: vi.fn(() => of({ ...profile, avatarUrl: null })),
     updatePassword: vi.fn(() =>
       of({ accessToken: 'replacement-token', user: { id: 'user-1', email: 'alex@example.org', fullName: 'Alex Martin', roles: [], permissions: [] } }),
     ),
@@ -59,6 +60,20 @@ describe('AccountSettings', () => {
   it('persists a selected automatic theme preference', () => {
     component.chooseTheme('auto');
     expect(component.theme.preference()).toBe('auto');
+  });
+
+  it('offers to remove an uploaded photo, not a Google one', () => {
+    const remove = () =>
+      [...fixture.nativeElement.querySelectorAll('.photo-actions button')].find((button) =>
+        button.textContent.includes('Retirer'),
+      );
+    expect(remove()).toBeUndefined();
+
+    component.profile.set({ ...profile, avatarUrl: 'https://closeia.example/api/auth/photos/a' });
+    fixture.detectChanges();
+    remove().click();
+    expect(accountService.removePhoto).toHaveBeenCalled();
+    expect(component.profile()?.avatarUrl).toBeNull();
   });
 
   it('saves profile names through the account API', () => {
