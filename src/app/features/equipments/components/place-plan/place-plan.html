@@ -1,75 +1,95 @@
-<svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="'Plan des lieux' | transloco">
-  @for (x of lines().vertical; track x) {
-    <line
-      class="grid-line"
-      [attr.x1]="x"
-      [attr.x2]="x"
-      [attr.y1]="frame().top"
-      [attr.y2]="frame().top + frame().size"
-    />
+<svg
+  role="img"
+  [attr.aria-label]="'Plan des lieux' | transloco"
+  (pointerdown)="onDown($event)"
+  (pointermove)="onMove($event)"
+  (pointerup)="onUp($event)"
+  (pointercancel)="onCancel()"
+  (wheel)="onWheel($event)"
+>
+  @for (ring of rings(); track ring.meters) {
+    <circle class="ring" [attr.cx]="entrance().x" [attr.cy]="entrance().y" [attr.r]="ring.radius" />
   }
-  @for (y of lines().horizontal; track y) {
-    <line
-      class="grid-line"
-      [attr.y1]="y"
-      [attr.y2]="y"
-      [attr.x1]="frame().left"
-      [attr.x2]="frame().left + frame().size"
-    />
+  @for (pin of pins(); track pin.id) {
+    @if (pin.room; as room) {
+      <rect
+        class="room"
+        rx="4"
+        [class.on]="pin.id === activeId()"
+        [style.--kind]="pin.kind.color"
+        [attr.x]="room.x"
+        [attr.y]="room.y"
+        [attr.width]="room.width"
+        [attr.height]="room.height"
+      />
+    }
   }
-
-  <rect
-    class="entrance"
-    [attr.x]="-frame().size * 0.018"
-    [attr.y]="-frame().size * 0.018"
-    [attr.width]="frame().size * 0.036"
-    [attr.height]="frame().size * 0.036"
-    [attr.rx]="frame().size * 0.008"
-  />
-  <text
-    class="label muted"
-    x="0"
-    [attr.y]="frame().size * 0.062"
-    [attr.font-size]="frame().size * 0.032"
-  >
-    {{ 'Entrée' | transloco }}
-  </text>
-
-  @for (point of points(); track point.id) {
-    <g [class.active]="point.id === activeId()">
-      <title>{{ point.name }}</title>
-      <line
-        class="path"
-        x1="0"
-        y1="0"
-        [attr.x2]="point.x"
-        [attr.y2]="-point.y"
-        [attr.stroke-dasharray]="frame().size * 0.012"
-      />
-      <circle
-        class="halo"
-        [attr.cx]="point.x"
-        [attr.cy]="-point.y"
-        [attr.r]="frame().size * 0.034"
-      />
-      <circle
-        class="dot"
-        [attr.cx]="point.x"
-        [attr.cy]="-point.y"
-        [attr.r]="frame().size * 0.016"
-      />
-      <text
-        class="label"
-        [attr.x]="point.x"
-        [attr.y]="-point.y - frame().size * 0.045"
-        [attr.font-size]="frame().size * 0.034"
-      >
-        {{ shortName(point.name) }}
-      </text>
-    </g>
+  @for (ring of rings(); track ring.meters) {
+    <text class="ring-label" [attr.x]="entrance().x" [attr.y]="entrance().y + ring.radius + 4">
+      {{ ring.meters }} m
+    </text>
+  }
+  @if (active(); as pin) {
+    <line
+      class="path"
+      [attr.x1]="entrance().x"
+      [attr.y1]="entrance().y"
+      [attr.x2]="pin.x"
+      [attr.y2]="pin.y"
+    />
   }
 </svg>
-<div class="legend">
-  <span>↑ {{ 'Nord' | transloco }}</span>
-  <span>{{ '1 carreau = {n} m' | transloco: { n: frame().cell } }}</span>
+
+@if (showEntrance()) {
+  <span class="entrance" [style.left.px]="entrance().x" [style.top.px]="entrance().y">
+    <i></i>{{ 'Entrée' | transloco }}
+  </span>
+}
+
+@if (spotAt(); as at) {
+  <span class="spot" [style.left.px]="at.x" [style.top.px]="at.y">
+    <app-icon name="plus" [size]="18" />
+  </span>
+}
+
+@for (pin of pins(); track pin.id) {
+  <button
+    type="button"
+    class="pin"
+    [class.on]="pin.id === activeId()"
+    [class.nameless]="hiddenNames().has(pin.id)"
+    [attr.aria-label]="pin.name || null"
+    [class.fixed]="!canMove(pin.id)"
+    [style.left.px]="pin.x"
+    [style.top.px]="pin.y"
+    [style.--kind]="pin.kind.color"
+    (pointerdown)="onDown($event, pin)"
+    (pointermove)="onMove($event)"
+    (pointerup)="onUp($event)"
+    (pointercancel)="onCancel()"
+    (click)="onKey($event, pin.id)"
+  >
+    @if (pin.name) {
+      <span class="name">{{ pin.name }}</span>
+    }
+    <span class="drop"><app-icon [name]="pin.kind.icon" [size]="17" /></span>
+  </button>
+}
+
+<div class="zoom">
+  <button type="button" [attr.aria-label]="'Zoomer' | transloco" (click)="zoom(1.4)">
+    <app-icon name="plus" [size]="18" />
+  </button>
+  <button type="button" [attr.aria-label]="'Dézoomer' | transloco" (click)="zoom(1 / 1.4)">
+    <app-icon name="minus" [size]="18" />
+  </button>
+  <button
+    type="button"
+    [attr.aria-label]="'Voir tous les lieux' | transloco"
+    [title]="'Voir tous les lieux' | transloco"
+    (click)="fit()"
+  >
+    <app-icon name="maximize" [size]="17" />
+  </button>
 </div>
+<span class="north">↑ {{ 'Nord' | transloco }}</span>

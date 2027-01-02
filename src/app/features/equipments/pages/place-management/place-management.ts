@@ -5,9 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { t } from '../../../../core/i18n/t';
 import { Icon } from '../../../../shared/ui/icon/icon';
-import { PlacePlan, type PlanPoint } from '../../components/place-plan/place-plan';
-import { Place, PlacePayload } from '../../models/place.model';
+import { PlacePlan, type PlanPoint, type Spot } from '../../components/place-plan/place-plan';
+import { Place, PlacePayload, PlaceUpdate } from '../../models/place.model';
 import { PlacesService } from '../../services/places.service';
+import { placeKind } from '../../utils/place-kind';
 import { printLabel } from '../../utils/print-label';
 
 /** « Salle 12 » → « SALLE-12 » : le code écrit dans le QR, unique dans l’établissement. */
@@ -23,6 +24,8 @@ export function codeFromName(name: string): string {
 
 /** Saisie : une distance positive et sa direction, plus simple qu’un nombre négatif. */
 interface PlaceDraft {
+  /** Absent pour un nouveau lieu. */
+  id?: string;
   name: string;
   description: string;
   floor: number;
@@ -30,7 +33,19 @@ interface PlaceDraft {
   west: boolean;
   northSouth: number;
   south: boolean;
+  width: number | null;
+  depth: number | null;
 }
+
+const DRAFT_ID = 'draft';
+
+/** Position sur la carte → distances et directions du formulaire. */
+const fromSpot = ({ x, y }: Spot) => ({
+  eastWest: Math.abs(x),
+  west: x < 0,
+  northSouth: Math.abs(y),
+  south: y < 0,
+});
 
 /** Un champ numérique vidé vaut null : on le lit comme zéro. */
 const signed = (distance: number | null, negative: boolean): number => {
@@ -62,20 +77,34 @@ export class PlaceManagement {
   readonly error = signal('');
   readonly notice = signal('');
   readonly search = signal('');
-  /** Étage affiché ; null : tous. */
-  readonly floor = signal<number | null>(null);
-  /** Lieu survolé, mis en avant sur le plan. */
+  private readonly chosenFloor = signal(0);
+  /** Lieu choisi dans la liste ou sur la carte. */
   readonly activeId = signal<string | null>(null);
+  /** Endroit vide cliqué sur la carte : on propose d’y ajouter un lieu. */
+  readonly spot = signal<Spot | null>(null);
+  /** Épingle déplacée, en attente de confirmation : les flèches du téléphone en dépendent. */
+  readonly move = signal<(Spot & { id: string }) | null>(null);
   readonly floors = computed(() =>
     [...new Set(this.places().map((place) => place.floor))].sort((a, b) => a - b),
   );
+  /** Étage montré par la carte. S’il n’a plus de lieu, le premier qui en a un. */
+  readonly floor = computed(() => {
+    const floors = this.floors();
+    const chosen = this.chosenFloor();
+    return floors.includes(chosen) ? chosen : (floors[0] ?? 0);
+  });
+  readonly active = computed(() => this.places().find(({ id }) => id === this.activeId()) ?? null);
+  /** Lieux de l’étage, l’épingle déplacée à sa nouvelle position. */
+  readonly mapPoints = computed<PlanPoint[]>(() => {
+    const move = this.move();
+    return this.places()
+      .filter((place) => place.floor === this.floor())
+      .map((place) => (place.id === move?.id ? { ...place, x: move.x, y: move.y } : place));
+  });
   readonly filteredPlaces = computed(() => {
     const query = this.search().trim().toLocaleLowerCase();
-    const floor = this.floor();
-    return this.places().filter(
-      (place) =>
-        (floor === null || place.floor === floor) &&
-        [place.name, place.description].some((text) => text.toLocaleLowerCase().includes(query)),
+    return this.places().filter((place) =>
+      [place.name, place.description].some((text) => text.toLocaleLowerCase().includes(query)),
     );
   });
   /** Lieux du même étage, et celui en cours de saisie. */
@@ -83,16 +112,21 @@ export class PlaceManagement {
     const draft = this.draft();
     if (!draft) return [];
     return [
-      ...this.places().filter((place) => place.floor === Number(draft.floor)),
+      ...this.places().filter(
+        (place) => place.floor === Number(draft.floor) && place.id !== draft.id,
+      ),
       {
-        id: 'draft',
+        id: DRAFT_ID,
         name: draft.name.trim(),
         x: signed(draft.eastWest, draft.west),
         y: signed(draft.northSouth, draft.south),
+        width: draft.width,
+        depth: draft.depth,
       },
     ];
   });
-  protected readonly abs = Math.abs;
+  protected readonly draftId = DRAFT_ID;
+  protected readonly placeKind = placeKind;
 
   constructor() {
     this.destroyRef.onDestroy(() => this.closeQr());
@@ -111,18 +145,72 @@ export class PlaceManagement {
       });
   }
 
-  startCreate(): void {
+  distance({ x, y }: Spot): number {
+    return Math.round(Math.hypot(x, y));
+  }
+
+  showFloor(floor: number): void {
+    this.reset();
+    this.chosenFloor.set(floor);
+  }
+
+  /** Lieu choisi : la carte passe à son étage. */
+  select(id: string | null): void {
+    if (id === this.activeId()) return;
+    this.reset();
+    const place = this.places().find((item) => item.id === id);
+    if (!place) return;
+    this.chosenFloor.set(place.floor);
+    this.activeId.set(place.id);
+  }
+
+  /** Clic dans le vide : ferme la fiche ouverte, sinon propose d’ajouter un lieu ici. */
+  onSpot(spot: Spot): void {
+    const hadSelection = this.activeId() !== null || this.spot() !== null;
+    this.reset();
+    if (!hadSelection) this.spot.set(spot);
+  }
+
+  onMoved(move: Spot & { id: string }): void {
+    this.reset();
+    this.activeId.set(move.id);
+    this.move.set(move);
+  }
+
+  saveMove(): void {
+    const move = this.move();
+    if (move) this.update(move.id, { x: move.x, y: move.y }, t('Nouvelle position enregistrée.'));
+  }
+
+  startEdit(place: Place): void {
+    this.reset();
+    this.activeId.set(place.id);
+    this.draft.set({
+      id: place.id,
+      name: place.name,
+      description: place.description,
+      floor: place.floor,
+      ...fromSpot(place),
+      width: place.width,
+      depth: place.depth,
+    });
+  }
+
+  /** Clic ou glissement sur la petite carte du formulaire. */
+  placeDraft(spot: Spot): void {
+    this.patch(fromSpot(spot));
+  }
+
+  startCreate(spot: Spot = { x: 0, y: 0 }): void {
     this.closeQr();
-    this.confirmDeleteId.set(null);
-    this.clearMessages();
+    this.reset();
     this.draft.set({
       name: '',
       description: '',
-      floor: this.floor() ?? 0,
-      eastWest: 0,
-      west: false,
-      northSouth: 0,
-      south: false,
+      floor: this.floor(),
+      ...fromSpot(spot),
+      width: null,
+      depth: null,
     });
   }
 
@@ -144,14 +232,24 @@ export class PlaceManagement {
       this.error.set(t('Donnez un nom au lieu.'));
       return;
     }
-    const payload: PlacePayload = {
+    if (!draft.width !== !draft.depth) {
+      this.error.set(t('Donnez les deux côtés de la salle, ou aucun.'));
+      return;
+    }
+    const fields = {
       name,
-      code,
       description: draft.description,
       x: signed(draft.eastWest, draft.west),
       y: signed(draft.northSouth, draft.south),
       floor: Math.round(Number(draft.floor)),
+      width: draft.width || null,
+      depth: draft.depth || null,
     };
+    if (draft.id) {
+      this.update(draft.id, fields, t('Lieu modifié.'));
+      return;
+    }
+    const payload: PlacePayload = { ...fields, code };
     this.clearMessages();
     this.busy.set(true);
     this.api
@@ -159,14 +257,8 @@ export class PlaceManagement {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (saved) => {
-          this.places.update((items) =>
-            [...items, saved].sort((a, b) => a.floor - b.floor || a.name.localeCompare(b.name)),
-          );
-          this.draft.set(null);
+          this.store(saved);
           this.search.set('');
-          // Le nouveau lieu doit être visible dans la liste.
-          if (this.floor() !== null) this.floor.set(saved.floor);
-          this.busy.set(false);
           this.notice.set(t('Lieu enregistré.'));
         },
         error: (error: unknown) => {
@@ -187,8 +279,7 @@ export class PlaceManagement {
         next: () => {
           this.places.update((items) => items.filter((item) => item.id !== place.id));
           if (this.qr()?.place.id === place.id) this.closeQr();
-          if (!this.floors().includes(this.floor() ?? NaN)) this.floor.set(null);
-          this.confirmDeleteId.set(null);
+          this.reset();
           this.busy.set(false);
           this.notice.set(t('Lieu supprimé. Son QR code ne fonctionne plus.'));
         },
@@ -230,6 +321,50 @@ export class PlaceManagement {
     if (qr && !printLabel(qr.place.name, qr.place.description, qr.url)) {
       this.error.set(t('Autorisez les fenêtres pop-up pour imprimer le QR code.'));
     }
+  }
+
+  /** Seuls les champs donnés changent ; le QR code reste valable. */
+  private update(id: string, changes: PlaceUpdate, success: string): void {
+    if (this.busy()) return;
+    this.clearMessages();
+    this.busy.set(true);
+    this.api
+      .update(id, changes)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (saved) => {
+          this.store(saved);
+          this.notice.set(success);
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.fail(error, t('Impossible d’enregistrer ce lieu.'));
+        },
+      });
+  }
+
+  /** Range le lieu enregistré dans la liste et le montre sur la carte. */
+  private store(saved: Place): void {
+    this.places.update((items) =>
+      [...items.filter(({ id }) => id !== saved.id), saved].sort(
+        (a, b) => a.floor - b.floor || a.name.localeCompare(b.name),
+      ),
+    );
+    this.draft.set(null);
+    this.move.set(null);
+    this.spot.set(null);
+    this.chosenFloor.set(saved.floor);
+    this.activeId.set(saved.id);
+    this.busy.set(false);
+  }
+
+  /** Abandonne la sélection et les actions en attente. */
+  private reset(): void {
+    this.activeId.set(null);
+    this.move.set(null);
+    this.spot.set(null);
+    this.confirmDeleteId.set(null);
+    this.clearMessages();
   }
 
   private clearMessages(): void {
