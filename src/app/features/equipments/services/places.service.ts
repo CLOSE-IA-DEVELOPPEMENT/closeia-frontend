@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Place, PlacePayload } from '../models/place.model';
+import { Place, PlacePayload, PlaceUpdate } from '../models/place.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlacesService {
@@ -15,6 +15,10 @@ export class PlacesService {
 
   create(payload: PlacePayload): Observable<Place> {
     return this.http.post<Place>(this.base, payload);
+  }
+
+  update(id: string, changes: PlaceUpdate): Observable<Place> {
+    return this.http.patch<Place>(`${this.base}/${id}`, changes);
   }
 
   delete(id: string): Observable<void> {

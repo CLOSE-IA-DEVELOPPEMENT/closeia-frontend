@@ -2,39 +2,152 @@
   align-items: start;
   display: grid;
   gap: 1rem;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
 }
 
-.main {
+.side {
   display: grid;
-  gap: 1rem;
-  min-width: 0;
+  gap: 0.75rem;
 }
 
-.plan {
-  position: sticky;
-  top: 1rem;
+.side .search {
+  flex: none;
+  max-width: none;
 }
 
-.list .row.on {
+.list {
+  max-height: 35rem;
+  overflow-y: auto;
+}
+
+.item {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  width: 100%;
+}
+
+.item:hover {
   background: var(--soft);
 }
 
-.list > li:first-child .row {
-  border-radius: 0.95rem 0.95rem 0 0;
+.item[aria-pressed='true'] {
+  background: rgb(247 127 0 / 12%);
 }
 
-.row small {
-  margin-bottom: 0.4rem;
+.item:focus-visible {
+  outline-offset: -3px;
 }
 
-.row-actions {
-  display: flex;
-  gap: 0.45rem;
+.item .copy {
+  min-width: 0;
 }
 
-.confirm {
-  width: auto;
+.item strong {
+  display: block;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.item small {
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+
+.badge {
+  border-radius: 50%;
+  color: #fff;
+  display: grid;
+  flex: none;
+  height: 2.3rem;
+  place-items: center;
+  width: 2.3rem;
+}
+
+.none {
+  font-size: 0.86rem;
+  padding: 1rem;
+}
+
+/* Carte : reste visible pendant le défilement, sous l’en-tête fixe */
+.map {
+  position: sticky;
+  top: 88px;
+}
+
+.map app-place-plan {
+  height: min(38.5rem, calc(100dvh - 7rem));
+  min-height: 24rem;
+}
+
+.map .segments {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgb(20 40 70 / 12%);
+  left: 0.8rem;
+  max-width: calc(100% - 7rem);
+  position: absolute;
+  top: 0.8rem;
+  z-index: 4;
+}
+
+.map .segments button[aria-pressed='true'] {
+  background: #286fc0;
+  color: #fff;
+}
+
+.info {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  bottom: 0.8rem;
+  box-shadow: 0 8px 24px rgb(20 40 70 / 16%);
+  display: grid;
+  gap: 0.3rem;
+  left: 0.8rem;
+  max-width: min(23rem, calc(100% - 5rem));
+  padding: 0.9rem 1rem;
+  position: absolute;
+  z-index: 5;
+}
+
+.info h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  padding-right: 1.6rem;
+}
+
+.info p {
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.info .actions,
+.info .confirm {
+  margin-top: 0.5rem;
+}
+
+.info .close {
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  padding: 0.4rem;
+  position: absolute;
+  right: 0.5rem;
+  top: 0.55rem;
 }
 
 /* Une distance et sa direction se lisent ensemble. */
@@ -51,33 +164,39 @@
 }
 
 .preview {
-  margin: auto;
-  max-width: 21rem;
-  width: 100%;
+  height: 19rem;
 }
 
-@media (max-width: 1100px) {
+.hint {
+  color: var(--muted);
+  font-size: 0.79rem;
+  margin-top: 0.4rem;
+}
+
+/* Petit écran : la carte d’abord, la fiche en dessous, puis la liste. */
+@media (max-width: 1023px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .plan {
-    margin: auto;
-    max-width: 27rem;
-    position: static;
-    width: 100%;
+  .map {
+    order: -1;
+    position: relative;
+    top: 0;
   }
 }
 
-/* Petit écran : les boutons passent sous le texte du lieu. */
 @media (max-width: 640px) {
-  .row > .copy {
-    flex-basis: calc(100% - 4rem);
+  .map app-place-plan {
+    height: 24rem;
   }
 
-  .row-actions,
-  .row .confirm {
-    justify-content: flex-end;
-    width: 100%;
+  .info {
+    bottom: auto;
+    box-shadow: none;
+    left: auto;
+    margin-top: 0.6rem;
+    max-width: none;
+    position: relative;
   }
 }

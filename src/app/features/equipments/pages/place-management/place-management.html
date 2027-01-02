@@ -25,119 +25,171 @@
     <p class="empty muted" role="status">{{ 'Chargement…' | transloco }}</p>
   } @else if (places().length) {
     <div class="layout">
-      <div class="main">
-        <div class="toolbar">
-          <label class="search">
-            <app-icon name="search" [size]="17" />
-            <input
-              type="search"
-              [attr.aria-label]="'Rechercher un lieu' | transloco"
-              [placeholder]="'Rechercher un lieu…' | transloco"
-              [value]="search()"
-              (input)="search.set($any($event.target).value)"
-            />
-          </label>
-          @if (floors().length > 1) {
-            <div class="segments" role="group" [attr.aria-label]="'Filtrer par étage' | transloco">
-              <button
-                type="button"
-                [attr.aria-pressed]="floor() === null"
-                (click)="floor.set(null)"
-              >
-                {{ 'Tous' | transloco }}
-              </button>
-              @for (level of floors(); track level) {
-                <button
-                  type="button"
-                  [attr.aria-pressed]="floor() === level"
-                  (click)="floor.set(level)"
-                >
-                  {{
-                    (level === 0 ? 'Rez-de-chaussée' : 'Étage {n}') | transloco: { n: level }
-                  }}
-                </button>
-              }
-            </div>
-          }
-        </div>
-
+      <div class="side">
+        <label class="search">
+          <app-icon name="search" [size]="17" />
+          <input
+            type="search"
+            [attr.aria-label]="'Rechercher un lieu' | transloco"
+            [placeholder]="'Rechercher un lieu…' | transloco"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </label>
         <ul class="list">
           @for (place of filteredPlaces(); track place.id) {
             <li>
-              <div
-                class="row"
-                [class.on]="activeId() === place.id"
-                (mouseenter)="activeId.set(place.id)"
-                (mouseleave)="activeId.set(null)"
-                (focusin)="activeId.set(place.id)"
-                (focusout)="activeId.set(null)"
+              <button
+                type="button"
+                class="item"
+                [attr.aria-pressed]="activeId() === place.id"
+                (click)="select(place.id)"
               >
-                <span class="tile"><app-icon name="mapPin" [size]="20" /></span>
-                <div class="copy">
+                <span class="badge" [style.background]="placeKind(place.name).color">
+                  <app-icon [name]="placeKind(place.name).icon" [size]="18" />
+                </span>
+                <span class="copy">
                   <strong>{{ place.name }}</strong>
-                  @if (place.description) {
-                    <small>{{ place.description }}</small>
-                  }
-                  <div class="chips">
-                    <span class="chip group">{{
+                  <small>
+                    {{
                       (place.floor === 0 ? 'Rez-de-chaussée' : 'Étage {n}')
                         | transloco: { n: place.floor }
-                    }}</span>
-                    @if (place.x !== 0) {
-                      <span class="chip">{{
-                        (place.x > 0 ? '{n} m à l’est' : '{n} m à l’ouest')
-                          | transloco: { n: abs(place.x) }
-                      }}</span>
+                    }}
+                    @if (distance(place); as meters) {
+                      · {{ meters }} m
                     }
-                    @if (place.y !== 0) {
-                      <span class="chip">{{
-                        (place.y > 0 ? '{n} m au nord' : '{n} m au sud')
-                          | transloco: { n: abs(place.y) }
-                      }}</span>
-                    }
-                  </div>
-                </div>
-                @if (confirmDeleteId() === place.id) {
-                  <div class="confirm">
-                    <span>{{ 'Supprimer ce lieu ?' | transloco }}</span>
-                    <button class="btn" type="button" (click)="confirmDeleteId.set(null)">
-                      {{ 'Annuler' | transloco }}
-                    </button>
-                    <button
-                      class="btn danger"
-                      type="button"
-                      [disabled]="busy()"
-                      (click)="remove(place)"
-                    >
-                      {{ 'Oui, supprimer' | transloco }}
-                    </button>
-                  </div>
-                } @else {
-                  <div class="row-actions">
-                    <button class="btn" type="button" [disabled]="busy()" (click)="showQr(place)">
-                      <app-icon name="qrCode" [size]="17" /> {{ 'QR code' | transloco }}
-                    </button>
-                    <button
-                      class="btn icon danger"
-                      type="button"
-                      [title]="'Supprimer' | transloco"
-                      (click)="confirmDeleteId.set(place.id)"
-                    >
-                      <app-icon name="trash" [size]="17" />
-                      <span class="sr-only">{{ 'Supprimer' | transloco }}</span>
-                    </button>
-                  </div>
-                }
-              </div>
+                  </small>
+                </span>
+              </button>
             </li>
           } @empty {
-            <li class="row muted" role="status">
+            <li class="none muted" role="status">
               {{ 'Aucun lieu ne correspond à votre recherche.' | transloco }}
             </li>
           }
         </ul>
       </div>
-      <app-place-plan class="plan" [points]="filteredPlaces()" [activeId]="activeId()" />
+
+      <div class="map">
+        <app-place-plan
+          [points]="mapPoints()"
+          [activeId]="activeId()"
+          [spot]="spot()"
+          (selected)="select($event)"
+          (moved)="onMoved($event)"
+          (spotted)="onSpot($event)"
+        />
+        @if (floors().length > 1) {
+          <div class="segments" role="group" [attr.aria-label]="'Filtrer par étage' | transloco">
+            @for (level of floors(); track level) {
+              <button
+                type="button"
+                [attr.aria-pressed]="floor() === level"
+                (click)="showFloor(level)"
+              >
+                {{ (level === 0 ? 'Rez-de-chaussée' : 'Étage {n}') | transloco: { n: level } }}
+              </button>
+            }
+          </div>
+        }
+
+        <div class="info" aria-live="polite">
+          @if (move(); as next) {
+            <h2>{{ 'Déplacer « {name} » ici ?' | transloco: { name: active()?.name } }}</h2>
+            <p>
+              {{
+                'À {n} m de l’entrée. Les flèches de l’application suivront cette position.'
+                  | transloco: { n: distance(next) }
+              }}
+            </p>
+            <div class="actions">
+              <button class="btn" type="button" [disabled]="busy()" (click)="move.set(null)">
+                {{ 'Annuler' | transloco }}
+              </button>
+              <button class="btn primary" type="button" [disabled]="busy()" (click)="saveMove()">
+                {{ (busy() ? 'Enregistrement…' : 'Enregistrer') | transloco }}
+              </button>
+            </div>
+          } @else if (active(); as place) {
+            <button
+              class="close"
+              type="button"
+              [attr.aria-label]="'Fermer' | transloco"
+              (click)="select(null)"
+            >
+              <app-icon name="x" [size]="17" />
+            </button>
+            <h2>{{ place.name }}</h2>
+            <p>
+              {{
+                (place.floor === 0 ? 'Rez-de-chaussée' : 'Étage {n}')
+                  | transloco: { n: place.floor }
+              }}
+              · {{ 'à {n} m de l’entrée' | transloco: { n: distance(place) } }}
+            </p>
+            @if (place.description) {
+              <p>{{ place.description }}</p>
+            }
+            @if (confirmDeleteId() === place.id) {
+              <div class="confirm">
+                <span>{{ 'Supprimer ce lieu ?' | transloco }}</span>
+                <button class="btn" type="button" (click)="confirmDeleteId.set(null)">
+                  {{ 'Annuler' | transloco }}
+                </button>
+                <button
+                  class="btn danger"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="remove(place)"
+                >
+                  {{ 'Oui, supprimer' | transloco }}
+                </button>
+              </div>
+            } @else {
+              <div class="actions">
+                <button
+                  class="btn primary"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="showQr(place)"
+                >
+                  <app-icon name="qrCode" [size]="17" /> {{ 'QR code' | transloco }}
+                </button>
+                <button class="btn" type="button" (click)="startEdit(place)">
+                  {{ 'Modifier' | transloco }}
+                </button>
+                <button
+                  class="btn icon danger"
+                  type="button"
+                  [title]="'Supprimer' | transloco"
+                  (click)="confirmDeleteId.set(place.id)"
+                >
+                  <app-icon name="trash" [size]="17" />
+                  <span class="sr-only">{{ 'Supprimer' | transloco }}</span>
+                </button>
+              </div>
+            }
+          } @else if (spot(); as here) {
+            <h2>{{ 'Ajouter un lieu ici ?' | transloco }}</h2>
+            <p>{{ 'à {n} m de l’entrée' | transloco: { n: distance(here) } }}</p>
+            <div class="actions">
+              <button class="btn" type="button" (click)="spot.set(null)">
+                {{ 'Annuler' | transloco }}
+              </button>
+              <button class="btn primary" type="button" (click)="startCreate(here)">
+                <app-icon name="plus" [size]="17" /> {{ 'Ajouter' | transloco }}
+              </button>
+            </div>
+          } @else {
+            <p class="tip">
+              {{
+                'Cliquez sur la carte pour ajouter un lieu. Glissez une épingle pour la déplacer.'
+                  | transloco
+              }}
+            </p>
+          }
+        </div>
+      </div>
     </div>
   } @else if (!error()) {
     <div class="empty">
@@ -191,7 +243,9 @@
       (ngSubmit)="save()"
     >
       <header>
-        <h2 id="place-title">{{ 'Nouveau lieu' | transloco }}</h2>
+        <h2 id="place-title">
+          {{ (form.id ? 'Modifier le lieu' : 'Nouveau lieu') | transloco }}
+        </h2>
         <button
           type="button"
           class="btn icon"
@@ -282,7 +336,47 @@
             </div>
           </div>
         </div>
-        <app-place-plan class="preview" [points]="previewPoints()" activeId="draft" />
+        <div>
+          <app-place-plan
+            class="preview"
+            [points]="previewPoints()"
+            [activeId]="draftId"
+            [movableId]="draftId"
+            (moved)="placeDraft($event)"
+            (spotted)="placeDraft($event)"
+          />
+          <p class="hint">{{ 'Ou cliquez sur la carte pour placer le lieu.' | transloco }}</p>
+        </div>
+
+        <div>
+          <p class="distance-title">{{ 'Taille de la salle en mètres (facultative)' | transloco }}</p>
+          <div class="pair">
+            <label class="field">
+              {{ 'Côté est-ouest' | transloco }}
+              <input
+                name="width"
+                type="number"
+                min="1"
+                max="500"
+                step="any"
+                [ngModel]="form.width"
+                (ngModelChange)="patch({ width: $event })"
+              />
+            </label>
+            <label class="field">
+              {{ 'Côté nord-sud' | transloco }}
+              <input
+                name="depth"
+                type="number"
+                min="1"
+                max="500"
+                step="any"
+                [ngModel]="form.depth"
+                (ngModelChange)="patch({ depth: $event })"
+              />
+            </label>
+          </div>
+        </div>
       </div>
 
       @if (error()) {
